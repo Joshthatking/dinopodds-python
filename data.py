@@ -897,7 +897,7 @@ DINO_DATA = {
         'evolve': {19: 'Palidian'}},
     'Bullicorn': {
         'stats': {'type': ['spike'], 'health': 145, 'attack': 95, 'defense': 100, 'speed': 75},
-        'moves': {0: 'Arise', 4: 'Horn Tackle', 7: 'Sand Kick', 10: 'Static Graze', 12: 'Boulder Smash', 15: 'Double Jab', 18: 'Snowfall', 21:'Rushdown', 24: 'Quick Slash', 26: 'Ripping Impact', 28:'Crusher', 32:'Spike Storm' },
+        'moves': {0: 'Arise', 4: 'Horn Tackle', 7: 'Sand Kick', 10: 'Static Graze', 12: 'Boulder Smash', 15: 'Double Jab', 18: 'Snowfall', 21:'Rushdown', 24: 'Quick Slash', 26: 'Ripping Impact', 28:'Crusher', 31:'Spike Storm', 33: 'Archaic Aura'},
         'evolve': None},
     'Netaslam': {
         'stats': {'type': ['flying'], 'health': 90, 'attack': 80, 'defense': 70, 'speed': 75},
@@ -913,7 +913,7 @@ DINO_DATA = {
         'evolve': None},
     'Sharktastrophe': {
         'stats': {'type': ['aqua', 'spike'], 'health': 91, 'attack': 122, 'defense': 117, 'speed': 122},
-        'moves': {0: 'Whirlpool', 1: 'Arise', 8: 'Quick Slash', 14: 'Wave Dash', 18: 'Double Jab', 21:'Haunt', 23: 'Rip Current', 25: 'Primal Rage', 28: 'Ripping Impact', 31: 'Hurricane', 35: 'Sword Slash', 37: 'Eternal Blue', 39: 'Spike Storm'},
+        'moves': {0: 'Whirlpool', 1: 'Arise', 8: 'Quick Slash', 14: 'Wave Dash', 18: 'Double Jab', 21:'Haunt', 23: 'Rip Current', 25: 'Primal Rage', 28: 'Ripping Impact', 31: 'Hurricane', 35: 'Sword Slash', 37: 'Eternal Blue', 39: 'Spike Storm', 42:'Archaic Aura'},
         'evolve': None},
     'Deimo': {
         'stats': {'type': ['dark', 'ancient'], 'health': 115, 'attack': 130, 'defense': 140, 'speed': 135},
@@ -993,7 +993,7 @@ DINO_DATA = {
         'moves': {0: 'Arise', 4: 'Fossil Break', 9: 'Snowfall', 15: 'Boulder Smash',  18: 'Hail Storm', 20: 'Raging Pursuit', 22: 'Double Jab', 23: 'Hail Storm', 25: 'Deep Freeze', 27: 'Frozen Aura',30: 'Momentum', 34: 'Hyperfrost', 36:'Archaic Aura', 38: 'Crash Impact'},
         'evolve': {25: 'Rhinecicle'}},
     'Rhinecicle': {
-        'stats': {'type': ['ice', 'rock'], 'health': 110, 'attack': 120, 'defense': 145, 'speed': 75},
+        'stats': {'type': ['ice', 'rock'], 'health': 110, 'attack': 120, 'defense': 145, 'speed': 80},
         'moves': {0: 'Arise', 4: 'Fossil Break', 9: 'Snowfall', 15: 'Boulder Smash',  18: 'Hail Storm', 20: 'Raging Pursuit', 22: 'Double Jab', 23: 'Hail Storm', 25: 'Deep Freeze', 27: 'Frozen Aura',30: 'Momentum', 34: 'Hyperfrost', 36:'Archaic Aura', 38: 'Crash Impact'},
         'evolve': None},
     'Celestreeyl': {
@@ -1541,6 +1541,11 @@ ENTRANCE_DATA = {
     # HORIZON_CAVE1 (object entrance_id "cele") -> HORIZON_CAVE.world, landing
     # just above HORIZON_CAVE2's exit tile (world 39,41), which pops back to CAVE1.
     'cele':         {'world': 'HORIZON_CAVE.world',   'spawn': (39, 40)},
+
+    # ROUTE5_7 cave mouth (object entrance_id "rouge_cave") -> ROUGE_CAVE.world,
+    # landing just above ROUGE_CAVE1's exit tile (9,14), which pops back out
+    # to Route 5. ROUGE_CAVE1 sits at the world origin, so world = local tiles.
+    'rouge_cave':   {'world': 'ROUGE_CAVE.world',     'spawn': (9, 13)},
 
     # 'house_amber': {'world': 'HOUSE_AMBER.world',  'spawn': (3, 6)},
 }
@@ -2125,6 +2130,7 @@ ENTRANCE_BANNER_NAMES = {
     'shadowhq1':    'Shadow HQ',    # Cobalt Cave  -> Shadow HQ
     'cobalt':       'Cobalt Cave',  # Shadow HQ    -> Cobalt Cave
     'horizon':      'Horizon Cave', # Lake Meridian -> Horizon Cave
+    'rouge_cave':   'Rouge Cave',   # Route 5      -> Rouge Cave
     'lunar_planet': 'Lunar Planet',
     'solar_planet': 'Solar Planet',
 }
@@ -2141,6 +2147,7 @@ ENTRANCE_BANNER_NAMES = {
 # this path — kept for the next building that does want an exit-side banner.
 EXIT_BANNER_NAMES = {
     'horizon':      'Lake Meridian',  # Horizon Cave -> Lake Meridian
+    'rouge_cave':   'Route 5',        # Rouge Cave   -> Route 5
 }
 
 

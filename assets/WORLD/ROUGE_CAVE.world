@@ -1,0 +1,48 @@
+{
+    "maps": [
+        {
+            "fileName": "../MAPS/ROUGE_CAVE1.tmx",
+            "height": 480,
+            "width": 640,
+            "x": 0,
+            "y": 0
+        },
+        {
+            "fileName": "../MAPS/ROUGE_CAVE2.tmx",
+            "height": 480,
+            "width": 640,
+            "x": 0,
+            "y": -480
+        },
+        {
+            "fileName": "../MAPS/ROUGE_CAVE3.tmx",
+            "height": 480,
+            "width": 640,
+            "x": 1280,
+            "y": -480
+        },
+        {
+            "fileName": "../MAPS/ROUGE_CAVE4.tmx",
+            "height": 480,
+            "width": 640,
+            "x": 640,
+            "y": -480
+        },
+        {
+            "fileName": "../MAPS/ROUGE_CAVE5.tmx",
+            "height": 480,
+            "width": 640,
+            "x": 640,
+            "y": 0
+        },
+        {
+            "fileName": "../MAPS/ROUGE_CAVE6.tmx",
+            "height": 480,
+            "width": 640,
+            "x": 1280,
+            "y": 0
+        }
+    ],
+    "onlyShowAdjacentMaps": false,
+    "type": "world"
+}

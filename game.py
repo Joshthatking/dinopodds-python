@@ -329,6 +329,10 @@ class Game:
 
         # Battle state
         self.awaiting_switch = False
+        # Single battles: a turn that ended in a KO skipped _end_turn (field
+        # effects, returning hits, storms). It runs once the replacement dino
+        # is out — see _resume_after_replacement.
+        self._turn_end_owed = False
         self.current_turn = None
         self.encounter_anim = None
         self.is_trainer_battle = False
@@ -445,6 +449,7 @@ class Game:
         self.fading = False
         self.catch_anim = None
         self._storms_ticked = False
+        self._turn_end_owed = False
         self._clear_recharge_flags()   # leftover storms / returning hits end with the battle
 
     def trigger_blackout(self):
@@ -1451,6 +1456,7 @@ class Game:
         recharge, a returning hit (Temporal Pincer, Dust Devil) or a storm
         (Hail/Sand Storm, Binding Curse). Runs when every battle starts and
         when one ends (pop_to_world)."""
+        self._turn_end_owed = False
         for d in list(self.player_dinos) + list(getattr(self, 'abby_dinos', None) or []):
             d.pop('must_recharge', None)
             d.pop('return_hit', None)
@@ -1610,6 +1616,18 @@ class Game:
             self.message_box.queue_messages(msgs, wait_for_input=True, on_complete=lambda: tick(0))
         else:
             tick(0)
+
+    def _resume_after_replacement(self, msgs):
+        """Single battle: a new dino just came out after a KO (the player's
+        forced switch, or the trainer's next dino). If the KO cut a turn
+        short, finish that turn now — field effects tick and returning hits
+        (Temporal Pincer, Dust Devil, Rip Current) / storms land on schedule,
+        even when the turn ended in a faint. Otherwise just prompt."""
+        if self._turn_end_owed and not self.is_double_battle:
+            self._turn_end_owed = False
+            self._end_turn(msgs)
+        else:
+            self.message_box.queue_messages(list(msgs) + ["What will you do?"], wait_for_input=True)
 
     def _storm_ko(self, dino, slot, lines):
         """Single battle: a storm tick just knocked `dino` out — route it
@@ -9630,9 +9648,10 @@ class Game:
                 self.enemy_dino["image"] = anim["frames"][0]
                 # The send-out intro already showed encounter_text and "Go!"
                 # while it played, so only the prompt is left.
-                msgs = (["What will you do?"] if anim.get("intro") == 'send_out'
-                        else [self.encounter_text, "What will you do?"])
-                self.message_box.queue_messages(msgs, wait_for_input=True)
+                msgs = ([] if anim.get("intro") == 'send_out' else [self.encounter_text])
+                # A trainer's next dino after a KO: finish the turn the KO cut
+                # short (returning hits land on schedule), then prompt.
+                self._resume_after_replacement(msgs)
 
         if self.message_box.visible:
             return
@@ -10637,6 +10656,8 @@ class Game:
         msgs.extend(self._apply_move_ability(ability, attacker, defender, dmg))
 
         if defender['hp'] <= 0:
+            if not self.is_double_battle:
+                self._turn_end_owed = True   # finished once the trainer's next dino is out
             self._handle_enemy_faint(defender, attacker, msgs, after)
         else:
             if after:
@@ -10770,6 +10791,7 @@ class Game:
         if defender.get('hp', 0) <= 0:
             alive = [d for d in self.player_dinos if d.get('hp', 0) > 0]
             if alive:
+                self._turn_end_owed = True   # finished after the forced switch
                 self.awaiting_switch = True
                 self.message_box.queue_messages(
                     [f"{defender['name']} fainted!"],
@@ -10910,6 +10932,7 @@ class Game:
         msgs.extend(self._apply_move_ability(ability, attacker, defender, dmg))
 
         if defender['hp'] <= 0:
+            self._turn_end_owed = True   # finished after the forced switch
             self._handle_player_faint(defender, msgs)
             return
 

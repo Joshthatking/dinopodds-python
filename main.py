@@ -458,6 +458,7 @@ if __name__ == '__main__':
 
 
 #12/8
+#Alphav0.6
 # NEW DINO
 # Axolotyl aqua ancient, dragonlike with black,pink, dark blue colors, dragonback scales armor, 
 # Supernova to Tygraflare and Scarlust
@@ -466,10 +467,13 @@ if __name__ == '__main__':
 # 2x Speed!!!
 # Short forced controls view and rebind
 
+#12/9
+# ANIMATIONS - Lava Burst/Archaic Aura/Sky Scorch/Dragon Zenith
+# Make voltzqueen slimmer and smaller but keep overall design
 
-
-
-
+#IDEAS FULL GAME
+# Add a new cute dino that when evolves is majestic and powerful
+# add in ice mountain area a top area that is all auroua lights and is where mayvoid creates gray dark matter shard
 
 
 

@@ -587,6 +587,90 @@
             "width": 640,
             "x": 1760,
             "y": -2816
+        },
+        {
+            "fileName": "../MAPS/ROUTE5_1.tmx",
+            "height": 480,
+            "width": 640,
+            "x": -3360,
+            "y": -2336
+        },
+        {
+            "fileName": "../MAPS/ROUTE5_2.tmx",
+            "height": 480,
+            "width": 640,
+            "x": -4000,
+            "y": -2336
+        },
+        {
+            "fileName": "../MAPS/ROUTE5_3.tmx",
+            "height": 480,
+            "width": 640,
+            "x": -2720,
+            "y": -2336
+        },
+        {
+            "fileName": "../MAPS/ROUTE5_4.tmx",
+            "height": 480,
+            "width": 640,
+            "x": -3360,
+            "y": -2816
+        },
+        {
+            "fileName": "../MAPS/ROUTE5_5.tmx",
+            "height": 480,
+            "width": 640,
+            "x": -4000,
+            "y": -2816
+        },
+        {
+            "fileName": "../MAPS/ROUTE5_6.tmx",
+            "height": 480,
+            "width": 640,
+            "x": -2720,
+            "y": -2816
+        },
+        {
+            "fileName": "../MAPS/ROUTE5_7.tmx",
+            "height": 480,
+            "width": 640,
+            "x": -3360,
+            "y": -3296
+        },
+        {
+            "fileName": "../MAPS/ROUTE5_8.tmx",
+            "height": 480,
+            "width": 640,
+            "x": -4000,
+            "y": -3296
+        },
+        {
+            "fileName": "../MAPS/ROUTE5_9.tmx",
+            "height": 480,
+            "width": 640,
+            "x": -2720,
+            "y": -3296
+        },
+        {
+            "fileName": "../MAPS/CAVE_BLOCK1.tmx",
+            "height": 480,
+            "width": 640,
+            "x": -3360,
+            "y": -3776
+        },
+        {
+            "fileName": "../MAPS/CAVE_BLOCK2.tmx",
+            "height": 480,
+            "width": 640,
+            "x": -4000,
+            "y": -3776
+        },
+        {
+            "fileName": "../MAPS/CAVE_BLOCK3.tmx",
+            "height": 480,
+            "width": 640,
+            "x": -2720,
+            "y": -3776
         }
     ],
     "onlyShowAdjacentMaps": false,

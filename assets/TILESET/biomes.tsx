@@ -673,6 +673,11 @@
    <property name="collision" type="bool" value="true"/>
   </properties>
  </tile>
+ <tile id="2861">
+  <properties>
+   <property name="exit" type="bool" value="true"/>
+  </properties>
+ </tile>
  <tile id="2877">
   <properties>
    <property name="type" value="cave"/>

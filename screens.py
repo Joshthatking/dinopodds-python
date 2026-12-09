@@ -1536,8 +1536,8 @@ class PartyScreen:
                 game.active_dino_index = self.selected_index
                 game.awaiting_switch   = False
                 game.pop_state()
-                game.message_box.queue_messages(
-                    [f"{config.PLAYER_NAME} sent out {chosen['name']}!", "What will you do?"], wait_for_input=True)
+                # Finishes the turn the faint cut short (returning hits etc.)
+                game._resume_after_replacement([f"{config.PLAYER_NAME} sent out {chosen['name']}!"])
             return None
 
         # ── Voluntary switch during a double battle ────────────────

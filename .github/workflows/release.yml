@@ -79,7 +79,9 @@ jobs:
   mac:
     name: Mac build (Apple Silicon)
     needs: release
-    runs-on: macos-14
+    # macos-14 was retired by GitHub ("configuration 'macos-14-arm64-us-default'
+    # is not supported" — the job was cancelled before it started, alpha-v0.5/0.6).
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
