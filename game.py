@@ -31,6 +31,8 @@ from data import *
 import random
 import story as _story
 import paths
+import gameclock
+import controls
 
 SAVE_DIR = os.path.join(paths.USER_DIR, 'SAVES')
 LEGACY_SAVE_PATH = os.path.join(paths.USER_DIR, 'dinopodds_save.json')   # the single save file from before save slots
@@ -226,6 +228,7 @@ class Game:
         self.options_screen = OptionsScreen(self)
         self.rules_screen = RulesScreen(self)
         self.controls_screen = ControlsScreen(self)
+        self.keybinds_screen = KeyBindingsScreen(self)
         self.box_tile_coords = set()
         self.box_screen = BoxScreen(self)
         self.type_chart_tile_coords = set()
@@ -2140,7 +2143,7 @@ class Game:
         self.encounter_text = f"A wild {dino_key} appeared!"
         self.encounter = Encounter(self.fonts, dino_key, bg_path=self._battle_bg_override())
 
-        now = pygame.time.get_ticks()
+        now = gameclock.ticks()
         frames = self.dino_frames.get(self.enemy_dino['name'], [self.enemy_dino['image']])
         self.encounter_anim = {
             "frames": frames,
@@ -2224,7 +2227,7 @@ class Game:
         self.encounter_text = f"{trainer_name} sent out {dino_name}!"
         self.encounter = Encounter(self.fonts, dino_name, bg_path=self._battle_bg_override())
 
-        now = pygame.time.get_ticks()
+        now = gameclock.ticks()
         frames = self.dino_frames.get(dino_name, [self.enemy_dino['image']])
         self.encounter_anim = {
             "frames": frames,
@@ -2336,7 +2339,7 @@ class Game:
         self.encounter_text = f"Double Battle! {n1} and {n2}!"
         self.encounter      = DoubleBattleEncounter(self.fonts, n1, n2, bg_path=self._battle_bg_override())
 
-        now    = pygame.time.get_ticks()
+        now    = gameclock.ticks()
         frames = self.dino_frames.get(n1, [self.enemy_dino['image']])
         self.encounter_anim = {
             "frames": frames, "frame_idx": 0,
@@ -3156,7 +3159,7 @@ class Game:
         self.encounter_ui.xp_frozen = True
         self.encounter_text = f"{self._trainer_name} sent out {dino_name}!"
         self.encounter = Encounter(self.fonts, dino_name, bg_path=self._battle_bg_override())
-        now = pygame.time.get_ticks()
+        now = gameclock.ticks()
         frames = self.dino_frames.get(dino_name, [self.enemy_dino['image']])
         self.encounter.current_dino_surface = frames[0]
         self.encounter_anim = {
@@ -3199,9 +3202,16 @@ class Game:
         self.player.freeze_in_place()
         mom.face_toward_player(self.player)
         self.cutscene = {'phase': 'shadowhq_wait'}  # generic no-op wait
+        # Quick controls guide — uses the current key bindings (controls.py)
+        n = key_names()
         self.message_box.queue_messages(
             self._tag_dialogue('Mom', [
                 "Good morning Jet! There are blueberry muffins on the counter!",
+                "Before you run off, let me remind you of the basics, sweetie.",
+                f"Use {n['move']} to walk around, and hold {n['run']} to run!",
+                f"Press {n['interact']} to talk to people, check things and pick up items.",
+                f"Press {n['menu']} to open your menu. {n['run']} goes back out of menus.",
+                "You can see or change your keys anytime in Menu > Options!",
                 "The professor is looking for you, have fun today sweetie!",
             ]),
             wait_for_input=True,
@@ -4012,7 +4022,7 @@ class Game:
         self.encounter_text = f"Vanessa sent out {n1} and {n2}!"
         self.encounter      = DoubleBattleEncounter(self.fonts, n1, n2, bg_path=self._battle_bg_override())
 
-        now    = pygame.time.get_ticks()
+        now    = gameclock.ticks()
         frames = self.dino_frames.get(n1, [self.enemy_dino['image']])
         self.encounter_anim = {
             "frames": frames, "frame_idx": 0,
@@ -7311,12 +7321,24 @@ class Game:
 
     # --- Main Loop ---
 
+    def game_speed(self):
+        """1, or 2 with 2x speed on (i menu -> Options -> Game Speed)."""
+        return 2 if self.sfx.settings.get('fast_mode') else 1
+
     def run(self):
         while self.running:
-            dt = self.clock.tick(60) / 1000
+            real_ms = self.clock.tick(60)
+            gameclock.advance(real_ms * self.game_speed())
+            dt = real_ms / 1000   # real time; update() scales it for gameplay
             self.events()
             self.update(dt)
             self.draw()
+
+    def _typing_text(self):
+        """True on screens where keys type characters (teleport coords, the
+        sandbox dino picker filter, the title unlock code)."""
+        return bool(self.coord_input_active or self.dino_spawn_picker
+                    or (self.state == 'title' and self.title_screen.view == 'unlock'))
 
     def events(self):
         for event in pygame.event.get():
@@ -7327,6 +7349,12 @@ class Game:
             if event.type == pygame.KEYDOWN and event.key == pygame.K_F11:
                 self.set_large_window(not self.sfx.settings['large_window'])
                 continue
+
+            # Key bindings: turn the player's keys into the default keys the
+            # rest of the code checks — except while typing text, where every
+            # letter has to come through as itself.
+            if not self._typing_text():
+                event = controls.translate_event(event)
 
             if self.state == 'launch':
                 self.launch_intro.handle_event(event)
@@ -7515,6 +7543,9 @@ class Game:
 
             elif self.state == 'controls':
                 self.controls_screen.handle_event(event)
+
+            elif self.state == 'keybinds':
+                self.keybinds_screen.handle_event(event)
 
             elif self.state == 'badge_earned':
                 if getattr(self, 'badge_earned_screen', None):
@@ -9513,6 +9544,14 @@ class Game:
         # Left the title (New Game / Continue / Sandbox) — fade the theme out
         self._stop_title_music()
 
+        # 2x speed: everything below runs on scaled time (movement, text,
+        # move animations, transitions...). Play time counts game time too,
+        # so 2x runs aren't faster on the timer (fair speedruns); only the
+        # day/night cycle stays on real time.
+        speed = self.game_speed()
+        real_dt = dt
+        dt *= speed
+
         if self.state == 'badge_earned':
             if getattr(self, 'badge_earned_screen', None):
                 self.badge_earned_screen.update(dt)
@@ -9541,9 +9580,9 @@ class Game:
                 self.sky_transition = None
             return
 
-        self.play_time_seconds += dt
+        self.play_time_seconds += dt   # game time: 2x speed counts double
         self._record_objective_times()
-        self.update_day_night(dt)
+        self.update_day_night(real_dt)
         self.saydie.track_cycle()  # SAYDIE — counts each day/night phase
         self.update_heal_anim(dt)
         self.update_hit_flash(dt)
@@ -9582,7 +9621,7 @@ class Game:
 
         # Encounter intro animation completion — kept here so draw() never triggers game logic
         if 'encounter' in self.state_stack and self.encounter_anim is not None:
-            now = pygame.time.get_ticks()
+            now = gameclock.ticks()
             if now - self.encounter_anim["start_time"] >= self.encounter_anim["duration"]:
                 anim = self.encounter_anim
                 self.encounter_anim = None
@@ -9630,7 +9669,7 @@ class Game:
             if self.portals.warp:  # PORTALS — warp transition; the player stays frozen
                 self.portals.update_warp(dt)
             elif self.entrance_fade_state == 'out':
-                self.fade_alpha = min(255, self.fade_alpha + 10)
+                self.fade_alpha = min(255, self.fade_alpha + 10 * speed)
                 if self.fade_alpha >= 255:
                     if self.entrance_pending == '__exit__':
                         self._do_exit_teleport()
@@ -9639,14 +9678,14 @@ class Game:
                     self.entrance_pending = None
                     self.entrance_fade_state = 'in'
             elif self.entrance_fade_state == 'in':
-                self.fade_alpha = max(0, self.fade_alpha - 10)
+                self.fade_alpha = max(0, self.fade_alpha - 10 * speed)
                 if self.fade_alpha <= 0:
                     self.fade_alpha = 0
                     self.entrance_fade_state = None
             elif self.orb_fx:
                 self._update_orb_fx(dt)
             elif not self.fading:
-                keys = pygame.key.get_pressed()
+                keys = controls.pressed()   # rebound keys, see controls.py
                 self.all_sprites.update(keys, self, dt)
                 self.surf.update(dt)  # SURF (testing)
                 if self.cutscene:
@@ -9667,7 +9706,7 @@ class Game:
                 self.fade_color = (0, 0, 0)   # a white-out transition only lasts one fade
                 self.push_state('encounter')
                 if self.encounter_anim is not None:
-                    now = pygame.time.get_ticks()
+                    now = gameclock.ticks()
                     self.encounter_anim['start_time'] = now
                     self.encounter_anim['last_switch'] = now
             else:
@@ -9679,7 +9718,7 @@ class Game:
                     # The intro (enemy frames + "A wild X appeared!") was timed
                     # from the trigger; restart it so it plays once visible.
                     if self.encounter_anim is not None:
-                        now = pygame.time.get_ticks()
+                        now = gameclock.ticks()
                         self.encounter_anim['start_time'] = now
                         self.encounter_anim['last_switch'] = now
 
@@ -9861,7 +9900,7 @@ class Game:
                 # Double battle draw path
                 if self.encounter_anim:
                     anim = self.encounter_anim
-                    now  = pygame.time.get_ticks()
+                    now  = gameclock.ticks()
                     if now - anim["last_switch"] >= anim["interval"]:
                         anim["frame_idx"] = (anim["frame_idx"] + 1) % len(anim["frames"])
                         anim["last_switch"] = now
@@ -9901,7 +9940,7 @@ class Game:
                 send_out_fx, intro_t = None, 0.0
                 if self.encounter_anim:
                     anim = self.encounter_anim
-                    now  = pygame.time.get_ticks()
+                    now  = gameclock.ticks()
                     if now - anim["last_switch"] >= anim["interval"]:
                         anim["frame_idx"] = (anim["frame_idx"] + 1) % len(anim["frames"])
                         anim["last_switch"] = now
@@ -9985,6 +10024,9 @@ class Game:
 
         elif current_state == 'controls':
             self.controls_screen.draw(self.screen)
+
+        elif current_state == 'keybinds':
+            self.keybinds_screen.draw(self.screen)
 
         elif current_state == 'badge_earned':
             self.screen.fill((0, 0, 0))
@@ -10305,7 +10347,8 @@ class Game:
                 self.move_anim = None
 
     # Catch chance = pod's catch_rate x HP mult x level mult x stat-total mult,
-    # clamped to [CATCH_FLOOR, 1.0].
+    # clamped to [floor, cap] — the pod's own "catch_floor" / "catch_cap" if
+    # it has them, else CATCH_FLOOR / 1.0.
     CATCH_FLOOR = 0.05
     CATCH_LOW_HP_BONUS = 1.0        # 1 HP left -> up to x2.0, full HP -> x1.0
     CATCH_LEVEL_PENALTY = 0.05      # per level the wild dino is above yours
@@ -10316,7 +10359,10 @@ class Game:
     CATCH_STAT_TIERS = [(440, 1.0), (460, 0.85), (float('inf'), 0.7)]
 
     def _catch_chance(self, item_name):
-        chance = config.ITEMS.get(item_name, {}).get("catch_rate", 0.5)
+        item = config.ITEMS.get(item_name, {})
+        chance = item.get("catch_rate", 0.5)
+        floor = item.get("catch_floor", self.CATCH_FLOOR)
+        cap = item.get("catch_cap", 1.0)
         enemy = self.enemy_dino
 
         max_hp = max(1, enemy.get('max_hp', 1))
@@ -10335,7 +10381,7 @@ class Game:
         total = sum(stats.get(k, 0) for k in ('health', 'attack', 'defense', 'speed'))
         chance *= next(m for cap, m in self.CATCH_STAT_TIERS if total <= cap)
 
-        return max(self.CATCH_FLOOR, min(1.0, chance))
+        return max(floor, min(cap, chance))
 
     def attempt_catch(self, item_name='DinoPod'):
         nz = self.nz_encounter if self.nuzlocke else None

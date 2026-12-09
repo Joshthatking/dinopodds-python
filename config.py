@@ -545,7 +545,9 @@ ITEMS = {
         "name": "DinoPod",
         "icon": os.path.join(ITEMS_PATH, "dinopod.png"),
         "description": "A basic device used to capture wild Dinos",
-        "catch_rate": 0.3,
+        "catch_rate": 0.4,
+        "catch_floor": 0.15,   # never drops below this after HP/level/stat penalties
+        "catch_cap": 0.75,     # never rises above this after HP/level bonuses
     },
     "DinoCapsule": {
         "name": "DinoCapsule",
@@ -652,10 +654,10 @@ BALL_ICONS = {
 
 # Items available in the DinoMart shop
 SHOP_ITEMS = [
-    {'name': 'DinoPod',      'price': 500},
+    {'name': 'DinoPod',      'price': 300},
     {'name': 'Whitepod',     'price': 1500},
-    {'name': 'Repel',        'price': 1000},
-    {'name': 'Mega Spray',   'price': 1500},
+    {'name': 'Repel',        'price': 500},
+    {'name': 'Mega Spray',   'price': 1000},
     {'name': 'Revival Gem',  'price': 2000},
 ]
 

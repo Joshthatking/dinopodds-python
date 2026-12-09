@@ -19,6 +19,7 @@ Usage (see Game.update / Game.draw):
 """
 import math
 import pygame
+import gameclock   # game time, so the transition plays faster at 2x speed
 
 FLASH = 0.30
 WIPE = 0.60
@@ -37,13 +38,13 @@ class BattleTransition:
     COVER_TIME = FLASH + WIPE + HOLD
 
     def __init__(self):
-        self.start = pygame.time.get_ticks()
+        self.start = gameclock.ticks()
         self._white = None
         self._black = None
 
     @property
     def elapsed(self):
-        return (pygame.time.get_ticks() - self.start) / 1000.0
+        return (gameclock.ticks() - self.start) / 1000.0
 
     @property
     def covered(self):

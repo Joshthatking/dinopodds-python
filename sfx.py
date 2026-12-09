@@ -8,11 +8,13 @@ or drop in a replacement .wav with the same name.
 
 The on/off toggles and 1-10 volume levels (i menu -> Options) are stored in
 settings.json, separate from the save file, so they apply to every save.
+Key bindings (controls.py) are saved in the same file under "keys".
 """
 import json
 import os
 import pygame
 import paths
+import controls   # key bindings are saved in settings.json too
 
 SFX_DIR = os.path.join('assets', 'SOUND', 'SFX')
 SETTINGS_PATH = os.path.join(paths.USER_DIR, 'settings.json')
@@ -27,6 +29,7 @@ DEFAULT_SETTINGS = {
     'music_on': True,
     'music_level': 10,
     'large_window': False,   # display, not audio, but saved alongside (F11 / Options)
+    'fast_mode': False,      # 2x game speed (Options) — see Game.game_speed()
 }
 
 # Per-effect volume tweaks on top of the SFX level
@@ -73,6 +76,7 @@ class SFX:
                 data = json.load(f)
         except (FileNotFoundError, json.JSONDecodeError):
             return
+        controls.load(data.get('keys'))
         for k, default in DEFAULT_SETTINGS.items():
             v = data.get(k, default)
             if isinstance(default, bool):
@@ -83,7 +87,7 @@ class SFX:
     def save_settings(self):
         try:
             with open(SETTINGS_PATH, 'w') as f:
-                json.dump(self.settings, f, indent=2)
+                json.dump({**self.settings, 'keys': controls.as_dict()}, f, indent=2)
         except OSError:
             pass
 

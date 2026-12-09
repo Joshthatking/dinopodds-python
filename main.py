@@ -457,8 +457,14 @@ if __name__ == '__main__':
 # Axolotyl aqua ancient, dragonlike with black,pink, dark blue colors, dragonback scales armor, 
 
 
-
-
+#12/8
+# NEW DINO
+# Axolotyl aqua ancient, dragonlike with black,pink, dark blue colors, dragonback scales armor, 
+# Supernova to Tygraflare and Scarlust
+# adjust cost of items
+# adjust catch rate, minimum and maximum
+# 2x Speed!!!
+# Short forced controls view and rebind
 
 
 

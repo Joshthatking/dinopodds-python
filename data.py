@@ -889,7 +889,7 @@ DINO_DATA = {
         'evolve': {24: 'Scarlust'}},
     'Scarlust': {
         'stats': {'type': ['dark', 'spike'], 'health': 97, 'attack': 140, 'defense': 108, 'speed': 115},
-        'moves': {0: 'Bitemark', 1: 'Fear', 7: 'Dark Energy', 11: 'Double Jab', 14: 'Rushdown', 16: 'Fireball', 18: 'Force Shift', 20: 'Power Fang', 23: 'Shadow Veil', 25: 'Lava Burst', 27: 'Sword Slash', 29: 'Binding Curse', 32: 'Haunt', 34: 'Void Collapse', 37: 'Archaic Aura', 39: 'Spike Storm', 42: 'Ultra Violet'},
+        'moves': {0: 'Bitemark', 1: 'Fear', 7: 'Dark Energy', 11: 'Double Jab', 14: 'Rushdown', 16: 'Fireball', 18: 'Force Shift', 20: 'Power Fang', 23: 'Shadow Veil', 25: 'Lava Burst', 27: 'Sword Slash', 29: 'Binding Curse', 32: 'Haunt', 34: 'Void Collapse', 37: 'Archaic Aura', 39: 'Spike Storm', 42: 'Ultra Violet', 45: 'Supernova'},
         'evolve': None},
     'Floravel': {
         'stats': {'type': ['earth'], 'health': 70, 'attack': 95, 'defense': 95, 'speed': 60},
@@ -904,7 +904,7 @@ DINO_DATA = {
         'moves': {0: 'Air Strike', 1: 'Arise', 6: 'Fear', 9: 'Fossil Break', 12: 'Static Graze', 15: 'Double Jab', 17:'Rushdown', 21: 'Mach Speed', 25: 'Ripping Impact'},
         'evolve': {22: 'Netyrant'}},
     'Netyrant': {
-        'stats': {'type': ['flying', 'spike'], 'health': 111, 'attack': 139, 'defense': 82, 'speed': 122},
+        'stats': {'type': ['flying', 'spike'], 'health': 112, 'attack': 139, 'defense': 83, 'speed': 122},
         'moves': {0: 'Air Strike', 1: 'Arise', 6: 'Fear', 9: 'Lock Jaw', 12: 'Static Graze', 15: 'Double Jab', 17:'Rushdown', 20: 'Mach Speed', 22: 'Ripping Impact', 26: 'Wind Fracture', 30: 'Sword Slash', 33: 'Turbo Booster', 37: 'Spike Storm', 40: 'Sky Scorch'},
         'evolve': None},
     'Sortle': {
@@ -912,7 +912,7 @@ DINO_DATA = {
         'moves': {0: 'Dust Beam', 1: 'Arise', 8: 'Sand Kick', 12: 'Air Strike', 15: 'Venom Decay', 17: 'Boulder Smash', 22:'Sand Storm', 24: 'Iron Core', 26: 'Power Fang', 30: 'Dust Devil', 33: 'Crusher', 36 :'Crash Impact'},
         'evolve': None},
     'Sharktastrophe': {
-        'stats': {'type': ['aqua', 'spike'], 'health': 90, 'attack': 122, 'defense': 117, 'speed': 122},
+        'stats': {'type': ['aqua', 'spike'], 'health': 91, 'attack': 122, 'defense': 117, 'speed': 122},
         'moves': {0: 'Whirlpool', 1: 'Arise', 8: 'Quick Slash', 14: 'Wave Dash', 18: 'Double Jab', 21:'Haunt', 23: 'Rip Current', 25: 'Primal Rage', 28: 'Ripping Impact', 31: 'Hurricane', 35: 'Sword Slash', 37: 'Eternal Blue', 39: 'Spike Storm'},
         'evolve': None},
     'Deimo': {
@@ -953,7 +953,7 @@ DINO_DATA = {
         'evolve': None},
     'Tygraflare': {
         'stats': {'type': ['magma'], 'health': 95, 'attack': 137, 'defense': 95, 'speed': 128},
-        'moves': {0: 'Fireball+', 1: 'Arise', 6: 'Flash', 8: 'Quick Slash', 12: 'Rushdown',15: 'Bitemark', 18: 'Flame Shatter', 20: 'Fear', 24: 'Piercing Light', 27: 'Lava Burst', 31: 'Crusher' , 35: 'Magma Boost', 39: 'Solar Flare'},
+        'moves': {0: 'Fireball+', 1: 'Arise', 6: 'Flash', 8: 'Quick Slash', 12: 'Rushdown',15: 'Bitemark', 18: 'Flame Shatter', 20: 'Fear', 24: 'Piercing Light', 27: 'Lava Burst', 31: 'Crusher' , 35: 'Magma Boost', 39: 'Solar Flare', 43: 'Supernova'},
         'evolve': None},
     'Bouldava': {
         'stats': {'type': ['rock', 'magma'], 'health': 120, 'attack': 105, 'defense': 135, 'speed': 80},
@@ -984,7 +984,7 @@ DINO_DATA = {
         'moves': {0: 'Arise', 3: 'Sand Kick', 6: 'Vine Snare', 10: 'Quick Slash', 14: 'Double Jab', 17:'Poison Ivy', 21: 'Dread Thorn', 24: 'Sword Slash'},
         'evolve': {21: 'Cyflactus'}},
     'Cyflactus': {
-        'stats': {'type': ['earth', 'magma'], 'health': 115, 'attack': 131, 'defense': 119, 'speed': 85},
+        'stats': {'type': ['earth', 'magma'], 'health': 120, 'attack': 131, 'defense': 119, 'speed': 85},
         'moves': {0: 'Arise', 3: 'Sand Kick', 6: 'Vine Snare', 10: 'Quick Slash', 14: 'Double Jab', 17: 'Poison Ivy', 21: 'Dread Thorn', 24: 'Sword Slash', 26: 'Flame Shatter', 28: 'Floral Resonance', 30: 'Tree Spin', 32: 'Spike Storm', 34: 'Leaf Ultima', 37: 'Solar Flare'},
         'evolve': None},
 
@@ -1035,7 +1035,7 @@ DINO_DATA = {
         'evolve': None},
 
     'Stormulus': {
-        'stats': {'type': ['lightning', 'flying'], 'health': 90, 'attack': 115, 'defense': 127, 'speed': 116},
+        'stats': {'type': ['lightning', 'flying'], 'health': 92, 'attack': 115, 'defense': 127, 'speed': 116},
         'moves': {0: 'Static Graze', 1: 'Air Strike', 5: 'Shock', 9: 'Thunder Blitz', 13: 'Swift Sneak', 17: 'Lightning Bolt', 21: 'Mach Speed', 25: 'Hurricane', 27: 'Conduit Surge', 29:'Dust Devil',  31: 'Wind Fracture', 34: 'Quantum Flux', 36: 'Volt Storm', 38: 'Sky Scorch'},
         'evolve': None},
 

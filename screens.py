@@ -5,6 +5,7 @@ import math
 import random
 import pygame
 import config
+import controls
 from data import *
 from randomizer import PALM_PORT_EDGE_X
 from story import QUEST_STEPS, QUEST_LOG
@@ -3497,7 +3498,7 @@ class ObjectivesScreen:
 # === Options Screen ===
 class OptionsScreen:
     """i menu -> Options: sound effect / music on-off toggles, 1-10 volume
-    levels and screen size. Changes apply immediately and are saved to settings.json
+    levels, screen size and 1x/2x game speed. Changes apply immediately and are saved to settings.json
     (see sfx.py). W/S pick a row, A/D change it, J toggles, Space/I/Esc close."""
     ROWS = [
         ('Sound Effects', 'sfx_on'),
@@ -3505,9 +3506,12 @@ class OptionsScreen:
         ('Music',         'music_on'),
         ('Music Volume',  'music_level'),
         ('Screen Size',   'large_window'),
+        ('Game Speed',    'fast_mode'),
+        ('Key Bindings',  'keybinds'),
         ('Controls',      'controls'),
         ('Back',          None),
     ]
+    SUBSCREENS = ('keybinds', 'controls')   # rows that open another screen with J
     PANEL  = (255, 255, 240)
     INK    = (0, 0, 0)
     FADED  = (150, 150, 150)
@@ -3544,11 +3548,14 @@ class OptionsScreen:
             self.selected = (self.selected - 1) % len(self.ROWS)
         elif k == pygame.K_s:
             self.selected = (self.selected + 1) % len(self.ROWS)
-        elif k in (pygame.K_a, pygame.K_d) and key and key != 'controls':
+        elif k in (pygame.K_a, pygame.K_d) and key and key not in self.SUBSCREENS:
             self._change(key, -1 if k == pygame.K_a else 1)
         elif k == pygame.K_j:
             if key is None:
                 self.game.pop_state()
+            elif key == 'keybinds':
+                self.game.keybinds_screen.reset()
+                self.game.push_state('keybinds')
             elif key == 'controls':
                 self.game.controls_screen.reset()
                 self.game.push_state('controls')
@@ -3571,7 +3578,7 @@ class OptionsScreen:
         dim.fill((0, 0, 0, 140))
         screen.blit(dim, (0, 0))
 
-        panel = pygame.Rect(0, 0, 420, 422)
+        panel = pygame.Rect(0, 0, 420, 464)
         panel.center = (W // 2, H // 2)
         pygame.draw.rect(screen, self.PANEL, panel)
         pygame.draw.rect(screen, self.INK, panel, 3)
@@ -3580,8 +3587,8 @@ class OptionsScreen:
         screen.blit(title, (panel.centerx - title.get_width() // 2, panel.y + 14))
 
         s = self.game.sfx.settings
-        row_h = 46
-        top = panel.y + 66
+        row_h = 40
+        top = panel.y + 62
         for i, (label, key) in enumerate(self.ROWS):
             y = top + i * row_h
             if i == self.selected:
@@ -3590,12 +3597,16 @@ class OptionsScreen:
             col = self.INK if enabled else self.FADED
             surf = self.font_row.render(label, True, col)
             screen.blit(surf, (panel.x + 22, y))
-            if key is None or key == 'controls':
+            if key is None or key in self.SUBSCREENS:
                 continue
             right = panel.right - 22
             val = s[key]
             if key == 'large_window':
                 txt = self.font_row.render("LARGE" if val else "NORMAL", True, self.INK)
+                screen.blit(txt, (right - txt.get_width(), y))
+            elif key == 'fast_mode':
+                txt = self.font_row.render("2x" if val else "1x", True,
+                                           self.ON_COL if val else self.INK)
                 screen.blit(txt, (right - txt.get_width(), y))
             elif isinstance(val, bool):
                 txt = self.font_row.render("ON" if val else "OFF", True,
@@ -3614,8 +3625,133 @@ class OptionsScreen:
                         pygame.draw.rect(screen, fill, r)
                     pygame.draw.rect(screen, col, r, 1)
 
-        hint = self.font_xs.render("W/S choose   A/D adjust   J toggle   SPACE close", True, (110, 110, 110))
+        n = key_names()
+        hint = self.font_xs.render(
+            f"{n['up']}/{n['down']} choose   {n['left']}/{n['right']} adjust   "
+            f"{n['interact']} toggle   {n['run']} close", True, (110, 110, 110))
         screen.blit(hint, (panel.centerx - hint.get_width() // 2, panel.bottom - 22))
+
+
+def key_names():
+    """Current key names for building on-screen text, e.g.
+    "Press {interact} to talk".format(**key_names()). {move} is all four
+    directions, like "W A S D"."""
+    names = {a: controls.key_name(a) for a in controls.DEFAULTS}
+    names['move'] = ' '.join(names[a] for a in ('up', 'left', 'down', 'right'))
+    return names
+
+
+# === Key Bindings Screen ===
+class KeyBindingsScreen:
+    """i menu -> Options -> Key Bindings. W/S pick an action, J then press
+    the new key (Esc cancels). Taking a key another action uses swaps the
+    two. Saved to settings.json straight away."""
+    PAPER  = (252, 248, 226)
+    INK    = (40, 40, 70)
+    KEY    = (60, 110, 160)
+    HILITE = (200, 200, 255)
+    WAIT   = (200, 70, 70)
+    FADED  = (120, 120, 130)
+
+    def __init__(self, game):
+        self.game = game
+        self.font_title = game.fonts['BATTLE']
+        self.font_row   = game.fonts['BAG']
+        self.font_xs    = game.fonts['XS']
+        self.reset()
+
+    def reset(self):
+        self.selected = 0
+        self.capturing = False
+        self.note = None
+
+    def _rows(self):
+        return [a for a, _, _ in controls.ACTIONS] + ['__reset__', '__back__']
+
+    def _save(self):
+        self.game.sfx.save_settings()
+
+    def handle_event(self, event):
+        if event.type != pygame.KEYDOWN:
+            return
+        raw = getattr(event, 'raw_key', event.key)   # the physical key pressed
+        if self.capturing:
+            action = self._rows()[self.selected]
+            self.capturing = False
+            if raw == pygame.K_ESCAPE:
+                self.note = None
+            elif controls.bind(action, raw):
+                self.note = f"{controls.LABELS[action]} set to {controls.key_name(action)}"
+                self._save()
+            else:
+                self.note = f"{pygame.key.name(raw).upper()} can't be used"
+            return
+
+        rows = self._rows()
+        k = event.key
+        if k == pygame.K_w:
+            self.selected = (self.selected - 1) % len(rows)
+        elif k == pygame.K_s:
+            self.selected = (self.selected + 1) % len(rows)
+        elif k == pygame.K_j:
+            row = rows[self.selected]
+            if row == '__back__':
+                self.game.pop_state()
+            elif row == '__reset__':
+                controls.reset()
+                self._save()
+                self.note = "Keys reset to defaults"
+            else:
+                self.capturing = True
+                self.note = None
+        elif k in (pygame.K_SPACE, pygame.K_i) or raw == pygame.K_ESCAPE:
+            self.game.pop_state()
+
+    def draw(self, screen):
+        W, H = screen.get_size()
+        dim = pygame.Surface((W, H), pygame.SRCALPHA)
+        dim.fill((0, 0, 0, 140))
+        screen.blit(dim, (0, 0))
+
+        pad = pygame.Rect(0, 0, 440, 420)
+        pad.center = (W // 2, H // 2)
+        pygame.draw.rect(screen, (60, 50, 40), pad.move(5, 5), border_radius=6)
+        pygame.draw.rect(screen, self.PAPER, pad, border_radius=6)
+        strip = pygame.Rect(pad.x, pad.y, pad.width, 24)
+        pygame.draw.rect(screen, (60, 90, 150), strip, border_top_left_radius=6, border_top_right_radius=6)
+
+        title = self.font_title.render("Key Bindings", True, self.INK)
+        screen.blit(title, (pad.centerx - title.get_width() // 2, strip.bottom + 6))
+
+        row_h = 32
+        top = strip.bottom + 50
+        right = pad.right - 24
+        for i, row in enumerate(self._rows()):
+            y = top + i * row_h
+            if i == self.selected:
+                pygame.draw.rect(screen, self.HILITE, (pad.x + 10, y - 5, pad.width - 20, 28), border_radius=5)
+            if row == '__reset__':
+                label, val = "Reset to defaults", None
+            elif row == '__back__':
+                label, val = "Back", None
+            else:
+                label = controls.LABELS[row]
+                val = ("Press a key..." if self.capturing and i == self.selected
+                       else controls.key_name(row))
+            screen.blit(self.font_row.render(label, True, self.INK), (pad.x + 24, y))
+            if val:
+                col = self.WAIT if self.capturing and i == self.selected else self.KEY
+                surf = self.font_row.render(val, True, col)
+                screen.blit(surf, (right - surf.get_width(), y))
+
+        if self.note:
+            note = self.font_xs.render(self.note, True, self.FADED)
+            screen.blit(note, (pad.centerx - note.get_width() // 2, pad.bottom - 44))
+        n = key_names()
+        hint = ("Press the new key   ESC cancel" if self.capturing else
+                f"{n['up']}/{n['down']} choose   {n['interact']} change   {n['run']} close")
+        hint_s = self.font_xs.render(hint, True, (110, 110, 110))
+        screen.blit(hint_s, (pad.centerx - hint_s.get_width() // 2, pad.bottom - 22))
 
 
 # === Controls Screen ===
@@ -3629,25 +3765,26 @@ class ControlsScreen:
     KEY   = (60, 110, 160)
     FADED = (150, 150, 160)
 
+    # {up} {interact} etc. are filled in with the current key bindings
     SECTIONS = [
         ("Overworld", [
-            ("W A S D",     "Walk"),
-            ("Hold SPACE",  "Run"),
-            ("J",           "Talk / interact / pick up / surf"),
-            ("I",           "Open the menu"),
-            ("+ / -",       "Zoom in / out"),
-            ("F11",         "Switch screen size (normal / large)"),
+            ("{move}",          "Walk"),
+            ("Hold {run}",      "Run"),
+            ("{interact}",      "Talk / interact / pick up / surf"),
+            ("{menu}",          "Open the menu"),
+            ("+ / -",           "Zoom in / out"),
+            ("F11",             "Switch screen size (normal / large)"),
         ]),
         ("Menus & Dialogue", [
-            ("W A S D",     "Move the cursor"),
-            ("J",           "Confirm / advance text"),
-            ("SPACE",       "Back / close"),
+            ("{move}",          "Move the cursor"),
+            ("{interact}",      "Confirm / advance text"),
+            ("{run}",           "Back / close"),
         ]),
         ("Battle", [
-            ("W A S D",     "Pick Fight, Bag, Party, Run or Defend"),
-            ("J",           "Confirm / use move"),
-            ("I",           "Move info (in the Fight menu)"),
-            ("SPACE",       "Leave the Fight menu"),
+            ("{move}",          "Pick Fight, Bag, Party, Run or Defend"),
+            ("{interact}",      "Confirm / use move"),
+            ("{menu}",          "Move info (in the Fight menu)"),
+            ("{run}",           "Leave the Fight menu"),
         ]),
     ]
     SANDBOX_SECTION = ("Sandbox", [
@@ -3679,12 +3816,13 @@ class ControlsScreen:
         sections = list(self.SECTIONS)
         if self.game.sandbox:
             sections.append(self.SANDBOX_SECTION)
+        names = key_names()
         lines = []
         for head, rows in sections:
             if lines:
                 lines.append(('gap', '', ''))
             lines.append(('head', head, ''))
-            lines += [('row', k, a) for k, a in rows]
+            lines += [('row', k.format(**names), a) for k, a in rows]
         return lines
 
     def handle_event(self, event):
@@ -5084,7 +5222,7 @@ class RegionMapScreen:
 
     def update(self, dt):
         self.time += dt
-        keys = pygame.key.get_pressed()
+        keys = controls.pressed()   # rebound keys, see controls.py
         dx = (keys[pygame.K_d] or keys[pygame.K_RIGHT]) - (keys[pygame.K_a] or keys[pygame.K_LEFT])
         dy = (keys[pygame.K_s] or keys[pygame.K_DOWN]) - (keys[pygame.K_w] or keys[pygame.K_UP])
         if dx or dy:
