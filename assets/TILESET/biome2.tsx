@@ -73,11 +73,13 @@
  </tile>
  <tile id="539">
   <properties>
+   <property name="encounter" type="bool" value="true"/>
    <property name="type" value="grass"/>
   </properties>
  </tile>
  <tile id="547">
   <properties>
+   <property name="encounter" type="bool" value="true"/>
    <property name="type" value="grass"/>
   </properties>
  </tile>
@@ -394,6 +396,22 @@
  <tile id="2877">
   <properties>
    <property name="collision" type="bool" value="true"/>
+  </properties>
+ </tile>
+ <tile id="2878">
+  <properties>
+   <property name="collision" type="bool" value="true"/>
+   <property name="encounter" type="bool" value="true"/>
+   <property name="interact" type="bool" value="true"/>
+   <property name="type" value="water"/>
+  </properties>
+ </tile>
+ <tile id="2879">
+  <properties>
+   <property name="collision" type="bool" value="true"/>
+   <property name="encounter" type="bool" value="true"/>
+   <property name="interact" type="bool" value="true"/>
+   <property name="type" value="water"/>
   </properties>
  </tile>
  <tile id="2880">

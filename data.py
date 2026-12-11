@@ -865,7 +865,7 @@ DINODEX_DATA = {
 DINO_DATA = {
     'Vusion': {
         'stats': {'type': ['dark'], 'health': 100, 'attack': 155, 'defense': 90, 'speed': 125},
-        'moves': {0: 'Dark Energy', 1: 'Flash', 9: 'Fireball', 14: 'Force Shift', 16: 'Shadow Veil', 18: 'Thunder Blitz', 20: 'Distortion', 23: 'Lava Burst', 27: 'Binding Curse', 30: 'Haunt', 32: 'Temporal Pincer', 35: 'Void Collapse', 38: 'Spectral Overload', 42: 'Ultra Violet', 45:'Singularity'},
+        'moves': {0: 'Dark Energy', 1: 'Flash', 9: 'Fireball', 14: 'Force Shift', 16: 'Shadow Veil', 18: 'Thunder Blitz', 20: 'Distortion', 21:'Soul Slash',  23: 'Lava Burst', 27: 'Binding Curse', 30: 'Haunt', 32: 'Temporal Pincer', 35: 'Void Collapse', 38: 'Spectral Overload', 42: 'Ultra Violet', 45:'Singularity'},
         'evolve': None},
     'Anemamace': {
         'stats': {'type': ['aqua','spike'], 'health': 140, 'attack': 115, 'defense': 120, 'speed':80},
@@ -889,7 +889,7 @@ DINO_DATA = {
         'evolve': {24: 'Scarlust'}},
     'Scarlust': {
         'stats': {'type': ['dark', 'spike'], 'health': 97, 'attack': 140, 'defense': 108, 'speed': 115},
-        'moves': {0: 'Bitemark', 1: 'Fear', 7: 'Dark Energy', 11: 'Double Jab', 14: 'Rushdown', 16: 'Fireball', 18: 'Force Shift', 20: 'Power Fang', 23: 'Shadow Veil', 25: 'Lava Burst', 27: 'Sword Slash', 29: 'Binding Curse', 32: 'Haunt', 34: 'Void Collapse', 37: 'Archaic Aura', 39: 'Spike Storm', 42: 'Ultra Violet', 45: 'Supernova'},
+        'moves': {0: 'Bitemark', 1: 'Fear', 7: 'Dark Energy', 11: 'Double Jab', 14: 'Rushdown', 16: 'Fireball', 18: 'Force Shift', 20: 'Power Fang', 23: 'Shadow Veil', 25: 'Lava Burst', 27: 'Sword Slash', 29: 'Binding Curse', 32: 'Haunt', 34: 'Void Collapse', 37: 'Archaic Aura', 39:'Soul Slash', 40: 'Spike Storm',45: 'Supernova'},
         'evolve': None},
     'Floravel': {
         'stats': {'type': ['earth'], 'health': 70, 'attack': 95, 'defense': 95, 'speed': 60},
@@ -905,7 +905,7 @@ DINO_DATA = {
         'evolve': {22: 'Netyrant'}},
     'Netyrant': {
         'stats': {'type': ['flying', 'spike'], 'health': 112, 'attack': 139, 'defense': 83, 'speed': 122},
-        'moves': {0: 'Air Strike', 1: 'Arise', 6: 'Fear', 9: 'Lock Jaw', 12: 'Static Graze', 15: 'Double Jab', 17:'Rushdown', 20: 'Mach Speed', 22: 'Ripping Impact', 26: 'Wind Fracture', 30: 'Sword Slash', 33: 'Turbo Booster', 37: 'Spike Storm', 40: 'Sky Scorch'},
+        'moves': {0: 'Air Strike', 1: 'Arise', 6: 'Fear', 9: 'Lock Jaw', 12: 'Static Graze', 15: 'Double Jab', 17:'Rushdown', 20: 'Mach Speed', 22: 'Ripping Impact', 26: 'Wind Fracture', 30: 'Sword Slash', 32:'Soul Slash',  34: 'Turbo Booster', 37: 'Spike Storm', 40: 'Sky Scorch'},
         'evolve': None},
     'Sortle': {
         'stats': {'type': ['rock'], 'health': 120, 'attack': 110, 'defense': 140, 'speed': 60},
@@ -921,7 +921,7 @@ DINO_DATA = {
         'evolve': None},
     'VY': {
         'stats': {'type': ['light', 'magma'], 'health': 110, 'attack': 155, 'defense': 105, 'speed': 150},
-        'moves': {0: 'Prism Glare', 1: 'Air Strike', 8: 'Fireball', 12: 'Piercing Light', 17: 'Refraction', 21: 'Mach Speed', 25: 'Flame Shatter', 29: 'Spectral Overload', 34: 'Solar Flare', 37: 'Gamma Wave',39:'Supernova', 40: 'Ultra Violet', 42: 'Sky Scorch', 45: 'Infinite Light'},
+        'moves': {0: 'Prism Glare', 1: 'Air Strike', 8: 'Fireball', 12: 'Piercing Light', 17: 'Refraction', 21: 'Mach Speed', 25: 'Flame Shatter', 29: 'Spectral Overload', 31:'Aura Seize', 34: 'Solar Flare', 37: 'Gamma Wave',39:'Supernova', 40: 'Ultra Violet', 42: 'Sky Scorch', 45: 'Infinite Light'},
         'evolve': None},
     'Sharka': {
         'stats': {'type': ['aqua'], 'health': 65, 'attack': 88, 'defense': 70, 'speed': 90},
@@ -941,7 +941,7 @@ DINO_DATA = {
         'evolve': None},
     'Auraliz': {
         'stats': {'type': ['ice', 'aqua'], 'health': 92, 'attack': 118, 'defense': 117, 'speed': 123},
-        'moves': {0: 'Whirlpool', 1: 'Arise', 8: 'Snowfall', 12: 'Venom Decay', 17: 'Frozen Aura', 20: 'Power Fang', 23: 'Hurricane',25 : 'Hail Storm', 27: 'Freeze Blast', 29: 'Deep Freeze', 31: 'Hyperfrost', 35:'Eternal Blue'},
+        'moves': {0: 'Whirlpool', 1: 'Arise', 8: 'Snowfall', 12: 'Venom Decay', 17: 'Frozen Aura', 20: 'Power Fang', 23: 'Hurricane',25 : 'Hail Storm',26:'Aura Seize',  27: 'Freeze Blast', 29: 'Deep Freeze', 31: 'Hyperfrost', 35:'Eternal Blue'},
         'evolve': None},
     'Voltzbee': {
         'stats': {'type': ['lightning'], 'health': 77, 'attack': 113, 'defense': 88, 'speed': 142},
@@ -965,7 +965,7 @@ DINO_DATA = {
         'evolve': None},
     'Scarecrux': {
         'stats': {'type': ['dark', 'earth'], 'health': 110, 'attack': 136, 'defense': 124, 'speed': 88},
-        'moves': {0: 'Dark Energy', 1: 'Fear', 9: 'Vine Snare', 15: 'Thunder Blitz', 19: 'Force Shift', 22: 'Dread Thorn', 25: 'Distortion', 27: 'Haunt', 29: 'Tree Spin', 33: 'Void Collapse', 35: 'Leaf Ultima'},
+        'moves': {0: 'Dark Energy', 1: 'Fear', 9: 'Vine Snare', 15: 'Thunder Blitz', 19: 'Force Shift', 22: 'Dread Thorn', 25: 'Distortion', 27: 'Soul Slash', 29: 'Tree Spin', 33: 'Void Collapse', 35: 'Leaf Ultima'},
         'evolve': None},
     'Gourdecrux': {
         'stats': {'type': ['dark', 'magma'], 'health': 106, 'attack': 141, 'defense': 98, 'speed': 113},
@@ -998,7 +998,7 @@ DINO_DATA = {
         'evolve': None},
     'Celestreeyl': {
         'stats': {'type': ['earth', 'light'], 'health': 109, 'attack': 139, 'defense': 109, 'speed': 129},
-        'moves': {0: 'Arise', 4: 'Vine Snare', 9: 'Prism Glare', 15: 'Dread Thorn', 16: 'Terraform', 19: 'Hurricane', 24: 'Piercing Light', 26: 'Synthesis', 28: 'Refraction', 30: 'Tree Spin', 33: 'Temporal Pincer',35: 'Spectral Overload', 38: 'Gamma Wave', 40: 'Leaf Ultima'},
+        'moves': {0: 'Arise', 4: 'Vine Snare', 9: 'Prism Glare', 15: 'Dread Thorn', 16: 'Terraform', 19: 'Hurricane', 22: 'Piercing Light', 24: 'Synthesis', 26:'Aura Seize', 28: 'Refraction', 30: 'Tree Spin', 33: 'Temporal Pincer',35: 'Spectral Overload', 38: 'Gamma Wave', 40: 'Leaf Ultima'},
         'evolve': None},
 
     'Seasoo': {
@@ -1007,7 +1007,7 @@ DINO_DATA = {
         'evolve': None},
     'Chomper': {
         'stats': {'type': ['ancient'], 'health': 125, 'attack': 119, 'defense': 112, 'speed': 92},
-        'moves': {0: 'Bitemark', 1: 'Arise', 6: 'Fossil Break', 10: 'Fear', 15: 'Whirlpool', 17: 'Rushdown', 20: 'Power Fang', 21: 'Ancient Mend', 23: 'Dread Thorn', 25: 'Raging Pursuit',27: 'Tree Spin' , 31: 'Archaic Aura'},
+        'moves': {0: 'Bitemark', 1: 'Arise', 6: 'Fossil Break', 10: 'Fear', 15: 'Whirlpool', 17: 'Rushdown', 20: 'Power Fang', 21: 'Ancient Mend', 23: 'Dread Thorn', 25: 'Raging Pursuit',27: 'Tree Spin' , 31: 'Archaic Aura', 33:'Aura Seize'},
         'evolve': None},
     'Cobaltion': {
         'stats': {'type': ['rock', 'spike'], 'health': 140, 'attack': 130, 'defense': 140, 'speed': 80},
@@ -1056,13 +1056,13 @@ DINO_DATA = {
 
     'Ghoslink': {
         'stats': {'type': ['dark'], 'health': 106, 'attack': 117, 'defense': 142, 'speed': 88},
-        'moves': {0: 'Dark Energy', 1: 'Fear', 5: 'Whirlpool', 9: 'Chain Rip', 15: 'Force Shift', 17: 'Haunt', 19: 'Binding Curse', 21:'Shadow Veil', 24: 'Velo Induction', 26: 'Distortion', 29: 'Leaf Ultima', 33: 'Void Collapse'},
+        'moves': {0: 'Dark Energy', 1: 'Fear', 5: 'Whirlpool', 9: 'Chain Rip', 15: 'Force Shift', 17: 'Haunt', 19: 'Binding Curse',  22: 'Velo Induction', 24: 'Soul Slash', 26: 'Distortion', 29: 'Leaf Ultima', 33: 'Void Collapse'},
         'evolve': None},
 
     # ── New dinos: FULL GAME 
     'Relucturen': {
         'stats': {'type': ['aqua', 'dark'], 'health': 110, 'attack': 128, 'defense': 121, 'speed': 98},
-        'moves': {0: 'Bitemark', 1: 'Fear', 6: 'Whirlpool', 10: 'Dark Energy', 14: 'Quick Slash', 17: 'Venom Decay', 20: 'Chain Rip', 22: 'Force Shift', 24:'Rip Current', 26: 'Ripping Impact',28:'Hurricane', 30: 'Haunt', 32:'Void Collapse',35:'Eternal Blue', 38: 'Spike Storm'},
+        'moves': {0: 'Bitemark', 1: 'Fear', 6: 'Whirlpool', 10: 'Dark Energy', 14: 'Quick Slash', 17: 'Venom Decay', 20: 'Force Shift', 22: 'Rip Current', 24:'Soul Slash', 26: 'Ripping Impact',28:'Hurricane', 30: 'Haunt', 32:'Void Collapse',35:'Eternal Blue', 38: 'Spike Storm', 41: 'Singularity'},
         'evolve': None},
 
     'Malmallow': {
@@ -1396,6 +1396,9 @@ MOVE_DATA = {
     'Singularity': {'target': 'opponent', 'damage': 100, 'accuracy': 90, 'ability': None, 'type': 'dark'},
     'Bitemark': {'target': 'opponent', 'damage': 30, 'accuracy': 100, 'ability': None, 'type': 'dark'},
 
+    'Soul Slash': {'target': 'opponent', 'damage': 65, 'accuracy': 100, 'type': 'dark',
+                'ability': {'kind': 'drain', 'percent': 20, 'chance': 100}},   # lifesteal
+
     'Distortion':   {'target': 'opponent', 'damage': 5, 'accuracy': 100, 'type': 'dark', 'priority':1,
                      'ability': {'kind': 'field', 'effect': 'speed_swap', 'duration': 5, 'chance': 100}},
     'Fear':   {'target': 'opponent', 'damage': 0, 'accuracy': 100, 'type': 'dark', 'priority':1,
@@ -1417,6 +1420,9 @@ MOVE_DATA = {
     'Prism Glare': {'target': 'opponent', 'damage': 40, 'accuracy': 100, 'ability': None, 'type': 'light'},
     'Piercing Light': {'target': 'opponent', 'damage': 60, 'accuracy': 90, 'ability': None, 'type': 'light', 'pierces_defend': True},
     'Spectral Overload': {'target': 'opponent', 'damage': 80, 'accuracy': 100, 'ability': None, 'type': 'light'},
+
+    'Aura Seize': {'target': 'opponent', 'damage': 65, 'accuracy': 100, 'type': 'light',
+                    'ability': {'kind': 'drain', 'percent': 20, 'chance': 100}},   # lifesteal
 
     'Flash':   {'target': 'opponent', 'damage': 0, 'accuracy': 95, 'type': 'light',
                     'ability': {'kind': 'stat_boost', 'stat': 'attack', 'stages': -1, 'target': 'opponent', 'chance': 100}},
@@ -1721,6 +1727,19 @@ ENCOUNTER_ZONES = {
     },
 
 
+        "corn_water": {
+        "encounter_rate": 0.02,
+        "dinos": [
+            {"name": "Relucturen",  "weight": 0.5, "time": "night"},
+            {"name": "Relucturen",  "weight": 0.5, "time": "day"},
+
+            {"name": "Vusion",   "weight": 0.01, "time": "night"},
+        ],
+        "level_range": (14, 18)
+
+        },
+
+
             "route3": {
         "encounter_rate": 0.07,
         "dinos": [
@@ -1990,6 +2009,8 @@ ZONE_REGIONS = [
     (29,-115,30,-114, 'horizon_entrance'), # top tip of the Horizon Cave grass patch
     (-9,-118,31,-84, 'lake_water1'),
     (-155,-58,-35,31, 'palm_water'),
+    (116,-86,133,-75, 'corn_water'),
+
 
 
 

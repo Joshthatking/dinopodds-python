@@ -49,6 +49,8 @@ DURATIONS = {                       # signature moves that run longer than DURAT
     'Lava Burst': 1.4,
     'Sky Scorch': 2.0,
     'Dragon Zenith': 2.6,
+    'Soul Slash': 1.5,
+    'Aura Seize': 1.5,
     'Archaic Aura': 1.9,
 }
 STRONG_POWER = 70
@@ -5394,6 +5396,226 @@ def anim_ancient_mend(a):
 
 
 # ─────────────────────────────────────────────────────────────────────────────
+# Lifesteal moves (ability kind 'drain') — the stolen energy visibly flows
+# back from the target into the attacker.
+# ─────────────────────────────────────────────────────────────────────────────
+
+def _drain_point(a, u, bend, wob, t):
+    """Point u (0 = target, 1 = attacker) on a curved, wavering return path."""
+    x, y = lerp(a.tx, a.sx, u), lerp(a.ty, a.sy, u)
+    ang = math.atan2(a.sy - a.ty, a.sx - a.tx)
+    nx, ny = -math.sin(ang), math.cos(ang)
+    off = bend * math.sin(math.pi * u) + wob * math.sin(u * 9 + t * 14) * math.sin(math.pi * u)
+    return x + nx * off, y + ny * off
+
+
+def _drain_stream(a, p, n, cols, size, key, bend=60.0, trail=6, glow=0.8):
+    """n orbs leave the target at staggered times and travel back to the
+    attacker along curved paths, each with a fading tail."""
+    if p is None:
+        return
+    rng = a.rng(('drain', key))
+    for i in range(n):
+        delay = i / n * 0.45
+        b = rng.uniform(-1, 1) * bend * a.s
+        wob = rng.uniform(4, 12) * a.s
+        q = (p - delay) / 0.55
+        if q <= 0 or q > 1:
+            continue
+        col = cols[i % len(cols)]
+        u = ease_in_out(q)
+        for k in range(trail, -1, -1):
+            uk = max(0.0, u - k * 0.035)
+            x, y = _drain_point(a, uk, b, wob, a.t)
+            r = size * a.s * (1 - k / (trail + 1)) * (0.6 + 0.4 * hump(q))
+            a.circle(x, y, r, col if k else WHITE, 230 * (1 - k / (trail + 1)))
+        x, y = _drain_point(a, u, b, wob, a.t)
+        a.glow(x, y, size * a.s * 3.5, col, glow)
+
+
+# ── Soul Slash (dark lifesteal — see DURATIONS) ─────────────────────────────
+# Shadow gathers into a spectral blade at the attacker -> two huge ghostly
+# scythe slashes cross over the target in an X -> its soul is torn out as a
+# pale wisp -> soul wisps snake back into the attacker, which flares violet.
+
+SS2_VIOLET = DARK[1]
+SS2_PURPLE = DARK[0]
+SS2_ABYSS  = DARK[2]
+SS2_SOUL   = (185, 235, 255)
+
+
+def _soul_wisp(a, x, y, r, al, t, k=0):
+    """Ghostly flame with two hollow eyes."""
+    if al <= 3:
+        return
+    a.flame(x, y, r, SS2_SOUL, al * 0.55, lean=math.sin(t * 20 + k) * 0.5)
+    a.flame(x, y, r * 0.65, WHITE, al * 0.8, lean=math.sin(t * 20 + k) * 0.5)
+    a.circle(x - r * 0.25, y - r * 0.05, max(1, r * 0.13), SS2_ABYSS, al)
+    a.circle(x + r * 0.25, y - r * 0.05, max(1, r * 0.13), SS2_ABYSS, al)
+    a.glow(x, y, r * 2.5, SS2_SOUL, 0.7 * al / 255)
+
+
+def anim_soul_slash(a):
+    t, s = a.t, a.s
+    gloom = min(1.0, t / 0.12) * (1.0 if t < 0.8 else max(0.0, (1 - t) / 0.2))
+    a.tint(SS2_ABYSS, 120 * gloom)
+    _vignette(a, 0.6 * gloom, SS2_ABYSS)
+
+    # 1. Shadow gathers into a spectral blade at the attacker
+    p = seg(t, 0.0, 0.22)
+    if p is not None:
+        a.implode(a.sx, a.sy, p, 22, 100 * s, SS2_VIOLET, 2.5 * s, glow=0.3, swirl=3)
+        ang = -1.0 + p * 0.6
+        L = 60 * s * ease_out(p)
+        a.shard(a.sx + math.cos(ang) * L * 0.4, a.sy + math.sin(ang) * L * 0.4, L, ang,
+                SS2_PURPLE, 230, thin=0.18)
+        a.shard(a.sx + math.cos(ang) * L * 0.4, a.sy + math.sin(ang) * L * 0.4, L * 0.8, ang,
+                SS2_SOUL, 200, thin=0.08)
+        a.glow(a.sx, a.sy, 45 * s, SS2_VIOLET, 1.0 * p)
+
+    # 2. Two ghostly scythe slashes cross over the target
+    for k, (ang, start) in enumerate(((0.75, 0.18), (-0.75 + math.pi, 0.3))):
+        p = seg(t, start, start + 0.3)
+        if p is not None:
+            a.slash(a.tx, a.ty, ang, 230 * s, p, SS2_ABYSS, width=26 * s, curve=0.12, glow=0.0)
+            a.slash(a.tx, a.ty, ang, 220 * s, p, SS2_PURPLE, width=18 * s, curve=0.12, glow=0.5)
+            a.slash(a.tx, a.ty, ang, 205 * s, p, SS2_VIOLET, width=8 * s, curve=0.12, glow=0.6)
+            a.slash(a.tx, a.ty, ang, 190 * s, p, WHITE, width=2.5 * s, curve=0.12, glow=0.0)
+            if 0.3 < p < 0.55:
+                a.shake(5)
+            q = seg(p, 0.35, 1.0)
+            if q is not None:                         # ghostly afterimage peeling off
+                a.slash(a.tx + 10 * s * q, a.ty - 14 * s * q, ang, 180 * s, 0.6 + 0.4 * q,
+                        SS2_SOUL, width=10 * s, curve=0.12, alpha=150, glow=0.0)
+    p = seg(t, 0.38, 0.6)
+    if p is not None:                                 # where the blades cross
+        a.star(a.tx, a.ty, 50 * s * hump(p), SS2_SOUL, 240, points=4, rot=0.78, inner=0.18)
+        a.ring(a.tx, a.ty, 10 * s + 80 * s * ease_out(p), SS2_VIOLET, 220 * (1 - p), 4)
+        a.burst(a.tx, a.ty, p, 18, 90 * s, SS2_VIOLET, 3 * s, shape='shard', glow=0.4)
+        a.tint(SS2_PURPLE, 110 * (1 - p))
+
+    # 3. The soul is torn out of the target
+    p = seg(t, 0.45, 0.68)
+    if p is not None:
+        rise = ease_out(p)
+        _soul_wisp(a, a.tx, a.ty - 10 * s - 50 * s * rise, 34 * s * (0.5 + 0.5 * rise), 255 * hump(p), t)
+        for i in range(5):                            # tethers stretching out of the body
+            ang = -math.pi / 2 + (i - 2) * 0.35
+            L = 40 * s * rise
+            a.line(a.tx, a.ty, a.tx + math.cos(ang) * L, a.ty - 10 * s + math.sin(ang) * L,
+                   SS2_SOUL, 160 * (1 - p), 2)
+
+    # 4. Soul wisps snake back to the attacker (lifesteal)
+    p = seg(t, 0.55, 0.95)
+    if p is not None:
+        _drain_stream(a, p, 7, (SS2_SOUL, SS2_VIOLET), 6, 'soul', bend=70, trail=8)
+        rng = a.rng('soulheads')
+        for i in range(3):                            # a few full wisps lead the stream
+            q = (p - i * 0.15) / 0.55
+            if 0 < q <= 1:
+                x, y = _drain_point(a, ease_in_out(q), rng.uniform(-50, 50) * s, 8 * s, t)
+                _soul_wisp(a, x, y, 16 * s, 230 * hump(q), t, i)
+    p = seg(t, 0.72, 1.0)
+    if p is not None:                                 # attacker absorbs it
+        a.glow(a.sx, a.sy, 70 * s, SS2_VIOLET, 1.3 * hump(p))
+        a.ring(a.sx, a.sy, 70 * s * (1 - ease_out(p)) + 8 * s, SS2_SOUL, 200 * hump(p), 3)
+        a.burst(a.sx, a.sy, p, 12, 60 * s, SS2_SOUL, 2.5 * s, gravity=-50, key='absorb')
+
+
+# ── Aura Seize (light lifesteal — see DURATIONS) ────────────────────────────
+# Tendrils of light lash out from the attacker -> binding rings of light,
+# etched with runes, clamp around the target and tighten -> its aura is
+# wrenched out in a burst -> golden orbs flow back along the tendrils and
+# the attacker is wrapped in a healing halo of rising sparkles.
+
+AS_GOLD  = LIGHT[2]
+AS_PALE  = LIGHT[0]
+AS_WHITE = (255, 255, 245)
+AS_WARM  = (255, 180, 70)
+
+
+def _as_tendril(a, reach, phase, bend, al, width):
+    """A wavering ribbon of light from the attacker to `reach` (0..1) of the way."""
+    pts = []
+    for j in range(17):
+        u = j / 16 * reach
+        x, y = lerp(a.sx, a.tx, u), lerp(a.sy, a.ty, u)
+        ang = math.atan2(a.ty - a.sy, a.tx - a.sx)
+        off = (bend * math.sin(math.pi * u) + 10 * a.s * math.sin(u * 12 + a.t * 18 + phase)) * a.s
+        pts.append((x - math.sin(ang) * off, y + math.cos(ang) * off))
+    a.lines(pts, AS_GOLD, al * 0.8, width * 2)
+    a.lines(pts, AS_WHITE, al, max(1, width * 0.6))
+    for x, y in pts[::4]:
+        a.glow(x, y, width * 4, AS_GOLD, 0.5 * al / 255)
+    return pts[-1]
+
+
+def anim_aura_seize(a):
+    t, s = a.t, a.s
+    a.tint((60, 45, 10), 70 * hump(min(1.0, t * 1.1)))
+
+    # 1. Tendrils of light lash out from the attacker and grab the target
+    p = seg(t, 0.0, 0.25)
+    if p is not None:
+        a.glow(a.sx, a.sy, 50 * s, AS_GOLD, 1.0 * p)
+    reach = ease_out(min(1.0, t / 0.25))
+    tend_al = 230 * (1.0 if t < 0.85 else max(0.0, (1 - t) / 0.15))
+    for k, (bend, ph) in enumerate(((-50, 0.0), (0, 2.1), (50, 4.2))):
+        end = _as_tendril(a, reach, ph, bend, tend_al, max(2, int(3 * s)))
+        if reach < 1:
+            a.circle(end[0], end[1], 5 * s, AS_WHITE, 255)
+            a.glow(end[0], end[1], 20 * s, AS_GOLD, 1.0)
+
+    # 2. Binding rings clamp around the target and tighten
+    p = seg(t, 0.2, 0.55)
+    if p is not None:
+        squeeze = ease_in(p)
+        for k in range(3):
+            y = a.ty - 30 * s + k * 30 * s
+            R = (70 - 32 * squeeze) * s * (1 - 0.1 * k)
+            spin = t * (6 if k % 2 else -6)
+            a.ellipse(a.tx, y, R * 2, R * 0.55, AS_GOLD, 230, max(2, int(4 * s)))
+            a.ellipse(a.tx, y, R * 2, R * 0.55, AS_WHITE, 200, 1)
+            for g in range(4):                         # runes riding the rings
+                ga = spin + g * TAU / 4
+                gx, gy = a.tx + math.cos(ga) * R, y + math.sin(ga) * R * 0.27
+                if math.sin(ga) > -0.2:
+                    a.star(gx, gy, 5 * s, AS_WHITE, 240, points=4, rot=ga)
+        a.glow(a.tx, a.ty, 60 * s, AS_GOLD, 0.6 + 0.8 * squeeze)
+        a.shake(1 + 3 * squeeze)
+
+    # 3. The aura is wrenched out in a burst of light
+    p = seg(t, 0.5, 0.68)
+    if p is not None:
+        a.tint(AS_WHITE, 160 * (1 - p))
+        _il_rays(a, a.tx, a.ty, 14, 140 * s * ease_out(p), t * 2, AS_PALE, 150 * (1 - p), spread=0.05)
+        a.ring(a.tx, a.ty, 15 * s + 90 * s * ease_out(p), AS_WHITE, 230 * (1 - p), 4)
+        a.burst(a.tx, a.ty, p, 20, 100 * s, AS_GOLD, 3 * s, shape='star', glow=0.4)
+        a.flame(a.tx, a.ty + 10 * s, 50 * s * hump(p), AS_GOLD, 140 * hump(p))  # the torn-out aura
+
+    # 4. Golden orbs flow back along the tendrils into the attacker
+    p = seg(t, 0.55, 0.95)
+    if p is not None:
+        _drain_stream(a, p, 9, (AS_GOLD, AS_PALE, AS_WARM), 5.5, 'aura', bend=50, trail=7)
+
+    # 5. Healing halo around the attacker, sparkles rising
+    p = seg(t, 0.72, 1.0)
+    if p is not None:
+        k = hump(p)
+        a.ellipse(a.sx, a.sy - 70 * s, 60 * s, 16 * s, AS_GOLD, 230 * k, max(2, int(3 * s)))   # halo
+        a.glow(a.sx, a.sy, 70 * s, AS_GOLD, 1.2 * k)
+        a.ring(a.sx, a.sy, 60 * s * (1 - ease_out(p)) + 10 * s, AS_WHITE, 200 * k, 3)
+        rng = a.rng('asheal')
+        for _ in range(10):
+            x = a.sx + rng.uniform(-50, 50) * s
+            q = (p - rng.uniform(0, 0.4)) / 0.6
+            if 0 <= q <= 1:
+                y = a.sy + 40 * s - q * 100 * s
+                a.star(x, y, 5 * s, AS_WHITE, 240 * hump(q), points=4, rot=q * 3)
+                a.glow(x, y, 12 * s, AS_GOLD, 0.6 * hump(q))
+
+
+# ─────────────────────────────────────────────────────────────────────────────
 # Registry + fallback
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -5475,6 +5697,8 @@ ANIMATIONS = {
     'Haunt': anim_haunt,
     'Binding Curse': anim_binding_curse,
     'Shadow Veil': anim_shadow_veil,
+    'Soul Slash': anim_soul_slash,
+    'Aura Seize': anim_aura_seize,
     # Light
     'Prism Glare': anim_prism_glare,
     'Piercing Light': anim_piercing_light,
