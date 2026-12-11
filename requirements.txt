@@ -1,0 +1,15 @@
+# DinoPodds — Python 3.8
+# Setup: python -m venv dino
+#        dino\Scripts\activate        (Windows)   |   source dino/bin/activate   (Mac/Linux)
+#        pip install -r requirements.txt
+
+# Game
+pygame==2.6.1
+PyTMX==3.32
+
+# Asset tools (tools/make_icon.py, make_music.py, make_sfx.py)
+pillow==10.4.0
+numpy==1.24.4
+
+# Building the executable (DinoPodds.spec)
+pyinstaller==6.22.3
