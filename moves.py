@@ -53,6 +53,7 @@ DURATIONS = {                       # signature moves that run longer than DURAT
     'Soul Slash': 1.5,
     'Aura Seize': 1.5,
     'Archaic Aura': 1.9,
+    'Honey Z Launcher': 1.4,
 }
 STRONG_POWER = 70
 TAU = math.pi * 2
@@ -5526,6 +5527,114 @@ def anim_rushdown(a):
                 a.shake(2)
 
 
+# ── Honey Z Launcher (see DURATIONS) ────────────────────────────────────────
+# Two shots in one animation, one per hit. Each shot: a muzzle flash with a
+# zig-zag "Z" spark at the attacker -> a glob of honey arcs over, wobbling and
+# shedding droplets -> it splats on the target in a golden honeycomb burst ->
+# sticky honey drips down the target and pools under it.
+
+HZ_AMBER = (255, 178, 30)
+HZ_DEEP  = (196, 110, 10)
+HZ_LIGHT = (255, 236, 140)
+HZ_SHINE = (255, 252, 225)
+HZ_SHOTS = ((0.00, 0.30), (0.34, 0.64))      # (fire, land) times of each shot
+
+
+def _hz_hex(a, x, y, r, col, alpha=255, width=0, rot=0.0):
+    pts = [(x + math.cos(rot + k * TAU / 6) * r, y + math.sin(rot + k * TAU / 6) * r) for k in range(6)]
+    a.poly(pts, col, alpha, width)
+
+
+def _hz_zspark(a, x, y, size, alpha):
+    """A zig-zag 'Z' spark — the launcher's signature muzzle flash."""
+    pts = [(x - size, y - size * 0.7), (x + size, y - size * 0.7),
+           (x - size, y + size * 0.7), (x + size, y + size * 0.7)]
+    a.lines(pts, HZ_DEEP, alpha, max(2, int(size * 0.45)))
+    a.lines(pts, HZ_SHINE, alpha, max(1, int(size * 0.2)))
+
+
+def anim_honey_z_launcher(a):
+    t, s = a.t, a.s
+    ang = a.angle_to_target()
+    for n, (t0, t1) in enumerate(HZ_SHOTS):
+        off = (-1 if n == 0 else 1) * 12 * s          # the two globs land side by side
+        tx, ty = a.tx + off, a.ty - 6 * s + abs(off) * 0.3
+
+        # Muzzle flash + Z spark as the shot leaves the attacker
+        p = seg(t, t0, t0 + 0.12)
+        if p is not None:
+            mx = a.sx + math.cos(ang) * 30 * s
+            my = a.sy + math.sin(ang) * 30 * s
+            a.glow(mx, my, 40 * s, HZ_AMBER, 1.3 * (1 - p))
+            a.circle(mx, my, 16 * s * (1 - p * 0.5), HZ_LIGHT, 220 * (1 - p))
+            _hz_zspark(a, mx, my - 6 * s, 11 * s, 255 * (1 - p))
+            a.burst(mx, my, p, 8, 34 * s, HZ_AMBER, 2.5 * s, spread=(ang - 0.7, ang + 0.7), key=('hzm', n))
+
+        # The honey glob in flight: wobbling blob, shine, and a droplet trail
+        p = seg(t, t0 + 0.03, t1)
+        if p is not None:
+            e = ease_in(p)
+            x = lerp(a.sx, tx, e)
+            y = lerp(a.sy, ty, e) - 70 * s * math.sin(math.pi * e)
+            for k in range(1, 6):                                      # droplet trail
+                q = max(0.0, e - k * 0.05)
+                dx = lerp(a.sx, tx, q)
+                dy = lerp(a.sy, ty, q) - 70 * s * math.sin(math.pi * q) + k * 2.5 * s
+                a.circle(dx, dy, (6 - k) * 1.2 * s, HZ_AMBER, 190 - k * 30)
+            wob = math.sin(t * 60 + n) * 0.18
+            r = 17 * s
+            a.ellipse(x, y, r * 2 * (1 + wob), r * 2 * (1 - wob), HZ_DEEP, 255)
+            a.ellipse(x, y - 1 * s, r * 1.7 * (1 + wob), r * 1.7 * (1 - wob), HZ_AMBER, 255)
+            a.circle(x - r * 0.35, y - r * 0.4, r * 0.32, HZ_SHINE, 240)
+            a.glow(x, y, r * 2.8, HZ_AMBER, 0.8)
+
+        # SPLAT: golden flash, honeycomb burst, flung droplets
+        p = seg(t, t1, t1 + 0.24)
+        if p is not None:
+            e = ease_out(p)
+            if p < 0.25:
+                a.tint((255, 190, 60), 70 * (1 - p / 0.25))
+            a.shake(4 * (1 - p))
+            a.glow(tx, ty, 70 * s, HZ_AMBER, 1.4 * (1 - p))
+            a.ellipse(tx, ty, 60 * s * e, 44 * s * e, HZ_AMBER, 220 * (1 - p))
+            a.ellipse(tx, ty, 34 * s * e, 26 * s * e, HZ_LIGHT, 240 * (1 - p))
+            rng = a.rng(('hzcomb', n))
+            for k in range(9):                                        # honeycomb cells fly out
+                ca = rng.uniform(0, TAU)
+                d = rng.uniform(25, 55) * s * e
+                hr = rng.uniform(8, 13) * s * (1 - 0.4 * p)
+                rot = p * rng.uniform(-3, 3)
+                hx, hy = tx + math.cos(ca) * d, ty + math.sin(ca) * d
+                _hz_hex(a, hx, hy, hr, HZ_AMBER, 230 * (1 - p), rot=rot)
+                _hz_hex(a, hx, hy, hr, HZ_DEEP, 255 * (1 - p), max(1, int(2 * s)), rot=rot)
+            a.burst(tx, ty, p, 12, 60 * s, HZ_AMBER, 3.5 * s, gravity=70 * s, key=('hzs', n))
+            a.burst(tx, ty, p, 6, 45 * s, HZ_SHINE, 2 * s, gravity=50 * s, key=('hzs2', n))
+
+    # Sticky honey coating the target: drips that stretch, fall and pool
+    p = seg(t, HZ_SHOTS[0][1] + 0.05, 1.0)
+    if p is not None:
+        out = fade_late(p, 0.6)
+        base = a.ty + 50 * s
+        pool = ease_out(min(1.0, p / 0.5))
+        a.ellipse(a.tx, base, 90 * s * pool, 18 * s * pool, HZ_DEEP, 200 * out)
+        a.ellipse(a.tx, base - 2 * s, 64 * s * pool, 11 * s * pool, HZ_AMBER, 220 * out)
+        rng = a.rng('hzdrip')
+        for k in range(9):
+            x = a.tx + rng.uniform(-38, 38) * s
+            y0 = a.ty + rng.uniform(-30, 10) * s
+            delay = rng.uniform(0, 0.5)
+            q = (p - delay) / 0.5
+            if not 0 <= q <= 1:
+                continue
+            stretch = ease_in(min(1.0, q * 1.6)) * 22 * s
+            a.line(x, y0, x, y0 + stretch, HZ_AMBER, 240 * out, max(3, int(5 * s)))
+            a.circle(x, y0 + stretch, 3.5 * s, HZ_AMBER, 240 * out)
+            if q > 0.6:                                               # the drop lets go and falls
+                f = (q - 0.6) / 0.4
+                a.circle(x, lerp(y0 + stretch, base, ease_in(f)), 3 * s, HZ_DEEP, 230 * out)
+            a.circle(x - 1 * s, y0 + stretch - 1 * s, 1.2 * s, HZ_SHINE, 220 * out)
+
+
 def anim_ancient_mend(a):
     t = a.t
     green = (120, 255, 150)
@@ -5877,6 +5986,7 @@ ANIMATIONS = {
     'Arise': anim_arise,
     'Venom Decay': anim_venom_decay,
     'Rushdown': anim_rushdown,
+    'Honey Z Launcher': anim_honey_z_launcher,
     'Ancient Mend': anim_ancient_mend,
 }
 

@@ -178,6 +178,22 @@ ENCOUNTER_DINOS_PATHS = {
     'Crystalynx2':      os.path.join(DINOS_FRONT, 'Crystalynx.png'),
     'Mayvoid':          os.path.join(DINOS_FRONT, 'Mayvoid.png'),
     'Mayvoid2':         os.path.join(DINOS_FRONT, 'Mayvoid.png'),
+    'Bullu':            os.path.join(DINOS_FRONT, 'Bullu.png'),
+    'Bullu2':           os.path.join(DINOS_FRONT, 'Bullu.png'),
+    'Voltzqueen':       os.path.join(DINOS_FRONT, 'Voltzqueen.png'),
+    'Voltzqueen2':      os.path.join(DINOS_FRONT, 'Voltzqueen.png'),
+    'Forestwood':       os.path.join(DINOS_FRONT, 'Forestwood.png'),
+    'Forestwood2':      os.path.join(DINOS_FRONT, 'Forestwood.png'),
+    'Tridacian':        os.path.join(DINOS_FRONT, 'Tridacian.png'),
+    'Tridacian2':       os.path.join(DINOS_FRONT, 'Tridacian.png'),
+    'Gartunis':         os.path.join(DINOS_FRONT, 'Gartunis.png'),
+    'Gartunis2':        os.path.join(DINOS_FRONT, 'Gartunis.png'),
+    'Auralizer':        os.path.join(DINOS_FRONT, 'Auralizer.png'),
+    'Auralizer2':       os.path.join(DINOS_FRONT, 'Auralizer.png'),
+    'Draxolotyl':       os.path.join(DINOS_FRONT, 'Draxolotyl.png'),
+    'Draxolotyl2':      os.path.join(DINOS_FRONT, 'Draxolotyl.png'),
+    'Typhantom':        os.path.join(DINOS_FRONT, 'Typhantom.png'),
+    'Typhantom2':       os.path.join(DINOS_FRONT, 'Typhantom.png'),
 }
 
 NPC_SHEETS = {

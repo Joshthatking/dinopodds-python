@@ -471,10 +471,16 @@ if __name__ == '__main__':
 # ANIMATIONS - Lava Burst/Archaic Aura/Sky Scorch/Dragon Zenith
 # Make voltzqueen slimmer and smaller but keep overall design
 
+#12/11
+#NEW PC!!!
+#Voltzqueen, Bullu, Gartunis
+# NEW DEFENSE HP - 1.3 HP, defense exp .87, defense weight 1.15 - GOAL, make less one shots in late game
+
 #IDEAS FULL GAME
 # Add a new cute dino that when evolves is majestic and powerful
 # add in ice mountain area a top area that is all auroua lights and is where mayvoid creates gray dark matter shard
-
+# Find Xander in Rouge cave when a big boulder crashes blocking path, go to the ladder and find him in a lower level surrounded by malmallows, defeat a couple of them and then it walks with you to the boulder and breaks it
+# he gives lore there
 
 
 

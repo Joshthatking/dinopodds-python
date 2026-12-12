@@ -155,6 +155,17 @@ def _describe_move_effect(md):
     return lines
 
 
+def move_power_str(move_name, damage=None, dash="-"):
+    """A move's power for display: '35', '35x2' for a multi-hit move
+    ('hits' in MOVE_DATA), or `dash` when it does no damage."""
+    md = MOVE_DATA.get(move_name, {})
+    dmg = md.get('damage', 0) if damage is None else damage
+    if dmg <= 0:
+        return dash
+    hits = md.get('hits', 1)
+    return f"{dmg}x{hits}" if hits > 1 else str(dmg)
+
+
 def _draw_move_info_panel(surface, move_name, act_rect, small_font, smaller_font):
     md = MOVE_DATA.get(move_name, {})
     move_type = md.get('type', 'normal')
@@ -184,7 +195,7 @@ def _draw_move_info_panel(surface, move_name, act_rect, small_font, smaller_font
     surface.blit(name_s, (x + chip_w + 8, y))
 
     # Power / Accuracy row
-    power_str = str(damage) if damage > 0 else "—"
+    power_str = move_power_str(move_name, dash="—")
     surface.blit(small_font.render(f"Power: {power_str}   Acc: {accuracy}%", True, (220, 220, 180)),
                  (x, y + 28))
 
@@ -1932,7 +1943,7 @@ class PartyScreen:
             text_c = (25, 25, 25) if (0.299 * mc.r + 0.587 * mc.g + 0.114 * mc.b) > 170 else (255, 255, 255)
             name_s = self.smaller_font.render(move['name'], True, text_c)
             screen.blit(name_s, (move_rect.x + 8, move_rect.centery - name_s.get_height() // 2))
-            pa = self.tiny_font.render(f"{move['damage']}/{move['accuracy']}", True, text_c)
+            pa = self.tiny_font.render(f"{move_power_str(move['name'], move['damage'], dash='0')}/{move['accuracy']}", True, text_c)
             screen.blit(pa, (move_rect.right - pa.get_width() - 8, move_rect.centery - pa.get_height() // 2))
 
         # NEW MOVE notice for the hovered dino (its card badge just cleared)
@@ -2090,7 +2101,7 @@ class MoveListScreen:
                 md = MOVE_DATA[name]
                 pygame.draw.rect(screen, tc, (r.x + 4, r.y + 6, 5, r.h - 12))
                 screen.blit(self.small_font.render(name, True, (255, 255, 255)), (r.x + 16, r.y + 4))
-                pow_s = str(md.get('damage', 0)) if md.get('damage', 0) > 0 else "-"
+                pow_s = move_power_str(name)
                 p = self.small_font.render(pow_s, True, (255, 230, 150))
                 a = self.small_font.render(str(md.get('accuracy', 100)), True, (200, 220, 255))
                 screen.blit(a, (r.right - a.get_width() - 8, r.y + 4))
@@ -2138,7 +2149,7 @@ class MoveListScreen:
         pygame.draw.rect(screen, (0, 0, 0), chip, 1, border_radius=4)
         screen.blit(lbl, lbl.get_rect(center=chip.center))
         dmg = md.get('damage', 0)
-        stats = f"Power {dmg if dmg > 0 else '-'}    Acc {md.get('accuracy', 100)}%"
+        stats = f"Power {move_power_str(name)}    Acc {md.get('accuracy', 100)}%"
         screen.blit(self.small_font.render(stats, True, (230, 230, 200)), (chip.right + 12, y))
         y += 30
         pygame.draw.line(screen, (90, 90, 110), (dp.x + 10, y), (dp.right - 10, y))
@@ -2187,7 +2198,12 @@ def generate_move_desc(move_name):
         parts.append("Priority move: acts before non-priority moves, regardless of Speed.")
     if damage > 0:
         t = "the user" if target == 'self' else "the opponent"
-        parts.append(f"Deals {damage} base damage to {t}.")
+        hits = md.get('hits', 1)
+        if hits > 1:
+            parts.append(f"Hits {t} {hits} times for {damage} base damage each. "
+                         "Every hit rolls its own accuracy, critical hit and effect chance.")
+        else:
+            parts.append(f"Deals {damage} base damage to {t}.")
     if md.get('pierces_defend', False):
         parts.append("Ignores defensive stance.")
     if ability:
@@ -2460,7 +2476,7 @@ class MoveInfoScreen:
             pygame.draw.rect(surface, tuple(max(0, c - 40) for c in type_col),
                              (0, self.DESC_Y, config.WIDTH, 28))
             title_surf = self.small_font.render(
-                f"{cur_name}   {mtype.upper()}   {dmg} dmg / {acc}% acc",
+                f"{cur_name}   {mtype.upper()}   {move_power_str(cur_name, dash='0')} dmg / {acc}% acc",
                 True, (255, 255, 255))
             surface.blit(title_surf, (10, self.DESC_Y + 4))
 

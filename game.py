@@ -175,7 +175,8 @@ class Game:
 
         # Dino frames & images
         self.dino_frames = {}
-        for base in ("Vusion", "Anemamace", "Corlave", "Creuw", "Luna", "Prowscar", "Floravel", "Bullicorn", "Netaslam", "Netyrant", "Sortle", "Sharktastrophe", "Magnecrab", "Volkit", "Drafyton", "Auraliz", "Voltzbee", "Teamtwood", "Tygraflare", "Bouldava", "Ghoulflame", "Scarecrux", "Palidian", "Rockull", "Prickly", "Cyflactus", "Gourdecrux", "Rhysnow", "Seasoo", "Chomper", "Cobaltion", "Roxer", "Skolt", "Frostle", "Typhoonray", "Rhinecicle", "Celestreeyl", "Sharka", "Deimo", "VY", "Stormulus", "Lavaleo", "Pectura", "Ghoslink", "Browler", "Scarlust", "Relucturen", "Malmallow", "Mallowking", "Frynx", "Crystalynx", "Mayvoid"):
+        for base in ("Vusion", "Anemamace", "Corlave", "Creuw", "Luna", "Prowscar", "Floravel", "Bullicorn", "Netaslam", "Netyrant", "Sortle", "Sharktastrophe", "Magnecrab", "Volkit", "Drafyton", "Auraliz", "Voltzbee", "Teamtwood", "Tygraflare", "Bouldava", "Ghoulflame", "Scarecrux", "Palidian", "Rockull", "Prickly", "Cyflactus", "Gourdecrux", "Rhysnow", "Seasoo", "Chomper", "Cobaltion", "Roxer", "Skolt", "Frostle", "Typhoonray", "Rhinecicle", "Celestreeyl", "Sharka", "Deimo", "VY", "Stormulus", "Lavaleo", "Pectura", "Ghoslink", "Browler", "Scarlust", "Relucturen", "Malmallow", "Mallowking", "Frynx", "Crystalynx", "Mayvoid",
+                     "Bullu", "Voltzqueen", "Forestwood", "Tridacian", "Gartunis", "Auralizer", "Draxolotyl", "Typhantom"):
             img1 = pygame.image.load(config.ENCOUNTER_DINOS_PATHS[base]).convert_alpha()
             img2 = pygame.image.load(config.ENCOUNTER_DINOS_PATHS[base + "2"]).convert_alpha()
             self.dino_frames[base] = [img1, img2]
@@ -1348,7 +1349,52 @@ class Game:
                 'ability':        md.get('ability'),
                 'pierces_defend': md.get('pierces_defend', False)}
 
-    def _apply_move_ability(self, ability, user, target, dmg=0):
+    def _deal_hits(self, attacker, defender, move_name, power, mtype, ability, type_boost=1.0):
+        """Roll and apply every hit of a move on `defender`. Most moves hit
+        once; a move with 'hits': N in MOVE_DATA strikes N times in one
+        animation. The first hit's accuracy is checked by the caller, each
+        extra hit rolls the move's accuracy again, and every hit rolls its own
+        damage, crit and ability chance. Stops early if the target faints.
+        Returns (total damage, message lines that follow "X used Y!")."""
+        md      = MOVE_DATA.get(move_name, {})
+        hits    = max(1, md.get('hits', 1)) if power > 0 else 1
+        acc     = md.get('accuracy', 100)
+        STAB    = stab_multiplier(mtype, attacker['type'])
+        eff_val = type_effectiveness_value(mtype, defender['type'])
+        lvl     = max(1, attacker['level'])
+        total, landed, msgs = 0, 0, []
+        for i in range(hits):
+            if i > 0:
+                if defender['hp'] <= 0:
+                    break
+                if random.random() * 100 >= acc:
+                    msgs.append("The next shot missed!")
+                    continue
+            atk  = self._get_effective_stat(attacker, 'attack')
+            dfs  = self._get_effective_stat(defender, 'defense')
+            crit = roll_critical(power, eff_val)
+            raw  = Damage(lvl, atk, power, dfs, STAB, eff_val, random_damage_factor()) * type_boost
+            if crit:
+                raw *= CRIT_MULT
+            dmg = max(1, int(raw)) if power > 0 else 0
+            defender['hp'] = max(0, defender['hp'] - dmg)
+            total  += dmg
+            landed += 1
+            if crit:
+                msgs.append("A critical hit!")
+            if i == 0 and power > 0:
+                if eff_val > 10:
+                    msgs.append("It's super effective!")
+                elif 0 < eff_val < 10:
+                    msgs.append("It's not very effective...")
+                elif eff_val <= 0:
+                    msgs.append("It had no effect...")
+            msgs.extend(self._apply_move_ability(ability, attacker, defender, dmg, crit))
+        if hits > 1:
+            msgs.append(f"Hit {landed} time{'s' if landed != 1 else ''}!")
+        return total, msgs
+
+    def _apply_move_ability(self, ability, user, target, dmg=0, crit=False):
         if not ability:
             return []
         if random.randint(1, 100) > ability['chance']:
@@ -1357,7 +1403,8 @@ class Game:
         if ability['kind'] == 'recoil':
             if dmg <= 0:   # blocked by Defend (or no damage) — nothing to recoil from
                 return msgs
-            recoil_amt = max(1, int(dmg * ability['percent'] / 100))
+            base = dmg / CRIT_MULT if crit else dmg   # recoil ignores the crit bonus
+            recoil_amt = max(1, int(base * ability['percent'] / 100))
             user['hp'] = max(0, user['hp'] - recoil_amt)
             msgs.append(f"{user['name']} took {recoil_amt} recoil damage!")
             return msgs
@@ -1525,6 +1572,9 @@ class Game:
                            if fx['effect'] == 'type_power' and fx.get('boost_type') == mtype), 1.0)
         raw = Damage(rh['level'], rh['attack'], rh['power'], dfs, rh['stab'], eff_val,
                      random_damage_factor()) * type_boost
+        crit = roll_critical(rh['power'], eff_val)
+        if crit:
+            raw *= CRIT_MULT
         dmg = max(1, int(raw))
         dino['hp'] = max(0, dino['hp'] - dmg)
         # The return swings in from the attacker's side of the field
@@ -1535,6 +1585,8 @@ class Game:
         self.play_move_anim(f"{rh['move']} (return)", slot, source)
         self.trigger_hit_flash(slot)
         lines = [rh['return_msg'].format(name=dino['name'], move=rh['move'])]
+        if crit:
+            lines.append("A critical hit!")
         if eff_val > 10:
             lines.append("It's super effective!")
         elif 0 < eff_val < 10:
@@ -2404,14 +2456,7 @@ class Game:
                 self.message_box.queue_messages(msgs, wait_for_input=True)
             return
 
-        STAB    = stab_multiplier(mtype, attacker['type'])
-        eff_val = type_effectiveness_value(mtype, defender['type'])
-        rnd     = random_damage_factor()
-        atk     = self._get_effective_stat(attacker, 'attack')
-        dfs     = self._get_effective_stat(defender, 'defense')
-        lvl     = max(1, attacker['level'])
-        dmg     = max(1, int(Damage(lvl, atk, power, dfs, STAB, eff_val, rnd))) if power > 0 else 0
-        defender['hp'] = max(0, defender['hp'] - dmg)
+        dmg, hit_msgs = self._deal_hits(attacker, defender, move_name, power, mtype, ability)
         p1 = self.player_dinos[0] if self.player_dinos else None
         if attacker_label == "":  # player attacking enemy
             flash_target = 'enemy1' if defender is self.enemy_dino else 'enemy2'
@@ -2423,11 +2468,7 @@ class Game:
         if dmg > 0:
             self.trigger_hit_flash(flash_target)
 
-        msgs = [f"{attacker_label}{attacker['name']} used {move_name}!"]
-        if power > 0:
-            if eff_val > 10:       msgs.append("It's super effective!")
-            elif 0 < eff_val < 10: msgs.append("It's not very effective...")
-        msgs.extend(self._apply_move_ability(ability, attacker, defender, dmg))
+        msgs = [f"{attacker_label}{attacker['name']} used {move_name}!"] + hit_msgs
 
         if defender['hp'] <= 0:
             if attacker_label == "":   # player p2 killed an enemy
@@ -10623,18 +10664,9 @@ class Game:
             return
 
         defender['defending'] = False
-        STAB    = stab_multiplier(mtype, attacker['type'])
-        eff_val = type_effectiveness_value(mtype, defender['type'])
-        rnd     = random_damage_factor()
-        atk     = self._get_effective_stat(attacker, 'attack')
-        dfs     = self._get_effective_stat(defender, 'defense')
-        lvl     = max(1, attacker['level'])
-
         type_boost = next((fx['multiplier'] for fx in self.field_effects
                            if fx['effect'] == 'type_power' and fx.get('boost_type') == mtype), 1.0)
-        raw = Damage(lvl, atk, power, dfs, STAB, eff_val, rnd) * type_boost
-        dmg = max(1, int(raw)) if power > 0 else 0
-        defender['hp'] = max(0, defender['hp'] - dmg)
+        dmg, hit_msgs = self._deal_hits(attacker, defender, move_name, power, mtype, ability, type_boost)
         if self.is_double_battle:
             flash_target = 'enemy1' if defender is self.enemy_dino else 'enemy2'
             anim_source = 'player1' if self.player_dinos and attacker is self.player_dinos[0] else 'player2'
@@ -10645,15 +10677,7 @@ class Game:
         if dmg > 0:
             self.trigger_hit_flash(flash_target)
 
-        msgs = [f"{attacker['name']} used {move_name}!"]
-        if power > 0:
-            if eff_val > 10:
-                msgs.append("It's super effective!")
-            elif 0 < eff_val < 10:
-                msgs.append("It's not very effective...")
-            elif eff_val <= 0:
-                msgs.append("It had no effect...")
-        msgs.extend(self._apply_move_ability(ability, attacker, defender, dmg))
+        msgs = [f"{attacker['name']} used {move_name}!"] + hit_msgs
 
         if defender['hp'] <= 0:
             if not self.is_double_battle:
@@ -10909,27 +10933,14 @@ class Game:
                 self._end_turn(msgs)
             return
 
-        STAB    = stab_multiplier(mtype, attacker['type'])
-        eff_val = type_effectiveness_value(mtype, defender['type'])
-        rnd     = random_damage_factor()
-        atk     = self._get_effective_stat(attacker, 'attack')
-        dfs     = self._get_effective_stat(defender, 'defense')
-        lvl     = max(1, attacker['level'])
-
         type_boost = next((fx['multiplier'] for fx in self.field_effects
                            if fx['effect'] == 'type_power' and fx.get('boost_type') == mtype), 1.0)
-        dmg = max(1, int(Damage(lvl, atk, power, dfs, STAB, eff_val, rnd) * type_boost)) if power > 0 else 0
-        defender['hp'] = max(0, defender['hp'] - dmg)
+        dmg, hit_msgs = self._deal_hits(attacker, defender, move['name'], power, mtype, ability, type_boost)
         self.play_move_anim(move['name'], 'player', 'enemy')
         if dmg > 0:
             self.trigger_hit_flash('player')
 
-        msgs = [f"{prefix}{attacker['name']} used {move['name']}!"]
-        if power > 0:
-            if eff_val > 10:       msgs.append("It's super effective!")
-            elif 0 < eff_val < 10: msgs.append("It's not very effective...")
-            elif eff_val <= 0:     msgs.append("It had no effect...")
-        msgs.extend(self._apply_move_ability(ability, attacker, defender, dmg))
+        msgs = [f"{prefix}{attacker['name']} used {move['name']}!"] + hit_msgs
 
         if defender['hp'] <= 0:
             self._turn_end_owed = True   # finished after the forced switch
