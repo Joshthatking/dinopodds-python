@@ -1041,17 +1041,17 @@ DINO_DATA = {
 
     'Lavaleo': {
         'stats': {'type': ['magma'], 'health': 110, 'attack': 112, 'defense': 126, 'speed': 98},
-        'moves': {0: 'Fireball', 1: 'Dust Beam', 5: 'Sand Kick', 9: 'Prism Glare', 13: 'Venom Decay', 16: 'Flame Shatter', 20: 'Lava Burst', 23: 'Piercing Light', 26: 'Iron Core', 29: 'Quick Slash', 32: 'Magma Boost', 36: 'Solar Flare', 39: 'Spectral Overload'},
+        'moves': {0: 'Fireball', 1: 'Dust Beam', 5: 'Sand Kick', 9: 'Prism Glare', 13: 'Venom Decay', 16: 'Flame Shatter', 18:'Scorched', 20: 'Lava Burst', 23: 'Piercing Light', 26: 'Iron Core', 29: 'Quick Slash', 32: 'Magma Boost', 36: 'Solar Flare', 39: 'Spectral Overload'},
         'evolve': None},
 
     'Pectura': {
         'stats': {'type': ['magma', 'flying'], 'health': 70, 'attack': 80, 'defense': 75, 'speed': 65},
-        'moves': {0: 'Fireball', 1: 'Air Strike', 5: 'Flash', 9: 'Swift Sneak', 13: 'Prism Glare', 15: 'Flame Shatter', 20: 'Mach Speed', 23: 'Lava Burst', 25: 'Piercing Light' , 27: 'Wind Fracture', 30: 'Magma Boost', 33: 'Turbo Booster', 36: 'Solar Flare', 40: 'Sky Scorch'},
+        'moves': {0: 'Fireball', 1: 'Air Strike', 5: 'Flash', 9: 'Swift Sneak', 13: 'Prism Glare', 15: 'Flame Shatter', 18:'Scorched', 20: 'Mach Speed', 23: 'Lava Burst', 25: 'Piercing Light' , 27: 'Wind Fracture', 30: 'Magma Boost', 33: 'Turbo Booster', 36: 'Solar Flare', 40: 'Sky Scorch'},
         'evolve': {15: 'Browler'}},
 
     'Browler': {
         'stats': {'type': ['magma', 'flying'], 'health': 98, 'attack': 114, 'defense': 121, 'speed': 117},
-        'moves': {0: 'Fireball', 1: 'Air Strike', 5: 'Flash', 9: 'Swift Sneak', 13: 'Prism Glare', 15: 'Flame Shatter', 20: 'Mach Speed', 23: 'Lava Burst', 25: 'Piercing Light' , 27: 'Wind Fracture', 30: 'Magma Boost', 33: 'Turbo Booster', 36: 'Solar Flare', 40: 'Sky Scorch'},
+        'moves': {0: 'Fireball', 1: 'Air Strike', 5: 'Flash', 9: 'Swift Sneak', 13: 'Prism Glare', 15: 'Flame Shatter',18:'Scorched', 20: 'Mach Speed', 23: 'Lava Burst', 25: 'Piercing Light' , 27: 'Wind Fracture', 30: 'Magma Boost', 33: 'Turbo Booster', 36: 'Solar Flare', 40: 'Sky Scorch'},
         'evolve': None},
 
     'Ghoslink': {
@@ -1300,6 +1300,15 @@ MOVE_DATA = {
                     'ability': {'kind': 'stat_boost', 'stat': 'attack', 'stages': -1, 'target': 'opponent', 'chance': 100}},
     'Magma Boost':  {'target': 'self',     'damage': 0,  'accuracy': 100, 'type': 'magma', 'priority':1,
                      'ability': {'kind': 'field', 'effect': 'type_power', 'boost_type': 'magma', 'multiplier': 1.5, 'duration': 4, 'chance': 100}},
+
+
+    # Magma Hail
+    'Scorched': {'target': 'opponent', 'damage': 25, 'accuracy': 90, 'type': 'magma',
+                      'ability': {'kind': 'dot', 'damage_flat': 8, 'turns': 3, 'chance': 100,
+                                  'tick_msg': 'scorched by the ashes',
+                                  'apply_msg': 'Ashes have scorched {name}!',
+                                  'clear_msg': 'The burn on {name} cooled off!',
+                                  'badge': 'SCORCH'}},
     #EARTH MOVES
     'Log Roll': {'target': 'opponent', 'damage': 20, 'accuracy': 100, 'ability': None, 'type': 'earth'},
     'Vine Snare': {'target': 'opponent', 'damage': 30, 'accuracy': 100, 'ability': None, 'type': 'earth'},

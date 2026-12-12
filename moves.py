@@ -47,6 +47,7 @@ DURATIONS = {                       # signature moves that run longer than DURAT
     'Singularity': 2.4,
     'Supernova': 2.4,
     'Lava Burst': 1.4,
+    'Scorched': 1.5,
     'Sky Scorch': 2.0,
     'Dragon Zenith': 2.6,
     'Soul Slash': 1.5,
@@ -1371,6 +1372,155 @@ def anim_magma_boost(a):
         if 0 <= q <= 1:
             a.flame(x, a.ty + 50 * a.s - q * 110 * a.s, 7 * a.s * (1 - q * 0.6), MAGMA[1], 230 * al)
     a.glow(a.tx, a.ty, 80 * a.s, MAGMA[0], 0.8 * hump(t))
+
+
+# ── Scorched (see DURATIONS) ────────────────────────────────────────────────
+# Magma hail. The attacker exhales a plume of burning ash that drifts over the
+# target -> it gathers into a smouldering ash cloud lit orange from inside ->
+# glowing cinders hail down, sparking where they strike -> flames lick up
+# around the target as the heat makes it shimmer -> it is left on a charred
+# patch, smoke curling off it and embers still clinging (the 3-turn burn).
+
+SC_ASH     = (58, 48, 46)
+SC_ASH_DK  = (34, 27, 26)
+SC_ASH_LIT = (150, 62, 22)
+SC_EMBER   = (255, 140, 35)
+SC_HOT     = (255, 232, 160)
+SC_CHAR    = (28, 16, 12)
+
+
+def _sc_cinder(a, x, y, r, spin, alpha):
+    """A tumbling flake of ash with a burning orange edge and a white-hot fleck."""
+    pts = [(x + math.cos(spin + k * TAU / 5) * r * (1.0 if k % 2 else 0.7),
+            y + math.sin(spin + k * TAU / 5) * r * (1.0 if k % 2 else 0.7)) for k in range(5)]
+    a.poly(pts, SC_EMBER, alpha)
+    a.circle(x, y, r * 0.62, SC_ASH_DK, alpha)
+    a.circle(x + r * 0.2, y - r * 0.2, max(1, r * 0.28), SC_HOT, alpha)
+
+
+def anim_scorched(a):
+    t, s = a.t, a.s
+    cx, cy = a.tx, a.ty - 100 * s              # where the ash cloud hangs
+    base = a.ty + 48 * s                        # the ground under the target
+    rng_c = a.rng('sc_cloud')
+    puffs = [(rng_c.uniform(-80, 80) * s, rng_c.uniform(-18, 18) * s,
+              rng_c.uniform(20, 34) * s, rng_c.uniform(0, TAU)) for _ in range(13)]
+
+    # 1. The attacker breathes out a plume of burning ash toward the target
+    p = seg(t, 0.0, 0.34)
+    if p is not None:
+        a.glow(a.sx, a.sy - 10 * s, 45 * s, MAGMA[0], 1.1 * hump(min(1.0, p * 1.6)))
+        rng = a.rng('sc_plume')
+        for _ in range(26):
+            delay = rng.uniform(0, 0.45)
+            q = (p - delay) / 0.55
+            if not 0 <= q <= 1:
+                continue
+            e = ease_in_out(q)
+            ox, oy = puffs[rng.randrange(len(puffs))][:2]
+            wig = rng.uniform(-22, 22) * s * math.sin(math.pi * e)
+            x = lerp(a.sx, cx + ox, e)
+            y = lerp(a.sy - 15 * s, cy + oy, e) - 70 * s * math.sin(math.pi * e) + wig
+            r = (10 + 16 * e) * s
+            a.circle(x, y, r, SC_ASH, 170 * hump(min(1.0, q * 1.4)))
+            a.circle(x, y + r * 0.35, r * 0.45, SC_EMBER, 150 * (1 - q))
+            a.glow(x, y, r * 1.6, MAGMA[0], 0.45 * (1 - q))
+
+    # 2. The ash gathers into a churning cloud, lit orange from inside
+    p = seg(t, 0.14, 0.9)
+    if p is not None:
+        grow = ease_out(min(1.0, p / 0.3))
+        fade = 1.0 if p < 0.75 else max(0.0, (1 - p) / 0.25)
+        flick = 0.75 + 0.25 * math.sin(t * 47) * math.sin(t * 29 + 1.3)
+        for ox, oy, r, ph in puffs:                                  # lit underside
+            a.circle(cx + ox * grow, cy + oy + r * 0.45, r * grow * 0.9, SC_ASH_LIT, 190 * fade)
+        for ox, oy, r, ph in puffs:                                  # churning ash
+            dx = math.sin(t * 6 + ph) * 5 * s
+            dy = math.cos(t * 5 + ph) * 3 * s
+            a.circle(cx + ox * grow + dx, cy + oy + dy, r * grow, SC_ASH, 235 * fade)
+            a.circle(cx + ox * grow + dx - r * 0.25, cy + oy + dy - r * 0.3, r * grow * 0.55,
+                     SC_ASH_DK, 200 * fade)
+        for ox, oy, r, ph in puffs[::2]:                             # fire glowing through
+            a.glow(cx + ox * grow, cy + oy + r * 0.5, r * 1.5, MAGMA[0], 0.9 * flick * fade * grow)
+        rng = a.rng('sc_sparks')                                     # sparks winking in it
+        for _ in range(14):
+            ox = rng.uniform(-90, 90) * s
+            oy = rng.uniform(-20, 25) * s
+            blink = hump(((t * 3 + rng.random()) % 1.0))
+            a.circle(cx + ox * grow, cy + oy, 2 * s, SC_HOT, 255 * blink * fade)
+
+    # 3. Cinders hail down out of the cloud and spark on impact
+    p = seg(t, 0.28, 0.86)
+    hits = 0.0
+    if p is not None:
+        a.tint((70, 18, 0), 80 * hump(p))
+        rng = a.rng('sc_hail')
+        for i in range(24):
+            x0 = cx + rng.uniform(-85, 85) * s
+            y0 = cy + rng.uniform(5, 25) * s
+            x1 = lerp(x0, a.tx, 0.45) + rng.uniform(-12, 12) * s
+            y1 = a.ty + rng.uniform(-40, 46) * s
+            r = rng.uniform(5, 8) * s
+            delay = rng.uniform(0, 0.72)
+            spin0 = rng.uniform(0, TAU)
+            q = (p - delay) / 0.2
+            if 0 <= q < 1:
+                e = ease_in(q)
+                x, y = lerp(x0, x1, e), lerp(y0, y1, e)
+                for k in range(1, 5):                                # streak behind it
+                    qe = ease_in(max(0.0, q - k * 0.07))
+                    a.circle(lerp(x0, x1, qe), lerp(y0, y1, qe), r * (1 - k * 0.2),
+                             MAGMA[0], 150 - k * 30)
+                _sc_cinder(a, x, y, r, spin0 + q * 9, 255)
+                a.glow(x, y, r * 3.5, MAGMA[0], 0.7)
+            elif 1 <= q < 1.9:                                       # spark on landing
+                h = (q - 1) / 0.9
+                hits = max(hits, 1 - h)
+                a.glow(x1, y1, 18 * s, SC_EMBER, 1.2 * (1 - h))
+                a.circle(x1, y1, (3 + 5 * h) * s, SC_HOT, 230 * (1 - h))
+                a.burst(x1, y1, h, 6, 26 * s, SC_HOT, 2 * s, gravity=30 * s,
+                        spread=(math.pi * 1.05, TAU * 0.98), shape='streak', key=('sch', i))
+        a.shake(1 + 2.5 * hits)
+
+    # 4. Flames lick up around the target and the heat makes it shimmer
+    p = seg(t, 0.44, 0.94)
+    if p is not None:
+        k = hump(p)
+        a.glow(a.tx, a.ty, 75 * s, MAGMA[0], 1.0 * k)
+        a.warp(a.tx, a.ty, 62 * s, 7 * k * math.sin(t * 34))
+        for i in range(9):
+            f = i / 8
+            fx = a.tx + (f - 0.5) * 120 * s
+            wob = 0.65 + 0.35 * math.sin(t * 40 + i * 2.1)
+            arch = 1 - (2 * f - 1) ** 2                              # taller in the middle
+            size = (12 + 16 * arch) * s * wob * k
+            a.flame(fx, base - 2 * s, size, SC_EMBER, 225, lean=0.25 * math.sin(t * 13 + i))
+            a.flame(fx, base, size * 0.55, SC_HOT, 235, lean=0.2 * math.sin(t * 17 + i))
+
+    # 5. Charred ground, curling smoke, embers still clinging to the target
+    p = seg(t, 0.6, 1.0)
+    if p is not None:
+        e = ease_out(min(1.0, p / 0.4))
+        out = fade_late(p, 0.55)
+        a.ellipse(a.tx, base + 4 * s, 150 * s * e, 30 * s * e, SC_CHAR, 200 * out)
+        a.ellipse(a.tx, base + 4 * s, 110 * s * e, 20 * s * e, SC_ASH_LIT, 110 * out, max(1, int(2 * s)))
+        rng = a.rng('sc_smoke')
+        for _ in range(9):
+            x = a.tx + rng.uniform(-55, 55) * s
+            delay = rng.uniform(0, 0.4)
+            q = (p - delay) / 0.6
+            if 0 <= q <= 1:
+                a.circle(x + math.sin(q * 6 + delay * 11) * 10 * s, base - 10 * s - q * 130 * s,
+                         (8 + 18 * q) * s, SC_ASH, 140 * hump(q))
+        rng = a.rng('sc_cling')
+        for _ in range(8):
+            x = a.tx + rng.uniform(-40, 40) * s
+            y = a.ty + rng.uniform(-35, 35) * s
+            pulse = 0.55 + 0.45 * math.sin(t * 30 + rng.uniform(0, TAU))
+            a.circle(x, y, 2.5 * s, SC_EMBER, 240 * pulse * out)
+            a.glow(x, y, 11 * s, MAGMA[0], 0.8 * pulse * out)
+        a.rain(p, 14, SC_EMBER, a.tx - 70 * s, a.tx + 70 * s, base, base - 150 * s,
+               length=3, width=2, alpha=220, key='sc_rise', shape='dot')
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -5636,6 +5786,7 @@ ANIMATIONS = {
     'Supernova': anim_supernova,
     'Flame Shatter': anim_flame_shatter,
     'Magma Boost': anim_magma_boost,
+    'Scorched': anim_scorched,
     # Earth
     'Log Roll': anim_log_roll,
     'Vine Snare': anim_vine_snare,
