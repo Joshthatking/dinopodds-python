@@ -1,0 +1,20 @@
+{
+    "maps": [
+        {
+            "fileName": "../MAPS/Xander_Cave1.tmx",
+            "height": 480,
+            "width": 640,
+            "x": 0,
+            "y": 0
+        },
+        {
+            "fileName": "../MAPS/Xander_Cave2.tmx",
+            "height": 480,
+            "width": 640,
+            "x": 0,
+            "y": -480
+        }
+    ],
+    "onlyShowAdjacentMaps": false,
+    "type": "world"
+}

@@ -16,6 +16,7 @@ import math
 import random
 import pygame
 import config
+import controls
 
 SCALE = 2
 LW, LH = config.WIDTH // SCALE, config.HEIGHT // SCALE
@@ -486,8 +487,8 @@ class LaunchIntro:
 
         self.name_surf = pygame.font.Font(config.FONT_PATH_B, 36).render("JoshThatKing", False, (240, 236, 255))
         self.est_surf = pygame.font.Font(config.FONT_PATH_B, 18).render("EST. 2025", False, (150, 135, 190))
-        self.prompt_surf = game.fonts['BATTLE'].render("Press J", False, (235, 220, 255))
-        self.prompt_shadow = game.fonts['BATTLE'].render("Press J", False, (20, 8, 40))
+        self.prompt_surf = game.fonts['BATTLE'].render(f"Press {controls.key_name('interact')}", False, (235, 220, 255))
+        self.prompt_shadow = game.fonts['BATTLE'].render(f"Press {controls.key_name('interact')}", False, (20, 8, 40))
         self._black = pygame.Surface((config.WIDTH, config.HEIGHT))
         self._black.fill((0, 0, 0))
         self._white = pygame.Surface((config.WIDTH, config.HEIGHT))

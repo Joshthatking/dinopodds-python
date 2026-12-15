@@ -119,6 +119,21 @@
 #       waiting at the Rouge gym, then leaves too (see
 #       Game._check_surf_shack_prep onward).
 #
+# 17a. ROUGE CAVE BOULDER  →  rouge_boulder_fallen
+#       Crossing y=-6 (x 32..38) in ROUGE_CAVE.world, or x=39 (y -5..-1)
+#       when coming up from the lower cave, brings a giant boulder
+#       down on (43,-5)-(45,-2). Two loose rocks plug the ways around it, so
+#       the only way on is the ladder down to Xander Cave. It all stays put
+#       until rouge_boulder_cleared is set (nothing sets that yet). Skipped
+#       if Xander was already met (see Game._check_rouge_boulder onward).
+#
+# 17b. CHAMPION XANDER (Xander Cave, under Rouge Cave)  →  xander_cave_done
+#       Walking up the corridor (y=-3) pans to Xander, surrounded by
+#       Malmallows; two of them jump the player (double battle, Lv 20).
+#       Winning puts malmallow_a/b in defeated_trainers, then Xander's
+#       Drafyton clears the rest with Dragon Zenith and the player walks up
+#       to meet him (see Game._check_xander_scene onward). Losing resets it.
+#
 # 18. HORIZON CAVE GUARDIAN (Josh)  →  josh_defeated
 #       Josh stands at (9,3) in HORIZON_CAVE1, blocking the "cele" entrance
 #       to HORIZON_CAVE.world for the whole game. Before Game.JOSH_UNLOCK_FLAG
@@ -184,6 +199,7 @@ QUEST_LOG = {
         ("Raid the Shadow HQ",                 ('shadowhq_event_done',)),
         ("Prepare at the Surf Shack",          ('surf_shack_prep_done',)),
         ("Defeat Gym Leader Sam",              ('gym3_leader_defeated',)),
+        ("Rescue Champion Xander",             ('xander_cave_done',)),
         ("Win the Skyy rematch",               ('gym1_rematch_defeated',)),
         ("Win the Log rematch",                ('gym2_rematch_defeated',)),
         ("Win the Sam rematch",                ('gym3_rematch_defeated',)),
@@ -312,6 +328,13 @@ QUEST_STEPS = [
         "defeated_trainers": ["sam"],
         "badges": ["aqua"],
         "extra_flags": ["gym_rematches_unlocked"],
+    },
+    {
+        "id": "xander_cave_done",
+        "label": "15a. Met Champion Xander (Xander Cave)",
+        "flag": "xander_cave_done",
+        "extra_flags": ["rouge_boulder_fallen"],
+        "defeated_trainers": ["malmallow_a", "malmallow_b"],
     },
     {
         "id": "gym1_rematch_defeated",

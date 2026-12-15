@@ -14,6 +14,8 @@ from ANIM.saydie_quest import SaydieQuest  # SAYDIE
 from ANIM.space_bg import LunarBackground, SolarBackground
 from ANIM.celestial_portals import CelestialPortals  # PORTALS
 from ANIM.legend_awaken import DeimoAwaken, VYAwaken
+from ANIM.zenith_strike import ZenithStrike
+from ANIM.boulder_crash import BoulderCrash, draw_boulder
 from ANIM.battle_transition import BattleTransition
 from moves import MoveAnimation
 from ANIM.catch_anim import CatchAnimation
@@ -176,7 +178,7 @@ class Game:
         # Dino frames & images
         self.dino_frames = {}
         for base in ("Vusion", "Anemamace", "Corlave", "Creuw", "Luna", "Prowscar", "Floravel", "Bullicorn", "Netaslam", "Netyrant", "Sortle", "Sharktastrophe", "Magnecrab", "Volkit", "Drafyton", "Auraliz", "Voltzbee", "Teamtwood", "Tygraflare", "Bouldava", "Ghoulflame", "Scarecrux", "Palidian", "Rockull", "Prickly", "Cyflactus", "Gourdecrux", "Rhysnow", "Seasoo", "Chomper", "Cobaltion", "Roxer", "Skolt", "Frostle", "Typhoonray", "Rhinecicle", "Celestreeyl", "Sharka", "Deimo", "VY", "Stormulus", "Lavaleo", "Pectura", "Ghoslink", "Browler", "Scarlust", "Relucturen", "Malmallow", "Mallowking", "Frynx", "Crystalynx", "Mayvoid",
-                     "Bullu", "Voltzqueen", "Forestwood", "Tridacian", "Gartunis", "Auralizer", "Draxolotyl", "Typhantom"):
+                     "Bullu", "Voltzqueen", "Forestwood", "Tridacian", "Gartunis", "Auralizer", "Draxolotyl", "Typhantom", "Ghoulmage", "Laviathan"):
             img1 = pygame.image.load(config.ENCOUNTER_DINOS_PATHS[base]).convert_alpha()
             img2 = pygame.image.load(config.ENCOUNTER_DINOS_PATHS[base + "2"]).convert_alpha()
             self.dino_frames[base] = [img1, img2]
@@ -1950,12 +1952,12 @@ class Game:
         return img
 
     def _battle_bg_override(self):
-        """Cobalt Cave gets its own encounter/battle background instead of
+        """Cobalt and Rouge Cave get their own encounter/battle background instead of
         the default grass art, for every wild and trainer battle fought
         anywhere inside it (COBALT_CAVE.world covers the whole cave, every
         sub-room included). Horizon Cave (past Josh) gets the aether one,
         and battles fought while surfing in the overworld get the water one."""
-        if self.current_world_file == 'COBALT_CAVE.world':
+        if self.current_world_file in ('COBALT_CAVE.world', 'ROUGE_CAVE.world', 'Xander_Cave.world'):
             return config.CAVE_ENCOUNTER_BG_PATH
         if self.current_world_file == 'HORIZON_CAVE.world':
             return config.HORIZON_ENCOUNTER_BG_PATH
@@ -1988,7 +1990,13 @@ class Game:
         """Called after the player finishes a tile-step (see
         Player.check_for_zone_banner()). Shows the route/town banner if
         the tile just arrived at is one of ZONE_BANNER_TRANSITIONS's
-        strips and `direction` is one of that strip's mapped directions."""
+        strips and `direction` is one of that strip's mapped directions.
+        The strips are LOST_REGION.world tile coordinates, so (like
+        get_player_zone) they're only checked in the overworld — caves and
+        interiors use their own local tiles, which can land on a strip
+        (Rouge Cave sits at the world origin and hit Route 1/Sierra Town's)."""
+        if self.current_world_file != 'LOST_REGION.world':
+            return
         entry = ZONE_BANNER_LOOKUP.get((tile_x, tile_y))
         if entry and direction in entry:
             self.route_banner.show(entry[direction])
@@ -3118,14 +3126,22 @@ class Game:
         # print(f"[DEBUG] ENTRANCE_DATA lookup: {dest}")
         if not dest:
             return  # no map configured yet, fade back in silently
-        self.world_stack.append({
-            'file': self.current_world_file,
-            'entrance_id': entrance_id,
-            'entrance_tile_x': tile_x,
-            'entrance_tile_y': tile_y,
-            'entrance_facing': self.player.facing,
-            'npcs': self.npcs,
-        })
+        if dest.get('back'):
+            # Going back the way we came (e.g. up the Xander Cave ladder):
+            # drop the visit from the stack instead of stacking another one.
+            for i in range(len(self.world_stack) - 1, -1, -1):
+                if self.world_stack[i]['file'] == dest['world']:
+                    del self.world_stack[i:]
+                    break
+        else:
+            self.world_stack.append({
+                'file': self.current_world_file,
+                'entrance_id': entrance_id,
+                'entrance_tile_x': tile_x,
+                'entrance_tile_y': tile_y,
+                'entrance_facing': self.player.facing,
+                'npcs': self.npcs,
+            })
         if 'DINOCENTER' in dest['world'].upper():
             _step = {'up': (0, 1), 'down': (0, -1), 'left': (1, 0), 'right': (-1, 0)}
             dx, dy = _step.get(self.player.facing, (0, 1))
@@ -4279,6 +4295,17 @@ class Game:
         if c['phase'] == 'legend_awaken':
             self._update_legend_awaken(dt)
             return
+        if c['phase'] == 'rouge_boulder':
+            self._update_rouge_boulder(dt)
+            return
+        if c['phase'] == 'xander_wait':
+            return  # waiting on the message_box's on_complete
+        if c['phase'] == 'xander_zenith':
+            self._update_xander_zenith(dt)
+            return
+        if c['phase'] == 'xander_walk':
+            self._update_xander_walk(dt)
+            return
         if c['phase'] == 'solar_shard_reveal':
             self._update_solar_shard_reveal(dt)
             return
@@ -4929,6 +4956,38 @@ class Game:
         for blocker in [n for n in self.npcs if getattr(n, 'npc_type', '') == 'horizon_guard']:
             self.solid_tile_coords.discard((blocker.tile_x, blocker.tile_y))
             self.npcs.remove(blocker)
+
+    # A shipping container (biome2.tsx) in PALM_PORT11.tmx blocks the way to
+    # Route 5 at world tiles (-95..-94, -56..-54), with its top edge drawn at
+    # y -57. It is cleared once Gym 3 is beaten (first pass) AND the Surf
+    # Shack talk is done. The .tmx is reloaded from disk on every world load,
+    # so this runs each frame and clears the cells again whenever needed.
+    ROUTE5_CONTAINER_MAP   = 'PALM_PORT11.tmx'
+    ROUTE5_CONTAINER_FLAGS = ('gym3_leader_defeated', 'surf_shack_prep_done')
+    ROUTE5_CONTAINER_GIDS  = {4849, 4850, 4935, 4936, 5021, 5022, 5107, 5108}
+    ROUTE5_CONTAINER_CELLS = ((10, 1), (11, 1), (10, 2), (11, 2), (10, 3), (11, 3), (10, 4), (11, 4))
+
+    def _check_route5_container_removal(self):
+        if self.current_world_file != 'LOST_REGION.world':
+            return
+        if not all(self.story_flags.get(f) for f in self.ROUTE5_CONTAINER_FLAGS):
+            return
+        ts = config.TILE_SIZE
+        for wmap in self.world_maps:
+            if wmap.get('name') != self.ROUTE5_CONTAINER_MAP:
+                continue
+            wtx, wty = wmap['x'] // ts, wmap['y'] // ts
+            for layer in wmap['tmx'].visible_layers:
+                if not isinstance(layer, pytmx.TiledTileLayer):
+                    continue
+                for x, y in self.ROUTE5_CONTAINER_CELLS:
+                    gid = layer.data[y][x]
+                    if gid and wmap['tmx'].tiledgidmap.get(gid, gid) in self.ROUTE5_CONTAINER_GIDS:
+                        layer.data[y][x] = 0
+            # map collision lives in solid_tile_coords (load_world's `solid`)
+            for x, y in self.ROUTE5_CONTAINER_CELLS:
+                self.solid_tile_coords.discard((wtx + x, wty + y))
+                self.solid_tiles.discard((wtx + x, wty + y))
 
     def apply_quest_step(self, index):
         """Sandbox debug: jump story_flags (and related state) to QUEST_STEPS[index].
@@ -7342,6 +7401,10 @@ class Game:
                         eid = props.get('entrance_id') or (f'{ox}_{oy}' if props.get('entrance') else None)
                         if eid:
                             entrances[(ox, oy)] = eid
+                            if ENTRANCE_DATA.get(eid, {}).get('whole_object'):
+                                for ety in range(oy, wty + int((obj.y + obj.height - 1) // ts) + 1):
+                                    for etx in range(ox, wtx + int((obj.x + obj.width - 1) // ts) + 1):
+                                        entrances[(etx, ety)] = eid
                         if props.get('exit'):
                             exits.add((ox, oy))
 
@@ -8105,6 +8168,241 @@ class Game:
         self.player.moving = False
         self.update_camera()
 
+    # ── Champion Xander (Xander Cave) ─────────────────────────────────────
+    # The player walks up the corridor -> pan to Xander calling for help ->
+    # two Malmallows jump the player (double battle) -> pan to Xander, whose
+    # Drafyton wipes out the rest with Dragon Zenith -> the player is walked
+    # up to him. Progress lives in defeated_trainers (battle won) and the
+    # flag xander_cave_done, so losing, leaving or reloading resumes cleanly.
+    XANDER_WORLD = 'Xander_Cave.world'
+    XANDER_TRIGGER_X = (7, 10)             # the corridor's full width, inclusive
+    XANDER_TRIGGER_Y = (-4, -3)
+    XANDER_PLAYER_SPOT = (9, -10)          # right below Xander
+    XANDER_CAST = ('xander', 'drafyton', 'malmallow_a', 'malmallow_b', 'malmallow_c', 'malmallow_d')
+    XANDER_BEFORE = (('xander', 9, -13, 'down'),
+                     ('malmallow_c', 8, -13, 'right'), ('malmallow_d', 9, -12, 'up'),
+                     ('malmallow_a', 8, -5, 'down'), ('malmallow_b', 9, -5, 'down'))
+    XANDER_AFTER = (('xander', 9, -11, 'down'), ('drafyton', 8, -11, 'down'))
+    XANDER_LAST_STAND = XANDER_AFTER + (('malmallow_c', 8, -9, 'up'), ('malmallow_d', 9, -9, 'up'))
+
+    def _xander_battle_won(self):
+        return {'malmallow_a', 'malmallow_b'} <= set(self.defeated_trainers)
+
+    def _place_xander_cast(self):
+        """(Re)place everyone in Xander Cave for the current point in the story."""
+        self._remove_xander_cast(self.XANDER_CAST)
+        if self.story_flags.get('xander_cave_done'):
+            cast = self.XANDER_AFTER
+        elif self._xander_battle_won():
+            cast = self.XANDER_LAST_STAND
+        else:
+            cast = self.XANDER_BEFORE
+        for trainer_id, tx, ty, facing in cast:
+            self._add_world_npc((trainer_id, tx, ty, facing, 0, 'story'))
+
+    def _remove_xander_cast(self, trainer_ids):
+        for npc in [n for n in self.npcs if getattr(n, 'trainer_id', '') in trainer_ids]:
+            self.solid_tile_coords.discard((npc.tile_x, npc.tile_y))
+            self.npcs.remove(npc)
+
+    def _xander_say(self, name, lines, then):
+        self.cutscene = {'phase': 'xander_wait'}
+        self.message_box.queue_messages(self._tag_dialogue(name, lines) if name else lines,
+                                        wait_for_input=True, on_complete=then)
+
+    def _xander_pan(self, tile, then):
+        """Pan to a tile, or back to the player (tile=None)."""
+        ts = config.TILE_SIZE
+        x, y = (self.player.rect.center if tile is None
+                else (tile[0] * ts + ts // 2, tile[1] * ts + ts // 2))
+        self._start_camera_pan(x, y, 0.9, then)
+
+    def _check_xander_scene(self):
+        if self.current_world_file != self.XANDER_WORLD or self.story_flags.get('xander_cave_done'):
+            return
+        if (self.state != 'world' or self.cutscene or self.fading or self.entrance_fade_state
+                or self.message_box.visible or self.player.moving or self.pending_evolutions):
+            return
+        if self._xander_battle_won():
+            self.player.freeze_in_place()
+            self._place_xander_cast()
+            self._xander_pan((9, -10), lambda: self._xander_say(
+                'Xander', ["Drafyton, show them a lesson... use Dragon Zenith!"],
+                self._start_xander_zenith))
+            return
+        ts = config.TILE_SIZE
+        tx, ty = self.player.rect.x // ts, self.player.rect.y // ts
+        if not (self.XANDER_TRIGGER_X[0] <= tx <= self.XANDER_TRIGGER_X[1]
+                and self.XANDER_TRIGGER_Y[0] <= ty <= self.XANDER_TRIGGER_Y[1]):
+            return
+        self.player.freeze_in_place()
+        self._xander_pan((9, -13), lambda: self._xander_say(
+            'Xander', ["Quick, help! The Malmallows are attacking me!"],
+            lambda: self._xander_pan(None, self._xander_swarm_attacks)))
+
+    def _xander_swarm_attacks(self):
+        self._face_player('up')
+        self._xander_say(None, ["Two Malmallows broke away from the swarm!"], self._start_xander_battle)
+
+    def _start_xander_battle(self):
+        self.cutscene = None
+        self.camera_locked = False
+        a, b = (next(n for n in self.npcs if getattr(n, 'trainer_id', '') == t)
+                for t in ('malmallow_a', 'malmallow_b'))
+        self.start_double_trainer_battle(a, b)
+
+    def _start_xander_zenith(self):
+        scale = config.WIDTH / self.render_surface.get_width()
+        ts = config.TILE_SIZE
+
+        def on_screen(px, py):
+            return ((px - self.camera_x) * scale, (py - self.camera_y) * scale)
+        fx = ZenithStrike(target=on_screen(9 * ts, -9 * ts + ts // 2),              # between the two
+                          source=on_screen(8 * ts + ts // 2, -11 * ts + ts // 2))   # Drafyton
+        self.cutscene = {'phase': 'xander_zenith', 'fx': fx, 'hit': False}
+        self.sfx.play('zenith_rise')
+
+    def _update_xander_zenith(self, dt):
+        c = self.cutscene
+        fx = c['fx']
+        fx.update(dt)
+        if fx.impact and not c['hit']:
+            c['hit'] = True
+            self.screen_shake = max(self.screen_shake, 0.9)
+            self.sfx.play('zenith_boom')
+            self._remove_xander_cast(('malmallow_c', 'malmallow_d'))   # wiped out, hidden by the flash
+        if fx.done:
+            self._xander_pan(None, self._start_xander_walk)
+
+    def _start_xander_walk(self):
+        self.camera_locked = False
+        self.cutscene = {'phase': 'xander_walk',
+                         'path': [(self.XANDER_PLAYER_SPOT[0], self.player.rect.y // config.TILE_SIZE),
+                                  self.XANDER_PLAYER_SPOT]}
+
+    def _update_xander_walk(self, dt):
+        path = self.cutscene['path']
+        if not self._force_walk_player_toward(*path[0], dt):
+            return
+        path.pop(0)
+        if path:
+            return
+        self._face_player('up')
+        self._xander_say('Xander', [
+            "Hey thanks for finding me down here, a swarm of the malmallows were attacking me while I was exploring for shards from the celestial war eons ago...",
+            f"I am Xander, the champion of this region it is nice to meet you {config.PLAYER_NAME}",
+            "Now lets get out of this cave, I haven't seen light in a long time..",
+        ], self._end_xander_scene)
+
+    def _end_xander_scene(self):
+        self.story_flags['xander_cave_done'] = True
+        self.cutscene = None
+        self.camera_locked = False
+
+    # --- Rouge Cave: the boulder that sends the player down to Xander -------
+    # Crossing the trigger line drops a giant boulder onto the path. Flags:
+    # rouge_boulder_fallen (it's down) and rouge_boulder_cleared (path open
+    # again; nothing sets it yet, it's there for when the boulder gets broken).
+    ROUGE_WORLD = 'ROUGE_CAVE.world'
+    # (x1, y1, x2, y2) tiles, inclusive: the passage coming from the north,
+    # and a backup for players who come up from the lower cave instead.
+    ROUGE_TRIGGERS = ((32, -6, 38, -6), (39, -5, 41, -1))
+    ROUGE_BOULDER = (43, -5, 3, 4)         # x, y, width, height in tiles
+    # The walkable lava edge leaves two gaps in the rock wall that would lead
+    # around both the trigger and the boulder. Plugged until it's cleared.
+    ROUGE_LOOSE_ROCKS = ((48, -1), (53, -1))
+    ROUGE_ROCK_TILE = (2, 50)              # the cave's small dark rock in biomes.png
+
+    def _rouge_blockers(self):
+        """-> (boulder is down, loose rocks are there) for the current story."""
+        flags = self.story_flags
+        fallen = bool(flags.get('rouge_boulder_fallen')) and not flags.get('rouge_boulder_cleared')
+        waiting = not (flags.get('rouge_boulder_fallen') or flags.get('rouge_boulder_cleared')
+                       or flags.get('xander_cave_done'))
+        return fallen, fallen or waiting
+
+    def _rouge_boulder_tiles(self):
+        bx, by, w, h = self.ROUGE_BOULDER
+        return {(x, y) for x in range(bx, bx + w) for y in range(by, by + h)}
+
+    def _rouge_boulder_area(self):
+        ts = config.TILE_SIZE
+        return pygame.Rect(*(v * ts for v in self.ROUGE_BOULDER))
+
+    def _check_rouge_boulder(self):
+        if self.current_world_file != self.ROUGE_WORLD:
+            return
+        # every frame, since loading the map rebuilds its collision
+        fallen, rocks = self._rouge_blockers()
+        for tiles, solid in ((self._rouge_boulder_tiles(), fallen), (self.ROUGE_LOOSE_ROCKS, rocks)):
+            if solid:
+                self.solid_tile_coords.update(tiles)
+            else:
+                self.solid_tile_coords.difference_update(tiles)
+        if fallen or not rocks:
+            return
+        if (self.state != 'world' or self.cutscene or self.fading or self.entrance_fade_state
+                or self.message_box.visible or self.player.moving or self.pending_evolutions):
+            return
+        ts = config.TILE_SIZE
+        tx, ty = self.player.rect.x // ts, self.player.rect.y // ts
+        if not any(x1 <= tx <= x2 and y1 <= ty <= y2 for x1, y1, x2, y2 in self.ROUGE_TRIGGERS):
+            return
+        self.player.freeze_in_place()
+        self._face_player('right')
+        # far enough to show the whole boulder, no further, so the player
+        # stays in view where the zoom allows it
+        half_w = self.render_surface.get_width() / 2
+        bx, _, bw, _ = self.ROUGE_BOULDER
+        pan_x = max(self.player.rect.centerx, (bx + bw + 1) * ts - half_w)
+        self._start_camera_pan(pan_x, -3 * ts, 0.7, self._start_rouge_boulder)
+
+    def _start_rouge_boulder(self):
+        self.cutscene = {'phase': 'rouge_boulder', 'hit': False,
+                         'fx': BoulderCrash(self._rouge_boulder_area())}
+        self.sfx.play('boulder_rumble')
+
+    def _update_rouge_boulder(self, dt):
+        c = self.cutscene
+        fx = c['fx']
+        fx.update(dt)
+        if fx.impact and not c['hit']:
+            c['hit'] = True
+            self.story_flags['rouge_boulder_fallen'] = True
+            self.screen_shake = max(self.screen_shake, 0.8)
+            self.sfx.play('boulder_crash')
+        if fx.done:
+            self.cutscene = {'phase': 'xander_wait'}
+            self.message_box.queue_messages(
+                ["A giant boulder crashed down and blocked the path!",
+                 "There's no way past it..."],
+                wait_for_input=True,
+                on_complete=lambda: self._xander_pan(None, self._end_rouge_boulder))
+
+    def _end_rouge_boulder(self):
+        self.cutscene = None
+        self.camera_locked = False
+
+    def _draw_rouge_rocks(self, surface):
+        if self.current_world_file != self.ROUGE_WORLD:
+            return
+        fallen, rocks = self._rouge_blockers()
+        if rocks:
+            if self._rouge_rock_img is None:
+                ts = config.TILE_SIZE
+                col, row = self.ROUGE_ROCK_TILE
+                sheet = pygame.image.load('assets/TILESET/biomes.png').convert_alpha()
+                self._rouge_rock_img = sheet.subsurface((col * ts, row * ts, ts, ts)).copy()
+            for tx, ty in self.ROUGE_LOOSE_ROCKS:
+                surface.blit(self._rouge_rock_img, (tx * config.TILE_SIZE - self.camera_x,
+                                                    ty * config.TILE_SIZE - self.camera_y))
+        if self.cutscene and self.cutscene.get('phase') == 'rouge_boulder':
+            self.cutscene['fx'].draw_under(surface, self.camera_x, self.camera_y)
+        elif fallen:
+            draw_boulder(surface, self.camera_x, self.camera_y, self._rouge_boulder_area())
+
+    _rouge_rock_img = None
+
     def _spawn_world_npcs(self, world_file):
         self.npcs = []
         for spec in config.WORLD_NPCS.get(world_file, []):
@@ -8129,6 +8427,8 @@ class Game:
             if trainer_id in self.LEGENDS and self.story_flags.get(self.LEGENDS[trainer_id]['flag']):
                 continue
             self._add_world_npc(spec)
+        if world_file == self.XANDER_WORLD:
+            self._place_xander_cast()
         self._refresh_gym_trainers_defeated()
 
     def _add_world_npc(self, spec):
@@ -8456,6 +8756,12 @@ class Game:
                     "We only know because one strong lady trainer has it",
                 ]),
                 wait_for_input=True)
+        elif npc.trainer_id == 'xander':
+            self.message_box.queue_messages(
+                self._tag_dialogue('Xander', ["Now lets get out of this cave, I haven't seen light in a long time.."]),
+                wait_for_input=True)
+        elif npc.trainer_id == 'drafyton':
+            self.message_box.queue_messages(["Drafyton stands tall beside Xander."], wait_for_input=True)
         elif npc.trainer_id == 'carrie':
             self._interact_carrie(npc)
         elif npc.trainer_id == 'vanessa_hq':
@@ -9790,6 +10096,7 @@ class Game:
             self._check_gym2_blocker_removal()
             self._maybe_add_horizon_blockers()
             self._check_horizon_blockers_removal()
+            self._check_route5_container_removal()
             self._maybe_add_route2_blocker()
             self._maybe_add_skyy()
             self._maybe_add_gym1_skyy()
@@ -9823,6 +10130,8 @@ class Game:
             self._update_shadowhq_wave(dt)
             self._maybe_add_surf_shack_prep_npcs()
             self._check_surf_shack_prep()
+            self._check_xander_scene()
+            self._check_rouge_boulder()
             self._check_gym2_corn_maze_reveal()
             self._check_route26_abby_reveal()
             self._update_abby_follow(dt)
@@ -9868,6 +10177,7 @@ class Game:
             self.draw_map_below(self.render_surface)
             self.env_fx.draw_ground(self.render_surface, self.camera_x, self.camera_y)  # ENV FX
             self.saydie.draw_ground(self.render_surface, self.camera_x, self.camera_y)  # SAYDIE
+            self._draw_rouge_rocks(self.render_surface)
             ts = config.TILE_SIZE
             for (tx, ty), img in self.map_ball_images.items():
                 if (tx, ty) in self.items_on_map:
@@ -9887,6 +10197,8 @@ class Game:
             self.env_fx.draw_over_player(self.render_surface, self.camera_x, self.camera_y)  # ENV FX
             self.draw_map_above(self.render_surface)
             self.saydie.draw_fx(self.render_surface, self.camera_x, self.camera_y)  # SAYDIE
+            if self.cutscene and self.cutscene.get('phase') == 'rouge_boulder':
+                self.cutscene['fx'].draw_over(self.render_surface, self.camera_x, self.camera_y)
             if self.orb_fx:
                 self._draw_orb_fx(self.render_surface)
             if self.cutscene:
@@ -9911,6 +10223,8 @@ class Game:
                 self._draw_celestreeyl_awaken(self.screen)
             if self.cutscene and self.cutscene.get('phase') == 'legend_awaken':
                 self._draw_legend_awaken(self.screen)
+            if self.cutscene and self.cutscene.get('phase') == 'xander_zenith':
+                self.cutscene['fx'].draw(self.screen)
             if self.cutscene and self.cutscene.get('phase') == 'solar_shard_reveal':
                 self._draw_solar_shard_reveal(self.screen)
             if self.cutscene and self.cutscene.get('phase') == 'lunar_shard_reveal':

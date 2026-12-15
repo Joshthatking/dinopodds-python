@@ -35,6 +35,7 @@ RESERVED = {
     pygame.K_ESCAPE, pygame.K_F11, pygame.K_BACKSPACE,
     pygame.K_EQUALS, pygame.K_PLUS, pygame.K_MINUS,   # zoom
     pygame.K_KP_PLUS, pygame.K_KP_MINUS,
+    pygame.K_o, pygame.K_l,                           # send to box, move list
 }
 
 _bindings = dict(DEFAULTS)    # action -> physical key
@@ -77,9 +78,29 @@ def key_for(action):
     return _bindings[action]
 
 
+# Long key names shortened so on-screen hints still fit
+_SHORT_NAMES = {
+    'LEFT SHIFT': 'LSHIFT', 'RIGHT SHIFT': 'RSHIFT', 'LEFT CTRL': 'LCTRL', 'RIGHT CTRL': 'RCTRL',
+    'LEFT ALT': 'LALT', 'RIGHT ALT': 'RALT', 'LEFT META': 'LMETA', 'RIGHT META': 'RMETA',
+    'RETURN': 'ENTER', 'CAPS LOCK': 'CAPS', 'PAGE UP': 'PGUP', 'PAGE DOWN': 'PGDN',
+    'PRINT SCREEN': 'PRTSC', 'SCROLL LOCK': 'SCRLK',
+}
+
+
+def name_of(key):
+    """Display name of a physical key, e.g. 'J', 'SPACE', 'LSHIFT'."""
+    name = pygame.key.name(key).upper()
+    return _SHORT_NAMES.get(name, name) or '?'
+
+
 def key_name(action):
-    """Display name of the key bound to `action`, e.g. 'J', 'SPACE'."""
-    return pygame.key.name(_bindings[action]).upper() or '?'
+    """Display name of the key bound to `action`."""
+    return name_of(_bindings[action])
+
+
+def action_for(key):
+    """The action a physical key is bound to, or None."""
+    return next((a for a, k in _bindings.items() if k == key), None)
 
 
 def bind(action, key):
@@ -87,8 +108,8 @@ def bind(action, key):
     swap keys. Returns False for a reserved key."""
     if key in RESERVED:
         return False
-    other = next((a for a, k in _bindings.items() if k == key and a != action), None)
-    if other:
+    other = action_for(key)
+    if other and other != action:
         _bindings[other] = _bindings[action]
     _bindings[action] = key
     _rebuild()

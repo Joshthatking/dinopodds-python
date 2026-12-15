@@ -116,6 +116,8 @@ ENCOUNTER_DINOS_PATHS = {
     'Bouldava2':        os.path.join(DINOS_FRONT, 'Bouldava.png'),
     'Ghoulflame':       os.path.join(DINOS_FRONT, 'Ghoulflame.png'),
     'Ghoulflame2':      os.path.join(DINOS_FRONT, 'Ghoulflame.png'),
+    'Ghoulmage':        os.path.join(DINOS_FRONT, 'Ghoulmage.png'),
+    'Ghoulmage2':       os.path.join(DINOS_FRONT, 'Ghoulmage.png'),
     'Scarecrux':        os.path.join(DINOS_FRONT, 'scarecrux.png'),
     'Scarecrux2':       os.path.join(DINOS_FRONT, 'scarecrux.png'),
     'Palidian':         os.path.join(DINOS_FRONT, 'Palidian.png'),
@@ -158,6 +160,8 @@ ENCOUNTER_DINOS_PATHS = {
     'Stormulus2':       os.path.join(DINOS_FRONT, 'Stormulus.png'),
     'Lavaleo':          os.path.join(DINOS_FRONT, 'Lavaleo.png'),
     'Lavaleo2':         os.path.join(DINOS_FRONT, 'Lavaleo.png'),
+    'Laviathan':        os.path.join(DINOS_FRONT, 'Laviathan.png'),
+    'Laviathan2':       os.path.join(DINOS_FRONT, 'Laviathan.png'),
     'Pectura':          os.path.join(DINOS_FRONT, 'Pectura.png'),
     'Pectura2':         os.path.join(DINOS_FRONT, 'Pectura.png'),
     'Ghoslink':         os.path.join(DINOS_FRONT, 'Ghoslink.png'),
@@ -230,6 +234,9 @@ NPC_SHEETS = {
     'deimo':              os.path.join('assets', 'NPC', 'Deimo_overworld.png'),
     'vy':                 os.path.join('assets', 'NPC', 'VY_overworld.png'),
     'saydie':             os.path.join('assets', 'NPC', 'saydie.png'),
+    'xander':             os.path.join('assets', 'NPC', 'Xander.png'),
+    'malmallow':          os.path.join('assets', 'NPC', 'Malmallow_overworld.png'),   # Malmallow_sprite.png, rows reordered
+    'drafyton':           os.path.join('assets', 'NPC', 'Drafyton_overworld.png'),   # game-size copy of Drafyton_sprite.png
 }
 
 # Static (non-4x4-sheet) NPC images scaled down to fit inside this (w, h)
@@ -305,6 +312,10 @@ NPC_SPRITE_KEY = {
     'lilly':         'basic_trainer_girl',
     'kylie':         'basic_trainer_girl',
     'tucker':        'basic_trainer',
+    'malmallow_a':   'malmallow',
+    'malmallow_b':   'malmallow',
+    'malmallow_c':   'malmallow',
+    'malmallow_d':   'malmallow',
 }
 
 # Dialogue-box speaker portraits: the display name used in a dialogue tag
@@ -340,6 +351,7 @@ DIALOGUE_PORTRAITS = {
     'Tommy':   'basic_trainer',
     'Gracie':  'carrie',   # lady2.png
     'Saydie':  'saydie',
+    'Xander':  'xander',
 }
 
 DOUBLE_BATTLE_BG_PATH = os.path.join('assets', 'SCREENS', 'Grass_Double Battles.png')
@@ -657,6 +669,10 @@ SCRIPTED_WORLD_ITEMS = {
         (17, 26, "Whitepod"),
         (-21, 18, "Whitepod"),
         (3, 5, "Repel"),
+    ],
+    'ROUGE_CAVE.world': [
+        (16, -8, "Repel"),
+        (57, 11, "Revival Gem"),
     ],
 }
 

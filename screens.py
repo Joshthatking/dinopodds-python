@@ -212,7 +212,7 @@ def _draw_move_info_panel(surface, move_name, act_rect, small_font, smaller_font
         surface.blit(smaller_font.render("No additional effect", True, (140, 140, 160)), (x, y + 58))
 
     # Dismiss hint
-    hint = smaller_font.render("[I] close", True, (100, 100, 140))
+    hint = smaller_font.render(key_text("[{menu}] close"), True, (100, 100, 140))
     surface.blit(hint, (panel_rect.right - hint.get_width() - 6, panel_rect.bottom - hint.get_height() - 4))
 
 
@@ -556,7 +556,8 @@ class DoubleBattleUI:
                 ts = self.small_font.render(name, True, col)
                 surface.blit(ts, (tr.centerx - ts.get_width() // 2, tr.centery - ts.get_height() // 2))
             # Arrow hint
-            hint = self.smaller_font.render("A/D to target  J to confirm", True, (80, 80, 80))
+            hint = render_fit(self.smaller_font, key_text("{left}/{right} to target  {interact} to confirm"),
+                              (80, 80, 80), act_rect.width - 8)
             surface.blit(hint, (act_rect.x + 4, act_rect.bottom - hint.get_height() - 2))
             return
 
@@ -1043,7 +1044,7 @@ class DinoPickupPopup:
         msg_surf = self.fonts['BAG'].render(msg, True, (30, 30, 30))
         screen.blit(msg_surf, msg_surf.get_rect(centerx=cx, top=y))
 
-        prompt = self.fonts['XS'].render("[ J ] Continue" if self.ready else "...", True, (100, 90, 120))
+        prompt = self.fonts['XS'].render(key_text("[ {interact} ] Continue") if self.ready else "...", True, (100, 90, 120))
         screen.blit(prompt, prompt.get_rect(centerx=cx, bottom=self.rect.bottom - 10))
 
 
@@ -1119,10 +1120,11 @@ class DinoPicker:
             screen.blit(lvl_surf, lvl_surf.get_rect(centerx=cx + self.CARD_W // 2, top=card_y + 132))
 
             if sel:
-                arrow = self.fonts['XS'].render("[ J ] Choose" if self.ready else "...", True, (200, 60, 40))
+                arrow = render_fit(self.fonts['XS'], key_text("[ {interact} ] Choose") if self.ready else "...",
+                                   (200, 60, 40), self.CARD_W - 10)
                 screen.blit(arrow, arrow.get_rect(centerx=cx + self.CARD_W // 2, top=card_y + 156))
 
-        hint = self.fonts['XS'].render("A / D  to navigate", True, (160, 150, 180))
+        hint = self.fonts['XS'].render(key_text("{left} / {right}  to navigate"), True, (160, 150, 180))
         screen.blit(hint, hint.get_rect(centerx=self.screen_w // 2, bottom=self.screen_h - 18))
 
 
@@ -1372,13 +1374,13 @@ class BoxScreen:
             sidx = self.grabbed['idx']
             lst  = box if src == 'box' else party
             name = lst[sidx]['name'] if sidx < len(lst) else "?"
-            surface.blit(self.font.render(f"Holding {name}  —  J=place  SPACE=cancel",
+            surface.blit(self.font.render(f"Holding {name}  —  " + key_text("{interact}=place  {run}=cancel"),
                                           True, (255, 220, 0)), (8, CONTENT_BOT + 6))
         else:
             if hover_name:
                 surface.blit(self.font.render(hover_name, True, (255, 255, 200)),
                              (8, CONTENT_BOT + 6))
-            hint = "J=grab/place   O=quick send to box   SPACE=back"
+            hint = key_text("{interact}=grab/place   O=quick send to box   {run}=back")
             surface.blit(self.xs_font.render(hint, True, (100, 90, 160)), (8, CONTENT_BOT + 24))
 
 
@@ -1796,20 +1798,22 @@ class PartyScreen:
     def _footer_hints(self):
         """(prompt, [(key, label), ...]) for the current party-screen mode."""
         g = self.game
+        n = key_names()
+        ok, back, menu = n['interact'], n['run'], n['menu']
         item_mode = getattr(g, 'item_target_mode', None)
         if item_mode == 'Revival Gem':
-            return "Revive which Dino?", [("J", "Select"), ("SPACE", "Cancel")]
+            return "Revive which Dino?", [(ok, "Select"), (back, "Cancel")]
         if item_mode == 'Mega Spray':
-            return "Heal which Dino?", [("J", "Select"), ("SPACE", "Cancel")]
+            return "Heal which Dino?", [(ok, "Select"), (back, "Cancel")]
         if 'encounter' in g.state_stack:
             if g.awaiting_switch or getattr(g, 'double_replace_slot', None) is not None:
-                return "Choose a replacement", [("J", "Send out"), ("I", "Moves"), ("L", "Move List")]
-            return None, [("J", "Switch in"), ("I", "Moves"), ("L", "Move List"), ("SPACE", "Back")]
+                return "Choose a replacement", [(ok, "Send out"), (menu, "Moves"), ("L", "Move List")]
+            return None, [(ok, "Switch in"), (menu, "Moves"), ("L", "Move List"), (back, "Back")]
         if config.ITEMS.get(item_mode or '', {}).get('tm_move'):
-            return f"Teach {config.ITEMS[item_mode]['tm_move']}?", [("J", "Select"), ("SPACE", "Cancel")]
+            return f"Teach {config.ITEMS[item_mode]['tm_move']}?", [(ok, "Select"), (back, "Cancel")]
         if self.picking_index is not None:
-            return "Pick a spot", [("J", "Place"), ("SPACE", "Back")]
-        return None, [("J", "Reorder"), ("O", "Box"), ("I", "Moves"), ("L", "Move List"), ("SPACE", "Back")]
+            return "Pick a spot", [(ok, "Place"), (back, "Back")]
+        return None, [(ok, "Reorder"), ("O", "Box"), (menu, "Moves"), ("L", "Move List"), (back, "Back")]
 
     def _draw_footer(self, screen):
         bar = pygame.Rect(0, self.FOOTER_Y, config.WIDTH, config.HEIGHT - self.FOOTER_Y)
@@ -1949,7 +1953,7 @@ class PartyScreen:
         # NEW MOVE notice for the hovered dino (its card badge just cleared)
         fresh = self._fresh_moves.get(id(dino))
         if fresh:
-            text = f"New: {', '.join(fresh)}  - press I to equip"
+            text = f"New: {', '.join(fresh)}  - press {key_names()['menu']} to equip"
             while len(text) > 4 and self.tiny_font.size(text)[0] > stats_rect.w - 24 - 80:
                 text = text[:-4] + "..."
             notice_y = stats_rect.bottom - 30
@@ -2172,7 +2176,7 @@ class MoveListScreen:
         pygame.draw.rect(screen, (18, 18, 22), bar)
         pygame.draw.line(screen, (70, 70, 80), bar.topleft, bar.topright, 2)
         x = config.WIDTH - 12
-        for key, label in reversed([("A/D", "Type"), ("W/S", "Move"), ("SPACE", "Back")]):
+        for key, label in reversed([(key_text("{left}/{right}"), "Type"), (key_text("{up}/{down}"), "Move"), (key_text("{run}"), "Back")]):
             t = self.tiny_font.render(label, True, (200, 200, 200))
             k = self.tiny_font.render(key, True, (20, 20, 20))
             x -= t.get_width()
@@ -2402,7 +2406,8 @@ class MoveInfoScreen:
         pygame.draw.rect(surface, (40, 40, 55), (0, 0, config.WIDTH, self.PANEL_Y - 2))
         hdr = self.font.render(f"{name}  Lv.{lvl}", True, (255, 255, 255))
         surface.blit(hdr, (10, 8))
-        hint = self.tiny_font.render("W/S=move  A/D=panel  J=select  SPACE=back", True, (160, 160, 160))
+        hint = render_fit(self.tiny_font, key_text("{up}/{down}=move  {left}/{right}=panel  {interact}=select  {run}=back"),
+                          (160, 160, 160), config.WIDTH - hdr.get_width() - 30)
         surface.blit(hint, (config.WIDTH - hint.get_width() - 8, 12))
 
         # Panel headers
@@ -2489,7 +2494,7 @@ class MoveInfoScreen:
 
             # Pending swap hint
             if self.pending is not None:
-                hint_txt = "J = confirm swap  |  navigate to other panel first"
+                hint_txt = key_text("{interact} = confirm swap  |  navigate to other panel first")
                 hint_s = self.tiny_font.render(hint_txt, True, (220, 180, 30))
                 surface.blit(hint_s, (10, self.DESC_Y + self.DESC_H - 22))
         else:
@@ -2752,7 +2757,7 @@ class ShopScreen:
         if self.qty_mode:
             item  = items[self.selected_index]
             total = item['price'] * self.qty
-            panel = pygame.Rect(W // 2 - 130, H // 2 - 60, 260, 120)
+            panel = pygame.Rect(W // 2 - 170, H // 2 - 74, 340, 148)
             pygame.draw.rect(surface, (30, 25, 45), panel, border_radius=10)
             pygame.draw.rect(surface, (160, 140, 200), panel, 2, border_radius=10)
 
@@ -2770,10 +2775,11 @@ class ShopScreen:
                                          (255,220,50) if coins >= total else (200,80,80))
             surface.blit(cost_surf, (panel.right - cost_surf.get_width() - 12, panel.y + 10))
 
-            hint = self.xs_font.render("W▲  S▼   J=Confirm   SPACE=Cancel", True, (160,155,185))
-            surface.blit(hint, (panel.centerx - hint.get_width()//2, panel.bottom + 6))
+            hint = render_fit(self.xs_font, key_text("{up}▲  {down}▼   {interact}=Confirm   {run}=Cancel"),
+                              (160,155,185), panel.width - 20)
+            surface.blit(hint, (panel.centerx - hint.get_width()//2, panel.bottom - hint.get_height() - 10))
         else:
-            tip = self.xs_font.render("W/S: Navigate    J: Select    SPACE: Close", True, (160, 155, 185))
+            tip = self.xs_font.render(key_text("{up}/{down}: Navigate    {interact}: Select    {run}: Close"), True, (160, 155, 185))
             surface.blit(tip, (W // 2 - tip.get_width() // 2, H - 25))
 
     def handle_event(self, event, game):
@@ -3326,7 +3332,7 @@ class TrainerCardScreen:
 
         self._draw_badges(screen)
 
-        self._blit_text(screen, self.font_xs, "SPACE / J to close",
+        self._blit_text(screen, self.font_xs, key_text("{run} / {interact} to close"),
                         (180, 170, 150), 20, config.HEIGHT - 16)
 
 
@@ -3468,7 +3474,8 @@ class ObjectivesScreen:
 
         if self.tab == 1:
             scrollable = self._draw_quests(screen, pad, strip.bottom + 50)
-            hint = "A/D tab   W/S scroll   SPACE close" if scrollable else "A/D tab   SPACE / J close"
+            hint = key_text("{left}/{right} tab   {up}/{down} scroll   {run} close" if scrollable
+                            else "{left}/{right} tab   {run} / {interact} close")
             h = self.font_xs.render(hint, True, self.FADED)
             screen.blit(h, (pad.centerx - h.get_width() // 2, pad.bottom - 22))
             return
@@ -3507,7 +3514,7 @@ class ObjectivesScreen:
                 pygame.draw.lines(screen, (60, 150, 80), False,
                                   [(margin_x + 10, cy), (margin_x + 15, cy + 5), (margin_x + 24, cy - 6)], 3)
 
-        hint = self.font_xs.render("A/D tab   SPACE / J to close", True, self.FADED)
+        hint = self.font_xs.render(key_text("{left}/{right} tab   {run} / {interact} to close"), True, self.FADED)
         screen.blit(hint, (pad.centerx - hint.get_width() // 2, pad.bottom - 22))
 
 
@@ -3642,9 +3649,10 @@ class OptionsScreen:
                     pygame.draw.rect(screen, col, r, 1)
 
         n = key_names()
-        hint = self.font_xs.render(
+        hint = render_fit(
+            self.font_xs,
             f"{n['up']}/{n['down']} choose   {n['left']}/{n['right']} adjust   "
-            f"{n['interact']} toggle   {n['run']} close", True, (110, 110, 110))
+            f"{n['interact']} toggle   {n['run']} close", (110, 110, 110), panel.width - 16)
         screen.blit(hint, (panel.centerx - hint.get_width() // 2, panel.bottom - 22))
 
 
@@ -3653,15 +3661,36 @@ def key_names():
     "Press {interact} to talk".format(**key_names()). {move} is all four
     directions, like "W A S D"."""
     names = {a: controls.key_name(a) for a in controls.DEFAULTS}
-    names['move'] = ' '.join(names[a] for a in ('up', 'left', 'down', 'right'))
+    dirs = [names[a] for a in ('up', 'left', 'down', 'right')]
+    if dirs == ['UP', 'LEFT', 'DOWN', 'RIGHT']:
+        names['move'] = names['wasd'] = 'Arrow keys'
+    else:
+        names['move'] = ' '.join(dirs)
+        names['wasd'] = ('' if all(len(d) == 1 for d in dirs) else ' ').join(dirs)   # compact "WASD"
     return names
+
+
+def key_text(template):
+    """Fill {interact}, {run}, {up}... in a hint with the player's current keys.
+    Use this for any on-screen text that names a rebindable key."""
+    return template.format(**key_names())
+
+
+def render_fit(font, text, color, max_w):
+    """Render text, shrunk if needed so long key names stay inside max_w."""
+    surf = font.render(text, True, color)
+    if surf.get_width() > max_w:
+        surf = pygame.transform.smoothscale(
+            surf.convert_alpha(), (max_w, max(1, surf.get_height() * max_w // surf.get_width())))
+    return surf
 
 
 # === Key Bindings Screen ===
 class KeyBindingsScreen:
     """i menu -> Options -> Key Bindings. W/S pick an action, J then press
-    the new key (Esc cancels). Taking a key another action uses swaps the
-    two. Saved to settings.json straight away."""
+    the new key (Esc cancels) and answer Yes/No. Taking a key another action
+    uses swaps the two. Keys in controls.RESERVED (O, L, Esc...) are refused.
+    Saved to settings.json once confirmed."""
     PAPER  = (252, 248, 226)
     INK    = (40, 40, 70)
     KEY    = (60, 110, 160)
@@ -3679,6 +3708,8 @@ class KeyBindingsScreen:
     def reset(self):
         self.selected = 0
         self.capturing = False
+        self.pending_key = None    # new key waiting on the Yes/No
+        self.confirm_yes = True
         self.note = None
 
     def _rows(self):
@@ -3693,14 +3724,23 @@ class KeyBindingsScreen:
         raw = getattr(event, 'raw_key', event.key)   # the physical key pressed
         if self.capturing:
             action = self._rows()[self.selected]
-            self.capturing = False
             if raw == pygame.K_ESCAPE:
+                self.capturing = False
                 self.note = None
-            elif controls.bind(action, raw):
-                self.note = f"{controls.LABELS[action]} set to {controls.key_name(action)}"
-                self._save()
+            elif raw in controls.RESERVED:
+                self.note = "Cannot rebind that character"   # keep waiting for another key
+            elif raw == controls.key_for(action):
+                self.capturing = False
+                self.note = f"{controls.LABELS[action]} is already {controls.key_name(action)}"
             else:
-                self.note = f"{pygame.key.name(raw).upper()} can't be used"
+                self.capturing = False
+                self.note = None
+                self.pending_key = raw
+                self.confirm_yes = True
+            return
+
+        if self.pending_key is not None:
+            self._handle_confirm(event.key, raw)
             return
 
         rows = self._rows()
@@ -3722,6 +3762,47 @@ class KeyBindingsScreen:
                 self.note = None
         elif k in (pygame.K_SPACE, pygame.K_i) or raw == pygame.K_ESCAPE:
             self.game.pop_state()
+
+    def _handle_confirm(self, k, raw):
+        """Yes/No on the pending key. The old bindings still apply here."""
+        if k in (pygame.K_w, pygame.K_s, pygame.K_a, pygame.K_d):
+            self.confirm_yes = not self.confirm_yes
+        elif k == pygame.K_SPACE or raw == pygame.K_ESCAPE:
+            self.pending_key = None
+        elif k == pygame.K_j:
+            if self.confirm_yes:
+                action = self._rows()[self.selected]
+                controls.bind(action, self.pending_key)
+                self.note = f"{controls.LABELS[action]} set to {controls.key_name(action)}"
+                self._save()
+            self.pending_key = None
+
+    def _draw_confirm(self, screen, pad):
+        action = self._rows()[self.selected]
+        new = controls.name_of(self.pending_key)
+        box = pygame.Rect(0, 0, 400, 140)
+        box.center = pad.center
+        pygame.draw.rect(screen, self.PAPER, box, border_radius=6)
+        pygame.draw.rect(screen, (60, 90, 150), box, 3, border_radius=6)
+
+        ask = render_fit(self.font_row, f"Change {controls.LABELS[action]} to {new}?",
+                         self.INK, box.width - 24)
+        screen.blit(ask, (box.centerx - ask.get_width() // 2, box.y + 18))
+        other = controls.action_for(self.pending_key)
+        if other:
+            swap = render_fit(self.font_xs, f"{controls.LABELS[other]} will become {controls.key_name(action)}",
+                              self.WAIT, box.width - 24)
+            screen.blit(swap, (box.centerx - swap.get_width() // 2, box.y + 50))
+
+        for label, cx, on in (("Yes", box.centerx - 70, self.confirm_yes),
+                              ("No", box.centerx + 70, not self.confirm_yes)):
+            btn = pygame.Rect(0, 0, 100, 32)
+            btn.center = (cx, box.bottom - 36)
+            if on:
+                pygame.draw.rect(screen, self.HILITE, btn, border_radius=5)
+            pygame.draw.rect(screen, self.INK if on else self.FADED, btn, 2, border_radius=5)
+            t = self.font_row.render(label, True, self.INK if on else self.FADED)
+            screen.blit(t, t.get_rect(center=btn.center))
 
     def draw(self, screen):
         W, H = screen.get_size()
@@ -3761,13 +3842,17 @@ class KeyBindingsScreen:
                 screen.blit(surf, (right - surf.get_width(), y))
 
         if self.note:
-            note = self.font_xs.render(self.note, True, self.FADED)
+            note = self.font_xs.render(self.note, True, self.WAIT if self.capturing else self.FADED)
             screen.blit(note, (pad.centerx - note.get_width() // 2, pad.bottom - 44))
         n = key_names()
         hint = ("Press the new key   ESC cancel" if self.capturing else
+                f"{n['left']}/{n['right']} choose   {n['interact']} select   {n['run']} cancel"
+                if self.pending_key is not None else
                 f"{n['up']}/{n['down']} choose   {n['interact']} change   {n['run']} close")
         hint_s = self.font_xs.render(hint, True, (110, 110, 110))
         screen.blit(hint_s, (pad.centerx - hint_s.get_width() // 2, pad.bottom - 22))
+        if self.pending_key is not None:
+            self._draw_confirm(screen, pad)
 
 
 # === Controls Screen ===
@@ -3879,11 +3964,12 @@ class ControlsScreen:
             if kind == 'head':
                 screen.blit(self.font_row.render(key, True, self.HEAD), (pad.x + 20, y))
             elif kind == 'row':
-                screen.blit(self.font_row.render(key, True, self.KEY), (key_x, y))
+                screen.blit(render_fit(self.font_row, key, self.KEY, act_x - key_x - 8), (key_x, y))
                 screen.blit(self.font_row.render(action, True, self.INK), (act_x, y))
 
         more = len(lines) > visible
-        hint = "W/S scroll   SPACE / J close" if more else "SPACE / J to close"
+        hint = key_text("{up}/{down} scroll   {run} / {interact} close" if more
+                        else "{run} / {interact} to close")
         h = self.font_xs.render(hint, True, self.FADED)
         screen.blit(h, (pad.centerx - h.get_width() // 2, pad.bottom - 22))
 
@@ -3997,7 +4083,8 @@ class RulesScreen:
             screen.blit(self.font_row.render(text, True, colour), (pad.x + 20, top + i * line_h))
 
         more = len(lines) > visible
-        hint = "W/S scroll   SPACE / J close" if more else "SPACE / J to close"
+        hint = key_text("{up}/{down} scroll   {run} / {interact} close" if more
+                        else "{run} / {interact} to close")
         h = self.font_xs.render(hint, True, self.FADED)
         screen.blit(h, (pad.centerx - h.get_width() // 2, pad.bottom - 22))
 
@@ -4308,9 +4395,9 @@ class IntroSequence:
 
             hint_font = self.fonts['XS']
             if self.checkpoint < len(self.PROPHECY) - 1:
-                hint = hint_font.render("[ J ] ...", True, (100, 90, 145))
+                hint = hint_font.render(key_text("[ {interact} ] ..."), True, (100, 90, 145))
             else:
-                hint = hint_font.render("[ J ] continue", True, (100, 90, 145))
+                hint = hint_font.render(key_text("[ {interact} ] continue"), True, (100, 90, 145))
             screen.blit(hint, (bx + self.BOX_W // 2 - hint.get_width() // 2,
                                by + self.BOX_H - self.HINT_H + 6))
 
@@ -4567,7 +4654,7 @@ class TitleScreen:
             screen.blit(surf, (W // 2 - surf.get_width() // 2, y))
 
         if show_hint:
-            hint = self.hint_font.render("W/S  Navigate       J  Select", True, (150, 135, 190))
+            hint = self.hint_font.render(key_text("{up}/{down}  Navigate       {interact}  Select"), True, (150, 135, 190))
             screen.blit(hint, (W // 2 - hint.get_width() // 2, H - 35))
 
     def _draw_panel(self, screen, panel):
@@ -4614,7 +4701,7 @@ class TitleScreen:
             surf = desc_font.render(line, True, (220, 212, 240))
             screen.blit(surf, (panel.x + 25, div_y + 10 + j * 19))
 
-        hint = self.hint_font.render("W/S  Navigate       J  Select       Esc  Back", True, (150, 135, 190))
+        hint = self.hint_font.render(key_text("{up}/{down}  Navigate       {interact}  Select       Esc  Back"), True, (150, 135, 190))
         screen.blit(hint, (W // 2 - hint.get_width() // 2, H - 35))
 
     def _slot_summary_text(self, s):
@@ -4663,8 +4750,8 @@ class TitleScreen:
         pygame.draw.line(screen, (90, 70, 150), (panel.x + 20, div_y), (panel.right - 20, div_y), 1)
         slot, s = self.slots[self.slot_selected]
         if self.confirm_overwrite:
-            msg, color = f"Overwrite File {slot}? It's replaced the first time you save.", (255, 200, 120)
-            hint_text = "J  Overwrite       Esc  Cancel"
+            msg, color = f"Overwrite File {slot}? It's replaced once you save.", (255, 200, 120)
+            hint_text = key_text("{interact}  Overwrite       Esc  Cancel")
         else:
             if self.slot_purpose == 'new' and s is not None:
                 msg = "This file is in use. Pick it to overwrite it."
@@ -4673,7 +4760,7 @@ class TitleScreen:
             else:
                 msg = ""
             color = (220, 212, 240)
-            hint_text = "W/S  Navigate       J  Select       Esc  Back"
+            hint_text = key_text("{up}/{down}  Navigate       {interact}  Select       Esc  Back")
         if msg:
             surf = desc_font.render(msg, True, color)
             screen.blit(surf, (panel.centerx - surf.get_width() // 2, div_y + 10))
@@ -4887,7 +4974,7 @@ class DinodexScreen:
         pygame.draw.line(screen, (80, 80, 120), (0, self.HEADER_H), (config.WIDTH, self.HEADER_H), 2)
         screen.blit(self.title_font.render("DINODEX", True, (120, 220, 255)),
                     (10, self.HEADER_H // 2 - 13))
-        hint = self.tiny_font.render("W/S scroll   A/D sort   J flip   SPACE back", True, (120, 120, 140))
+        hint = self.tiny_font.render(key_text("{up}/{down} scroll   {left}/{right} sort   {interact} flip   {run} back"), True, (120, 120, 140))
         screen.blit(hint, (config.WIDTH - hint.get_width() - 10, self.HEADER_H // 2 - hint.get_height() // 2))
         seen_count = sum(1 for name, _ in self.entries if self._known(name))
         seen_surf = self.tiny_font.render(f"Seen: {seen_count} / {len(self.entries)}", True, (170, 200, 240))
@@ -5316,7 +5403,7 @@ class RegionMapScreen:
         pygame.draw.rect(screen, (30, 30, 50), (0, 0, W, self.HEADER_H))
         pygame.draw.line(screen, (80, 80, 120), (0, self.HEADER_H), (W, self.HEADER_H), 2)
         screen.blit(self.title_font.render("REGION MAP", True, (120, 220, 255)), (10, 4))
-        hint = self.small_font.render("WASD / mouse move    SPACE back", True, (120, 120, 140))
+        hint = self.small_font.render(key_text("{wasd} / mouse move    {run} back"), True, (120, 120, 140))
         screen.blit(hint, (W - hint.get_width() - 10, self.HEADER_H // 2 - hint.get_height() // 2))
 
         if hovered:
@@ -5459,7 +5546,7 @@ class QuestDebugScreen:
             screen.blit(self.small_font.render(label, True, color),
                         (panel_rect.x + 16, row_y + 4))
 
-        hint = self.small_font.render("W/S scroll   J skip here   Space/Esc close", True, (90, 90, 90))
+        hint = self.small_font.render(key_text("{up}/{down} scroll   {interact} skip here   {run}/Esc close"), True, (90, 90, 90))
         screen.blit(hint, (panel_rect.x + 15, panel_rect.bottom - 22))
 
 

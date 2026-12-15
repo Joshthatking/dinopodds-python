@@ -474,7 +474,18 @@ if __name__ == '__main__':
 #12/11
 #NEW PC!!!
 #Voltzqueen, Bullu, Gartunis
-# NEW DEFENSE HP - 1.3 HP, defense exp .87, defense weight 1.15 - GOAL, make less one shots in late game
+# NEW DEFENSE HP - 1.2 HP, defense exp .87, defense weight 1.15 - GOAL, make less one shots in late game
+# re order dinodex and add in many new evos
+
+#12/14
+# Added Xander, malmallow sprites, Ghoulmage evo, Laviathan evo
+# Added confirmation on key binds + adjust hard coded keys
+# Adjust some spawns and rates
+# Adjust some stats, and evo levels, moves
+# Going to add Xander intro in rouge cave event with Malmallow swarms, and boulder crash event, 
+
+# need to finish malmallow helping boulder crash event and xander pseudo legendary egg - for drafyton
+# add another malmallow double battle and a test battle against xander (going easy on you) before the egg is given, after rock destroyed
 
 #IDEAS FULL GAME
 # Add a new cute dino that when evolves is majestic and powerful

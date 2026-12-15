@@ -504,6 +504,71 @@ def make_eclipse():
     save('eclipse', crush(lowpass(x, 0.45), 20), peak=0.6)
 
 
+def make_zenith_rise():
+    # Dragon Zenith in the overworld (Xander Cave), up to the blast at ~4.4s
+    # (ANIM/zenith_strike.py): cold aurora shimmer over a swelling drone,
+    # climbing as the dragon rises, then a falling rush as it plunges.
+    dur, plunge = 4.4, 3.8
+    n = int(RATE * dur)
+    t = t_axis(dur)
+    swell = np.clip(t / plunge, 0, 1) ** 1.4
+    x = lowpass((triangle(65.4, dur) + triangle(98, dur) * 0.7 + triangle(98.9, dur) * 0.7), 0.15) * swell * 0.9
+    x += lowpass_sweep(noise(dur), 0.02 + 0.14 * swell) * swell
+    for k, f in enumerate((523, 587, 784, 880, 1047, 1175, 1568, 1760, 2093)):
+        place(x, bell(f, 1.2, 0.7, 2.0) * (0.25 + 0.05 * k), 0.2 + k * 0.36)
+    d = dur - plunge
+    m = int(RATE * d)
+    rush = sine(np.linspace(1500, 180, m), d) * 0.5 + lowpass_sweep(noise(d), np.linspace(0.5, 0.15, m)) * 1.2
+    place(x, rush * np.linspace(0.4, 1.0, m), plunge)
+    x[-int(RATE * 0.03):] *= np.linspace(1, 0, int(RATE * 0.03))
+    save('zenith_rise', crush(x, 24), peak=0.5)
+
+
+def make_zenith_boom():
+    # ...and the blast itself: a deep boom, a crash of rock, and a bright
+    # chord left ringing in the cave.
+    dur = 2.6
+    n = int(RATE * dur)
+    x = sine(np.linspace(70, 26, n), dur) * env(n, 0.002, 1.5) * 1.8
+    x += lowpass_sweep(noise(dur), np.linspace(0.6, 0.02, n)) * env(n, 0.001, 2.0) * 1.5
+    x += sum(bell(f, dur, 0.8, 1.8) for f in (523, 784, 1047, 1568)) * 0.22
+    x[-int(RATE * 0.08):] *= np.linspace(1, 0, int(RATE * 0.08))
+    save('zenith_boom', crush(x, 24), peak=0.7)
+
+
+def make_boulder_rumble():
+    # Rouge Cave, while the ceiling gives way (ANIM/boulder_crash.py): a low
+    # grinding rumble, pebbles ticking down, then the rush of the fall.
+    dur, fall = 1.35, 0.9
+    n = int(RATE * dur)
+    t = t_axis(dur)
+    swell = np.clip(t / fall, 0, 1) ** 0.8
+    x = lowpass(noise(dur), 0.06) * swell * 3.0 * (0.75 + 0.25 * np.sin(t * 2 * np.pi * 13))
+    x += sine(np.linspace(38, 52, n), dur) * swell * 0.6
+    rng = np.random.default_rng(4)
+    for at in np.sort(rng.uniform(0.05, 1.0, 16)):
+        place(x, highpass(noise(0.035), 0.4) * env(int(RATE * 0.035), 0.001, 2.0) * rng.uniform(0.2, 0.5), at)
+    m = n - int(RATE * fall)
+    place(x, lowpass_sweep(noise(m / RATE), np.linspace(0.1, 0.4, m)) * np.linspace(0.2, 1.2, m), fall)
+    x[-int(RATE * 0.02):] *= np.linspace(1, 0, int(RATE * 0.02))
+    save('boulder_rumble', crush(x, 24), peak=0.5)
+
+
+def make_boulder_crash():
+    # ...and the landing: one heavy thud, cracking stone, chips settling.
+    dur = 1.9
+    n = int(RATE * dur)
+    x = sine(np.linspace(88, 27, n), dur) * env(n, 0.002, 2.6) * 2.2
+    x += lowpass_sweep(noise(dur), np.linspace(0.55, 0.015, n)) * env(n, 0.001, 3.2) * 1.7
+    rng = np.random.default_rng(9)
+    for at, vol in zip(np.sort(rng.uniform(0.12, 1.4, 22)), np.linspace(0.6, 0.12, 22)):
+        d = rng.uniform(0.03, 0.08)
+        m = int(RATE * d)
+        place(x, lowpass(noise(d), rng.uniform(0.2, 0.6)) * env(m, 0.001, 2.0) * vol, at)
+    x[-int(RATE * 0.08):] *= np.linspace(1, 0, int(RATE * 0.08))
+    save('boulder_crash', crush(x, 24), peak=0.75)
+
+
 if __name__ == '__main__':
     make_bump()
     make_click()
@@ -528,3 +593,7 @@ if __name__ == '__main__':
     make_deimo_awaken()
     make_vy_awaken()
     make_eclipse()
+    make_zenith_rise()
+    make_zenith_boom()
+    make_boulder_rumble()
+    make_boulder_crash()

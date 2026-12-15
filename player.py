@@ -1,7 +1,7 @@
 import pygame
 import config
 import random
-from data import ENCOUNTER_ZONES
+from data import ENCOUNTER_ZONES, ALL_TILE_ENCOUNTER_WORLDS
 
 
 class Player(pygame.sprite.Sprite):
@@ -242,6 +242,10 @@ class Player(pygame.sprite.Sprite):
         tile_x = self.rect.x // config.TILE_SIZE
         tile_y = self.rect.y // config.TILE_SIZE
         on_enc = (tile_x, tile_y) in game.encounter_tile_coords
+        if game.current_world_file in ALL_TILE_ENCOUNTER_WORLDS:
+            # whole-cave encounters (e.g. Rouge Cave): every tile but the doorways
+            on_enc = ((tile_x, tile_y) not in game.entrance_tile_coords
+                      and (tile_x, tile_y) not in game.exit_tile_coords)
 
         # Only count as an encounter tile if a zone with actual dinos is configured.
         # This prevents rogue encounter=True properties on non-grass tiles from
