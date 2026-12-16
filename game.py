@@ -178,7 +178,7 @@ class Game:
         # Dino frames & images
         self.dino_frames = {}
         for base in ("Vusion", "Anemamace", "Corlave", "Creuw", "Luna", "Prowscar", "Floravel", "Bullicorn", "Netaslam", "Netyrant", "Sortle", "Sharktastrophe", "Magnecrab", "Volkit", "Drafyton", "Auraliz", "Voltzbee", "Teamtwood", "Tygraflare", "Bouldava", "Ghoulflame", "Scarecrux", "Palidian", "Rockull", "Prickly", "Cyflactus", "Gourdecrux", "Rhysnow", "Seasoo", "Chomper", "Cobaltion", "Roxer", "Skolt", "Frostle", "Typhoonray", "Rhinecicle", "Celestreeyl", "Sharka", "Deimo", "VY", "Stormulus", "Lavaleo", "Pectura", "Ghoslink", "Browler", "Scarlust", "Relucturen", "Malmallow", "Mallowking", "Frynx", "Crystalynx", "Mayvoid",
-                     "Bullu", "Voltzqueen", "Forestwood", "Tridacian", "Gartunis", "Auralizer", "Draxolotyl", "Typhantom", "Ghoulmage", "Laviathan"):
+                     "Bullu", "Voltzqueen", "Forestwood", "Tridacian", "Gartunis", "Auralizer", "Draxolotyl", "Typhantom", "Ghoulmage", "Laviathan", "Bouldcano", "Drafy"):
             img1 = pygame.image.load(config.ENCOUNTER_DINOS_PATHS[base]).convert_alpha()
             img2 = pygame.image.load(config.ENCOUNTER_DINOS_PATHS[base + "2"]).convert_alpha()
             self.dino_frames[base] = [img1, img2]
@@ -336,6 +336,7 @@ class Game:
         # effects, returning hits, storms). It runs once the replacement dino
         # is out — see _resume_after_replacement.
         self._turn_end_owed = False
+        self._linger_msgs = []   # effects passed on by a KO, not announced yet
         self.current_turn = None
         self.encounter_anim = None
         self.is_trainer_battle = False
@@ -438,6 +439,8 @@ class Game:
         return self.state_stack[-1]
 
     def push_state(self, state):
+        if state == 'items':
+            self._sync_quest_items()
         self.state_stack.append(state)
 
     def pop_state(self):
@@ -1102,6 +1105,10 @@ class Game:
         data['image'] = self.player_dino_images.get(name)
         data['front_image'] = self.player_dino_front_images.get(name)
         data['frames'] = self.dino_frames.get(name)
+        # Type always follows the species (dinos that evolved before evolution
+        # updated it were saved with their old form's type)
+        if name in DINO_DATA:
+            data['type'] = DINO_DATA[name]['stats']['type']
         # Saves from before NEW MOVE badges: treat everything as already seen.
         data.setdefault('seen_moves', list(data.get('moves', [])))
         # Saved moveset entries are snapshots — refresh them to current MOVE_DATA
@@ -1405,9 +1412,8 @@ class Game:
         if ability['kind'] == 'recoil':
             if dmg <= 0:   # blocked by Defend (or no damage) — nothing to recoil from
                 return msgs
-            base = dmg / CRIT_MULT if crit else dmg   # recoil ignores the crit bonus
-            recoil_amt = max(1, int(base * ability['percent'] / 100))
-            user['hp'] = max(0, user['hp'] - recoil_amt)
+            recoil_amt = min(ability['damage_flat'], user['hp'])   # same HP cost however hard it hit
+            user['hp'] -= recoil_amt
             msgs.append(f"{user['name']} took {recoil_amt} recoil damage!")
             return msgs
         if ability['kind'] == 'drain':   # lifesteal: heal a share of the damage dealt
@@ -1461,8 +1467,12 @@ class Game:
                 'tick_msg':       ability.get('tick_msg', 'hurt by the lingering storm'),
                 'clear_msg':      ability.get('clear_msg', 'The storm around {name} cleared!'),
                 'badge':          ability.get('badge', 'STORM'),
+                'linger_msg':     ability.get('linger_msg', 'The storm is still raging around {name}!'),
             }
-            msgs.append(ability.get('apply_msg', 'A storm surrounds {name}!').format(name=target['name']))
+            # A KO'd target just holds it for whoever comes in next
+            # (_carry_lingering announces it then).
+            if target.get('hp', 0) > 0:
+                msgs.append(ability.get('apply_msg', 'A storm surrounds {name}!').format(name=target['name']))
         elif ability['kind'] == 'lock':
             last = target.get('last_move_used')
             if last is None:
@@ -1484,7 +1494,8 @@ class Game:
             # down twice). The user's stats are snapshotted now so the return
             # still lands if the user switches out or faints. One at a time per
             # target — a second cast while one is circling only hits once.
-            if target.get('hp', 0) > 0 and not target.get('return_hit'):
+            # If this hit KO'd the target, the return is for its replacement.
+            if not target.get('return_hit'):
                 mtype = MOVE_DATA.get(ability['move'], {}).get('type', 'normal')
                 target['return_hit'] = {
                     'move':       ability['move'],
@@ -1496,8 +1507,32 @@ class Game:
                     'turns_left': 2,
                     'return_msg': ability.get('return_msg', 'The {move} came back around!'),
                     'badge':      ability.get('badge', 'RETURN'),
+                    'linger_msg': ability.get('linger_msg', "It's still circling... it's headed for {name}!"),
                 }
-                msgs.append(ability.get('apply_msg', 'It will come back around!').format(name=target['name']))
+                if target.get('hp', 0) > 0:
+                    msgs.append(ability.get('apply_msg', 'It will come back around!').format(name=target['name']))
+        return msgs
+
+    def _carry_lingering(self, fainted, incoming):
+        """A fainted dino is being replaced: any storm (Hail/Sand Storm,
+        Scorched, Binding Curse) or returning hit (Temporal Pincer, Dust
+        Devil, Rip Current) on it stays in that spot and passes to `incoming`
+        with its remaining turns. Announced by the next _end_turn /
+        _resume_after_replacement. Choosing to switch doesn't pass them on."""
+        if not fainted or not incoming or fainted is incoming or fainted.get('hp', 0) > 0:
+            return
+        for kind in ('dot', 'return_hit'):
+            effect = fainted.pop(kind, None)
+            if not effect or effect['turns_left'] <= 0:
+                continue
+            own = incoming.get(kind)   # left over from an earlier stint on the field
+            if own and own['turns_left'] >= effect['turns_left']:
+                continue
+            incoming[kind] = effect
+            self._linger_msgs.append(effect['linger_msg'].format(name=incoming['name']))
+
+    def _take_linger_msgs(self):
+        msgs, self._linger_msgs = self._linger_msgs, []
         return msgs
 
     def _clear_recharge_flags(self):
@@ -1506,6 +1541,7 @@ class Game:
         (Hail/Sand Storm, Binding Curse). Runs when every battle starts and
         when one ends (pop_to_world)."""
         self._turn_end_owed = False
+        self._linger_msgs = []
         for d in list(self.player_dinos) + list(getattr(self, 'abby_dinos', None) or []):
             d.pop('must_recharge', None)
             d.pop('return_hit', None)
@@ -1607,7 +1643,7 @@ class Game:
         self.trigger_dot_flash(slot)
         lines = [f"{dino['name']} is {dot['tick_msg']}! (-{dmg} HP)"]
         dot['turns_left'] -= 1
-        if dino['hp'] <= 0 or dot['turns_left'] <= 0:
+        if dot['turns_left'] <= 0:   # otherwise a KO leaves it for the replacement
             dino.pop('dot', None)
         if dino['hp'] > 0 and dot['turns_left'] <= 0:
             lines.append(dot.get('clear_msg', 'The storm around {name} cleared!')
@@ -1622,7 +1658,7 @@ class Game:
         up front — and finally prompt for the next turn. A tick can KO; that
         hands off to the normal faint flow and any ticks not yet played this
         turn wait for the next one."""
-        msgs = list(msgs) + list(self._tick_field_effects())
+        msgs = list(msgs) + self._take_linger_msgs() + list(self._tick_field_effects())
         self._clear_defending_flags()
         self._enemy_defend_rolled = False
         # A double-battle tick KO re-runs _double_turn_end, which lands back
@@ -1681,7 +1717,8 @@ class Game:
             self._turn_end_owed = False
             self._end_turn(msgs)
         else:
-            self.message_box.queue_messages(list(msgs) + ["What will you do?"], wait_for_input=True)
+            self.message_box.queue_messages(list(msgs) + self._take_linger_msgs() + ["What will you do?"],
+                                            wait_for_input=True)
 
     def _storm_ko(self, dino, slot, lines):
         """Single battle: a storm tick just knocked `dino` out — route it
@@ -1820,6 +1857,7 @@ class Game:
         base_stats = new_data['stats']
 
         dino['name'] = new_name
+        dino['type'] = base_stats['type']
         dino['stats'] = base_stats
         dino['image']       = self.player_dino_images[new_name]
         dino['front_image'] = self.player_dino_front_images[new_name]
@@ -2920,12 +2958,16 @@ class Game:
             refill_msgs = []
             if e1 and e1.get('hp', 0) <= 0:
                 name, level = self.vanessa_dino_queue.pop(0)
+                fainted = e1
                 self.enemy_dino = e1 = self.create_dino(name, level)
+                self._carry_lingering(fainted, e1)
                 self.encounter.set_dino(1, name)
                 refill_msgs.append(f"{self._trainer_name} sent out {name}!")
             if e2 and e2.get('hp', 0) <= 0 and self.vanessa_dino_queue:
                 name, level = self.vanessa_dino_queue.pop(0)
+                fainted = e2
                 self.enemy_dino2 = e2 = self.create_dino(name, level)
+                self._carry_lingering(fainted, e2)
                 self.encounter.set_dino(2, name)
                 refill_msgs.append(f"{self._trainer_name} sent out {name}!")
             if refill_msgs:
@@ -2962,6 +3004,7 @@ class Game:
             if nxt is not None:   # her next healthy dino, wherever it is on her bench
                 fainted_name = self.abby_dinos[0]['name']
                 self.abby_dinos[0], self.abby_dinos[nxt] = self.abby_dinos[nxt], self.abby_dinos[0]
+                self._carry_lingering(self.abby_dinos[nxt], self.abby_dinos[0])
                 new_name = self.abby_dinos[0]['name']
                 ally = 'Skyy' if self.is_skyy_battle else 'Abby'
                 self.message_box.queue_messages(
@@ -3228,7 +3271,9 @@ class Game:
 
     def _send_next_trainer_dino(self):
         dino_name, dino_level = self.trainer_dino_queue.pop(0)
+        fainted = self.enemy_dino
         self.enemy_dino = self.create_dino(dino_name, dino_level)
+        self._carry_lingering(fainted, self.enemy_dino)
         self.encounter_ui.enemy_hp_display = None
         self.encounter_ui.in_fight_menu = False
         self.encounter_ui.xp_frozen = True
@@ -8958,6 +9003,13 @@ class Game:
     # Talking to Mom while it's active delivers it and gives the TM.
     # Flags: package_started, package_delivered. No main-story flag is touched.
     PACKAGE_REWARD = 'TM Tree Spin'
+
+    def _sync_quest_items(self):
+        """Quest items in the bag follow their story flags, so older saves and
+        quest jumps always show the right thing. Runs when the bag opens."""
+        f = self.story_flags
+        carrying = f.get('package_started') and not f.get('package_delivered')
+        self.inventory["Debby's Package"] = 1 if carrying else 0
 
     def _interact_package_debby(self, npc):
         f = self.story_flags

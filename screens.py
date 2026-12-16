@@ -129,7 +129,7 @@ def _describe_move_effect(md):
             sign = "+" if stages > 0 else ""
             lines.append(f"{target_word}: {stat} {sign}{stages} stage{'s' if abs(stages) != 1 else ''}")
         elif kind == 'recoil':
-            lines.append(f"User takes {ab['percent']}% recoil")
+            lines.append(f"User takes {ab['damage_flat']} recoil dmg")
         elif kind == 'drain':
             lines.append(f"Lifesteal: heals {ab['percent']}% of dmg")
         elif kind == 'lock':
@@ -280,6 +280,20 @@ def draw_badge_rows(surface, font, x, y, rows):
             pygame.draw.rect(surface, (70, 70, 70), (bx, by, bw, BADGE_H), 1, border_radius=3)
             surface.blit(font.render(text, True, (30, 30, 30)), (bx + 3, by + (BADGE_H - th) // 2))
             bx += bw + 3
+
+
+def draw_type_badges(surface, font, x, y, dino):
+    """The dino's type names on their type colours."""
+    types = dino['type'] if isinstance(dino['type'], list) else [dino['type']]
+    for t in types:
+        c = pygame.Color(TYPE_DATA.get(t, {}).get("color", (200, 200, 200)))
+        text_c = (25, 25, 25) if (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) > 150 else (255, 255, 255)
+        chip = pygame.Rect(x, y, font.size(t.upper())[0] + 8, BADGE_H)
+        pygame.draw.rect(surface, c, chip, border_radius=3)
+        pygame.draw.rect(surface, (0, 0, 0), chip, 1, border_radius=3)
+        lbl = font.render(t.upper(), True, text_c)
+        surface.blit(lbl, lbl.get_rect(center=chip.center))
+        x = chip.right + 3
 
 
 def double_back_sprite_rect(dino_name, centerx, bottom, base=170):
@@ -448,6 +462,7 @@ class DoubleBattleUI:
 
         xs = self.smaller_font
         BASE_H = 46
+        TYPE_H = BADGE_ROW_STEP   # type badge row (dropped once KO'd)
 
         def rows_for(d, pct, bw, fx=None):
             """Status badge rows for a box (none once the dino is KO'd)."""
@@ -461,8 +476,8 @@ class DoubleBattleUI:
         en2_x, en2_w = 4, 235
         en1_rows = rows_for(e1, ep1, en1_w, field_effects)
         en2_rows = rows_for(e2, ep2, en2_w)
-        en1_h = BASE_H + BADGE_ROW_STEP * len(en1_rows)
-        en2_h = BASE_H + BADGE_ROW_STEP * len(en2_rows)
+        en1_h = BASE_H + (TYPE_H if ep1 > 0.01 else 0) + BADGE_ROW_STEP * len(en1_rows)
+        en2_h = BASE_H + (TYPE_H if ep2 > 0.01 else 0) + BADGE_ROW_STEP * len(en2_rows)
         en2_y = en1_y + en1_h + 6
 
         self._draw_slanted_panel(surface, en1_x, en1_y, en1_w, en1_h, SLANT, slant_side='right')
@@ -477,7 +492,8 @@ class DoubleBattleUI:
             surface.blit(sf.render(name,             True, (0, 0, 0)), (bx + 8,      by + 6))
             surface.blit(sf.render(f"Lv{d['level']}", True, (0, 0, 0)), (bx + bw - 55, by + 6))
             self._draw_hp_bar(surface, bx + 8, by + 28, bw - SLANT - 12, 10, pct)
-            draw_badge_rows(surface, xs, bx + 8, by + 43, rows)
+            draw_type_badges(surface, xs, bx + 8, by + 42, d)
+            draw_badge_rows(surface, xs, bx + 8, by + 43 + TYPE_H, rows)
 
         draw_enemy_stat(e1, ep1, en1_x, en1_y, en1_w, ep1 <= 0.01, en1_rows)
         if e2:
@@ -489,8 +505,8 @@ class DoubleBattleUI:
         pl_x  = sw - pl_w - 4   # flush right with small margin
         pl1_rows = rows_for(p1, pp1, pl_w)
         pl2_rows = rows_for(p2, pp2, pl_w)
-        pl1_h = BASE_H + BADGE_ROW_STEP * len(pl1_rows)
-        pl2_h = BASE_H + BADGE_ROW_STEP * len(pl2_rows)
+        pl1_h = BASE_H + (TYPE_H if pp1 > 0.01 else 0) + BADGE_ROW_STEP * len(pl1_rows)
+        pl2_h = BASE_H + (TYPE_H if pp2 > 0.01 else 0) + BADGE_ROW_STEP * len(pl2_rows)
         pl1_y = text_top - pl1_h - 8        # just above dialogue box
         pl2_y = pl1_y - pl2_h - 6           # stacked above pl1
 
@@ -503,7 +519,8 @@ class DoubleBattleUI:
             surface.blit(sf.render(name,              True, (0, 0, 0)), (bx + 8,      by + 6))
             surface.blit(sf.render(f"Lv{d['level']}", True, (0, 0, 0)), (bx + bw - 55, by + 6))
             self._draw_hp_bar(surface, bx + SLANT + 4, by + 28, bw - SLANT - 12, 10, pct)
-            draw_badge_rows(surface, xs, bx + SLANT + 4, by + 43, rows)
+            draw_type_badges(surface, xs, bx + SLANT + 4, by + 42, d)
+            draw_badge_rows(surface, xs, bx + SLANT + 4, by + 43 + TYPE_H, rows)
 
         # Stat boxes always visible (matching single-battle behaviour — only the sprite blinks)
         self._draw_slanted_panel(surface, pl_x, pl1_y, pl_w, pl1_h, SLANT, slant_side='left')
@@ -766,8 +783,8 @@ class EncounterUI:
         # enemy box grows down and the player box grows up to fit them.
         enemy_rows  = badge_rows(status_badges(enemy_dino, field_effects), self.smaller_font, 200)
         player_rows = badge_rows(status_badges(player_dino), self.smaller_font, 202)
-        enemy_extra  = BADGE_ROW_STEP * max(0, len(enemy_rows) - 1)
-        player_extra = BADGE_ROW_STEP * max(0, len(player_rows) - 1)
+        enemy_extra  = BADGE_ROW_STEP * len(enemy_rows)   # below the type badges
+        player_extra = BADGE_ROW_STEP * len(player_rows)
 
         text_box_rect   = pygame.Rect(9, screen_h - 120, screen_w - 325, 115)
         actions_rect    = pygame.Rect(screen_w - 300, screen_h - 120, 287, 115)
@@ -806,7 +823,9 @@ class EncounterUI:
         lv_surf = self.small_font.render(f"Lv{enemy_dino['level']}", True, (0, 0, 0))
         surface.blit(lv_surf, (enemy_info_rect.x + enemy_info_rect.width - lv_surf.get_width() - 8, enemy_info_rect.y + 12))
         self.draw_hp_bar(surface, enemy_info_rect.x + 10, enemy_info_rect.y + 40, 200, 15, ep)
-        draw_badge_rows(surface, self.smaller_font, enemy_info_rect.x + 10, enemy_info_rect.y + 60, enemy_rows)
+        draw_type_badges(surface, self.smaller_font, enemy_info_rect.x + 10, enemy_info_rect.y + 60, enemy_dino)
+        draw_badge_rows(surface, self.smaller_font, enemy_info_rect.x + 10,
+                        enemy_info_rect.y + 60 + BADGE_ROW_STEP, enemy_rows)
 
         # Player info
         # row 0 — name + level  (y+8)
@@ -821,8 +840,10 @@ class EncounterUI:
             self.smaller_font.render(f"HP  {player_dino['hp']}/{player_dino['max_hp']}", True, (0, 0, 0)),
             (player_info_rect.x + 8, player_info_rect.y + 41)
         )
-        # row 3 — status badges (y+57, extra rows push the XP bar down)
-        draw_badge_rows(surface, self.smaller_font, player_info_rect.x + 8, player_info_rect.y + 57, player_rows)
+        # row 3 — type badges (y+57), then status badges (these push the XP bar down)
+        draw_type_badges(surface, self.smaller_font, player_info_rect.x + 8, player_info_rect.y + 57, player_dino)
+        draw_badge_rows(surface, self.smaller_font, player_info_rect.x + 8,
+                        player_info_rect.y + 57 + BADGE_ROW_STEP, player_rows)
 
         # XP bar (y+88) + XP label in XS font (y+75)
         xp_progress = self.xp_display if self.xp_display is not None else player_dino['xp'] / max(1, player_dino['xp_to_next'])
@@ -1394,6 +1415,7 @@ class PartyScreen:
         self.small_font   = pygame.font.SysFont('Arial', 22)
         self.smaller_font = pygame.font.SysFont('Arial', 20)
         self.tiny_font    = pygame.font.SysFont('Arial', 15, bold=True)
+        self.chip_font    = pygame.font.SysFont('Arial', 12, bold=True)
         self.selected_index  = 0
         self.picking_index   = None   # index of dino being repositioned
         self.preview_frame        = 0
@@ -1526,6 +1548,7 @@ class PartyScreen:
             chosen['defending']   = False
             game.player_dinos[double_slot], game.player_dinos[self.selected_index] = \
                 game.player_dinos[self.selected_index], game.player_dinos[double_slot]
+            game._carry_lingering(game.player_dinos[self.selected_index], chosen)
             game.double_replace_slot = None
             game.pop_state()
             game._double_continue_replacements()
@@ -1547,6 +1570,7 @@ class PartyScreen:
                 out['stat_stages'] = {"attack": 0, "defense": 0, "speed": 0}
                 out['defending']   = False
                 game.active_dino_index = self.selected_index
+                game._carry_lingering(out, chosen)
                 game.awaiting_switch   = False
                 game.pop_state()
                 # Finishes the turn the faint cut short (returning hits etc.)
@@ -1840,6 +1864,35 @@ class PartyScreen:
             screen.blit(t, (x, bar.centery - t.get_height() // 2))
             x += t.get_width() + 14
 
+    @staticmethod
+    def type_matchups(types):
+        """-> (weak, resist): [(attacking type, value)] with both of the dino's
+        types combined, strongest first. Same 10-based scale as battles."""
+        values = [(t, type_effectiveness_value(t, types)) for t in TYPE_CHART_VAL]
+        weak   = sorted((tv for tv in values if tv[1] > 10), key=lambda tv: -tv[1])
+        resist = sorted((tv for tv in values if tv[1] < 10), key=lambda tv: tv[1])
+        return weak, resist
+
+    def _draw_matchup_row(self, screen, label, label_c, matchups, x, y):
+        """One line of type chips; double weaknesses/resists are outlined
+        and marked x4 / \u00bc."""
+        screen.blit(self.chip_font.render(label, True, label_c), (x, y + 1))
+        x += 50
+        if not matchups:
+            screen.blit(self.chip_font.render("None", True, (200, 200, 200)), (x, y + 1))
+        for t, value in matchups:
+            double = value >= 40 or value < 5
+            text = t.upper() + ((" x4" if value >= 40 else " \u00bc") if double else "")
+            c = pygame.Color(TYPE_DATA.get(t, {}).get("color", (200, 200, 200)))
+            text_c = (25, 25, 25) if (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) > 150 else (255, 255, 255)
+            lbl = self.chip_font.render(text, True, text_c)
+            chip = pygame.Rect(x, y, lbl.get_width() + 8, 16)
+            pygame.draw.rect(screen, c, chip, border_radius=4)
+            pygame.draw.rect(screen, (255, 225, 110) if double else (0, 0, 0), chip, 1, border_radius=4)
+            screen.blit(lbl, lbl.get_rect(center=chip.center))
+            x = chip.right + 4
+        return x
+
     def draw_preview(self, screen, dino):
         preview_rect = pygame.Rect(self.PANEL_X, self.PREVIEW_Y, self.PANEL_W, self.PREVIEW_H)
 
@@ -1924,7 +1977,7 @@ class PartyScreen:
         stat_rows = [("hp", "HP", dino['max_hp']), ("attack", "Attack", dino['attack']),
                      ("defense", "Defense", dino['defense']), ("speed", "Speed", dino['speed'])]
         for i, (stat_key, name, val) in enumerate(stat_rows):
-            y = stats_rect.y + 30 + i * 36
+            y = stats_rect.y + 28 + i * 30
             boost = nature_boosts.get(stat_key)
             # Same as the original stats box: boosted stat in green with
             # the "(+N%)" on the same line.
@@ -1936,10 +1989,10 @@ class PartyScreen:
                 color = (255, 255, 255)
             screen.blit(self.smaller_font.render(label, True, color), (col1_x, y))
 
-        move_w, move_h = stats_rect.right - 12 - col2_x, 30
+        move_w, move_h = stats_rect.right - 12 - col2_x, 26
         for i, move in enumerate(dino['moveset']):
             move_color = TYPE_DATA.get(move['type'], {}).get("color", (200, 200, 200))
-            move_rect = pygame.Rect(col2_x, stats_rect.y + 28 + i * (move_h + 6), move_w, move_h)
+            move_rect = pygame.Rect(col2_x, stats_rect.y + 28 + i * (move_h + 4), move_w, move_h)
             pygame.draw.rect(screen, move_color, move_rect, border_radius=4)
             pygame.draw.rect(screen, (0, 0, 0), move_rect, 2, border_radius=4)
             mc = pygame.Color(move_color)
@@ -1950,10 +2003,19 @@ class PartyScreen:
             pa = self.tiny_font.render(f"{move_power_str(move['name'], move['damage'], dash='0')}/{move['accuracy']}", True, text_c)
             screen.blit(pa, (move_rect.right - pa.get_width() - 8, move_rect.centery - pa.get_height() // 2))
 
+        # Type matchups, across the full width below both columns
+        pygame.draw.line(screen, (80, 80, 90), (col1_x, stats_rect.y + 149),
+                         (stats_rect.right - 12, stats_rect.y + 149))
+        weak, resist = self.type_matchups(types)
+        self._draw_matchup_row(screen, "WEAK", (240, 130, 120), weak, col1_x, stats_rect.y + 154)
+        self._draw_matchup_row(screen, "RESIST", (140, 215, 140), resist, col1_x, stats_rect.y + 173)
+
         # NEW MOVE notice for the hovered dino (its card badge just cleared)
         fresh = self._fresh_moves.get(id(dino))
         if fresh:
-            text = f"New: {', '.join(fresh)}  - press {key_names()['menu']} to equip"
+            how = ("equip after battle" if 'encounter' in self.game.state_stack
+                   else f"press {key_names()['menu']} to equip")
+            text = f"New: {', '.join(fresh)}  - {how}"
             while len(text) > 4 and self.tiny_font.size(text)[0] > stats_rect.w - 24 - 80:
                 text = text[:-4] + "..."
             notice_y = stats_rect.bottom - 30
@@ -2227,7 +2289,7 @@ def generate_move_desc(move_name):
         elif kind == 'heal':
             parts.append(f"Restores {ability.get('percent', 0)}% of max HP.")
         elif kind == 'recoil':
-            parts.append(f"User takes {ability.get('percent', 0)}% recoil damage.")
+            parts.append(f"User takes {ability.get('damage_flat', 0)} recoil damage.")
         elif kind == 'drain':
             parts.append(f"Lifesteal: the user heals {ability.get('percent', 0)}% of the damage dealt.")
         elif kind == 'lock':
@@ -2237,7 +2299,8 @@ def generate_move_desc(move_name):
             parts.append("If it hits, the user must spend its next turn recharging.")
         elif kind == 'return_hit':
             parts.append(f"If it hits, it comes back around at the end of the next turn "
-                         f"for another {ability.get('power', 0)} base damage. The return can't be Defended.")
+                         f"for another {ability.get('power', 0)} base damage. The return can't be Defended. If the target faints, "
+                         f"its replacement is hit instead.")
         elif kind == 'field':
             eff = ability.get('effect', '')
             if eff == 'type_power':
@@ -2252,6 +2315,7 @@ def generate_move_desc(move_name):
                 parts.append(f"Deals {ability['damage_flat']} damage at the end of each turn for {ability.get('turns', 3)} turns.")
             else:
                 parts.append(f"Deals {ability.get('damage_percent', 0)}% damage per turn for {ability.get('turns', 2)} turns.")
+            parts.append("If the target faints, it passes to the next dino sent in.")
     if not parts:
         parts.append("No additional effects.")
     return " ".join(parts)
@@ -2279,6 +2343,9 @@ class MoveInfoScreen:
         self.known_cur    = 0
         self.known_scroll = 0          # first visible index in known panel
         self.pending      = None       # {'panel': str, 'index': int}
+        # Movesets are locked during battles: look, but no swapping
+        self.locked        = 'encounter' in game.state_stack
+        self.locked_notice = False     # True once they've tried to swap anyway
 
     def _known_moves(self):
         active_names = {m['name'] for m in self.dino.get('moveset', [])}
@@ -2346,6 +2413,9 @@ class MoveInfoScreen:
             if known_len:
                 self.panel = 'known'
 
+        elif event.key == pygame.K_j and self.locked:
+            self.locked_notice = True
+
         elif event.key == pygame.K_j:
             if self.pending is None:
                 if self.panel == 'active' and active_len:
@@ -2406,7 +2476,8 @@ class MoveInfoScreen:
         pygame.draw.rect(surface, (40, 40, 55), (0, 0, config.WIDTH, self.PANEL_Y - 2))
         hdr = self.font.render(f"{name}  Lv.{lvl}", True, (255, 255, 255))
         surface.blit(hdr, (10, 8))
-        hint = render_fit(self.tiny_font, key_text("{up}/{down}=move  {left}/{right}=panel  {interact}=select  {run}=back"),
+        select = "" if self.locked else "{interact}=select  "
+        hint = render_fit(self.tiny_font, key_text("{up}/{down}=move  {left}/{right}=panel  " + select + "{run}=back"),
                           (160, 160, 160), config.WIDTH - hdr.get_width() - 30)
         surface.blit(hint, (config.WIDTH - hint.get_width() - 8, 12))
 
@@ -2492,6 +2563,11 @@ class MoveInfoScreen:
                 surface.blit(self.small_font.render(line, True, (210, 210, 220)),
                              (10, self.DESC_Y + 34 + j * 22))
 
+            if self.locked:
+                text, color = (("You can't swap moves during a battle!", (255, 120, 110)) if self.locked_notice
+                               else ("Moves can't be swapped during battle", (150, 150, 165)))
+                surface.blit(self.tiny_font.render(text, True, color), (10, self.DESC_Y + self.DESC_H - 22))
+
             # Pending swap hint
             if self.pending is not None:
                 hint_txt = key_text("{interact} = confirm swap  |  navigate to other panel first")
@@ -2514,8 +2590,45 @@ class ItemsScreen:
         # However many full rows fit inside the list panel
         self.visible_rows = (self.LIST_RECT.height - 3 - self.ROW_TOP - self.ROW_H) // self.ROW_STEP + 1
         self.scroll_offset = 0
+        self.tab = 0
 
     LIST_RECT = pygame.Rect(340, 50, 280, 320)
+    TAB_H     = 28   # tabs sit on top of the list panel
+    # (label, message when the tab is empty)
+    TABS = (("Items", "No items collected."), ("TMs", "No TMs collected."),
+            ("Special", "No special items."))
+
+    @staticmethod
+    def item_tab(item):
+        """Which tab an item belongs to (index into TABS): TMs have a 'tm_move'
+        and story/quest items have 'special' in config.ITEMS."""
+        data = config.ITEMS.get(item, {})
+        return 1 if data.get('tm_move') else 2 if data.get('special') else 0
+
+    def _switch_tab(self, step):
+        self.tab = (self.tab + step) % len(self.TABS)
+        self.selected_index = 0
+        self.scroll_offset = 0
+
+    def _draw_tabs(self, surface):
+        r = self.LIST_RECT
+        w = r.width // len(self.TABS)
+        for i, (label, _) in enumerate(self.TABS):
+            on  = i == self.tab
+            tab = pygame.Rect(r.x + i * w, r.y - self.TAB_H, w if i < len(self.TABS) - 1 else r.right - r.x - i * w,
+                              self.TAB_H + 3)
+            pygame.draw.rect(surface, (255, 255, 240) if on else (190, 190, 180), tab,
+                             border_top_left_radius=6, border_top_right_radius=6)
+            pygame.draw.rect(surface, (0, 0, 0), tab, 3,
+                             border_top_left_radius=6, border_top_right_radius=6)
+            if on:   # open into the panel below
+                pygame.draw.rect(surface, (255, 255, 240), (tab.x + 3, r.y - 1, tab.w - 6, 5))
+            text = self.desc_font.render(label, True, (0, 0, 0) if on else (95, 95, 90))
+            surface.blit(text, text.get_rect(center=(tab.centerx, tab.y + self.TAB_H // 2 + 1)))
+        hint = render_fit(self.desc_font, key_text("{left}/{right} switch tab"), (255, 255, 255), r.width)
+        box = hint.get_rect(midtop=(r.centerx, 456)).inflate(14, 6)
+        pygame.draw.rect(surface, (25, 25, 35), box, border_radius=5)
+        surface.blit(hint, hint.get_rect(center=box.center))
     ROW_TOP   = 15   # first row's highlight top, from the panel's top
     ROW_H     = 30
     ROW_STEP  = 35
@@ -2530,9 +2643,11 @@ class ItemsScreen:
         self.scroll_offset = max(0, min(self.scroll_offset, max(0, n - self.visible_rows)))
 
     def get_filtered_inventory(self):
-        return [(item, count) for item, count in self.inventory.items() if count > 0]
+        return [(item, count) for item, count in self.inventory.items()
+                if count > 0 and self.item_tab(item) == self.tab]
 
     def reset(self):
+        self.tab = 0
         self.selected_index = 0
         self.scroll_offset = 0
 
@@ -2571,12 +2686,13 @@ class ItemsScreen:
         right_rect = self.LIST_RECT
         pygame.draw.rect(surface, (255, 255, 240), right_rect)
         pygame.draw.rect(surface, (0, 0, 0), right_rect, 3)
+        self._draw_tabs(surface)
 
         filtered = self.get_filtered_inventory()
         self.filtered_inventory = filtered
 
         if not filtered:
-            surface.blit(self.font.render("No items collected.", True, (0, 0, 0)),
+            surface.blit(self.font.render(self.TABS[self.tab][1], True, (0, 0, 0)),
                          (right_rect.x + 20, right_rect.y + 40))
             return
 
@@ -2617,12 +2733,19 @@ class ItemsScreen:
                          (desc_rect.x + 10, desc_rect.y + 10 + i * 20))
 
     def handle_event(self, event, game):
+        if event.type == pygame.KEYDOWN and event.key in (pygame.K_a, pygame.K_d):
+            self._switch_tab(-1 if event.key == pygame.K_a else 1)
+            return None
+
         filtered = self.get_filtered_inventory()
         self.filtered_inventory = filtered
 
         if not filtered:
             if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
                 return 'back'
+            if (event.type == pygame.KEYDOWN and event.key == pygame.K_i
+                    and 'encounter' not in game.state_stack):
+                return 'quit'
             return None
 
         if event.type != pygame.KEYDOWN:

@@ -484,6 +484,18 @@ if __name__ == '__main__':
 # Adjust some stats, and evo levels, moves
 # Going to add Xander intro in rouge cave event with Malmallow swarms, and boulder crash event, 
 
+#12/15
+# Bouldava evo
+# Drafy lower evo
+# New backsprite for laviathan
+# New UI for typing advantages and resistances in menu
+# New UI for typing of enemy and player dinos in battle
+# Fix moves like Hail storm and Rip Current to affect all dinos even if first one faints, effect is applied
+# Edit some stats and evos
+# Add new item categories
+# Drafy Egg png
+
+
 # need to finish malmallow helping boulder crash event and xander pseudo legendary egg - for drafyton
 # add another malmallow double battle and a test battle against xander (going easy on you) before the egg is given, after rock destroyed
 

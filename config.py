@@ -102,6 +102,8 @@ ENCOUNTER_DINOS_PATHS = {
     'Magnecrab2':       os.path.join(DINOS_FRONT, 'Magnecrab.png'),
     'Volkit':           os.path.join(DINOS_FRONT, 'Volkit.png'),
     'Volkit2':          os.path.join(DINOS_FRONT, 'Volkit.png'),
+    'Drafy':            os.path.join(DINOS_FRONT, 'Drafy.png'),
+    'Drafy2':           os.path.join(DINOS_FRONT, 'Drafy.png'),
     'Drafyton':         os.path.join(DINOS_FRONT, 'Drafyton.png'),
     'Drafyton2':        os.path.join(DINOS_FRONT, 'Drafyton.png'),
     'Auraliz':          os.path.join(DINOS_FRONT, 'Auraliz.png'),
@@ -114,6 +116,8 @@ ENCOUNTER_DINOS_PATHS = {
     'Tygraflare2':       os.path.join(DINOS_FRONT, 'Tygraflare.png'),
     'Bouldava':         os.path.join(DINOS_FRONT, 'Bouldava.png'),
     'Bouldava2':        os.path.join(DINOS_FRONT, 'Bouldava.png'),
+    'Bouldcano':        os.path.join(DINOS_FRONT, 'Bouldcano.png'),
+    'Bouldcano2':       os.path.join(DINOS_FRONT, 'Bouldcano.png'),
     'Ghoulflame':       os.path.join(DINOS_FRONT, 'Ghoulflame.png'),
     'Ghoulflame2':      os.path.join(DINOS_FRONT, 'Ghoulflame.png'),
     'Ghoulmage':        os.path.join(DINOS_FRONT, 'Ghoulmage.png'),
@@ -607,11 +611,27 @@ ITEMS = {
         "name": "Twilight Lunar Shard",
         "icon": os.path.join(ITEMS_PATH, "twilight_lunar_shard.png"),
         "description": "A lunar shard left behind by Cobaltion, humming with twilight energy",
+        "special": True,   # story/quest item: goes in the bag's Special tab
     },
     "Celestial Solar Shard": {
         "name": "Celestial Solar Shard",
         "icon": os.path.join(ITEMS_PATH, "celestial_solar_shard.png"),
         "description": "A solar shard left behind by Celestreeyl, shimmering with every color of light",
+        "special": True,
+    },
+    # For the Xander event (hatches into Drafy). Nothing gives it out yet.
+    "Iridescent Egg": {
+        "name": "Iridescent Egg",
+        "icon": os.path.join(ITEMS_PATH, "iridescent_egg.png"),
+        "description": "A cracked egg that shimmers like crystal. Something is stirring inside",
+        "special": True,
+    },
+    # In the bag only while the delivery quest is active (Game._sync_quest_items)
+    "Debby's Package": {
+        "name": "Debby's Package",
+        "icon": os.path.join(ITEMS_PATH, "package.png"),
+        "description": "A gift from Debby. Bring it to Mom in Silverleaf Town",
+        "special": True,
     },
     # TMs: one-time use, teach `tm_move` to a Dino that shares the move's type
     # (see Game.use_tm). Any item with a 'tm_move' key is treated as a TM.
