@@ -43,6 +43,8 @@ Cobalt Cave Entrance - -21, -67
 
 Town 3 (Palm Port) DC - -69, -15
 
+Town 4 (Rouge Town) DC - -86,-144
+
 
 
 #### CROSSING TOWNS/ROUTES ####

@@ -32,7 +32,6 @@ GROW_T     = 0.45
 SETTLE_T   = 0.30
 TOTAL_T    = SEND_START + THROW_T + OPEN_T + GROW_T + SETTLE_T
 TOTAL_MS   = int(TOTAL_T * 1000) + 100    # small beat before "What will you do?"
-SLIDE_ONLY_MS = int(SLIDE_T * 1000) + 300  # a trainer's next dino: slide only
 
 POD_SIZE = 44
 SPARK_COLS = ((255, 255, 255), (255, 245, 170), (200, 235, 255))

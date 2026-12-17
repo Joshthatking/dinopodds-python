@@ -1546,12 +1546,15 @@ class PartyScreen:
             # Swap chosen dino into the fainted slot
             chosen['stat_stages'] = {"attack": 0, "defense": 0, "speed": 0}
             chosen['defending']   = False
+            out = game._pod_swap_from(f'player{double_slot + 1}', game.player_dinos[double_slot])
             game.player_dinos[double_slot], game.player_dinos[self.selected_index] = \
                 game.player_dinos[self.selected_index], game.player_dinos[double_slot]
             game._carry_lingering(game.player_dinos[self.selected_index], chosen)
             game.double_replace_slot = None
             game.pop_state()
-            game._double_continue_replacements()
+            game._start_pod_swap(
+                [game._pod_swap_to(out, chosen, f"{config.PLAYER_NAME} sent out {chosen['name']}!")],
+                game._double_continue_replacements)
             return None
 
         # ── Forced switch after faint ──────────────────────────────
@@ -1569,12 +1572,16 @@ class PartyScreen:
                 out = game.player_dinos[game.active_dino_index]
                 out['stat_stages'] = {"attack": 0, "defense": 0, "speed": 0}
                 out['defending']   = False
+                swap = game._pod_swap_from('player', out)
                 game.active_dino_index = self.selected_index
                 game._carry_lingering(out, chosen)
                 game.awaiting_switch   = False
                 game.pop_state()
                 # Finishes the turn the faint cut short (returning hits etc.)
-                game._resume_after_replacement([f"{config.PLAYER_NAME} sent out {chosen['name']}!"])
+                game._start_pod_swap(
+                    [game._pod_swap_to(swap, chosen, f"{config.PLAYER_NAME} sent out {chosen['name']}!",
+                                       f"{out['name']}, return!")],
+                    lambda: game._resume_after_replacement([]))
             return None
 
         # ── Voluntary switch during a double battle ────────────────
@@ -1606,6 +1613,7 @@ class PartyScreen:
             if chosen and active:
                 active['stat_stages'] = {"attack": 0, "defense": 0, "speed": 0}
                 active['defending']   = False
+                swap = game._pod_swap_from(f'player{slot + 1}', active)
                 game.player_dinos[slot], game.player_dinos[self.selected_index] = \
                     game.player_dinos[self.selected_index], game.player_dinos[slot]
                 game.pop_state()
@@ -1615,8 +1623,9 @@ class PartyScreen:
                 else:
                     game.double_p2_queued = None
                     on_complete = game._execute_double_turn
-                game.message_box.queue_messages(
-                    [f"{chosen['name']}, I choose you!"], on_complete=on_complete)
+                game._start_pod_swap(
+                    [game._pod_swap_to(swap, chosen, f"{chosen['name']}, I choose you!",
+                                       f"{active['name']}, return!")], on_complete)
             return None
 
         # ── Voluntary switch during a single battle ─────────────────
@@ -1639,10 +1648,12 @@ class PartyScreen:
                 out = game.player_dinos[game.active_dino_index]
                 out['stat_stages'] = {"attack": 0, "defense": 0, "speed": 0}
                 out['defending']   = False
+                swap = game._pod_swap_from('player', out)
                 game.active_dino_index = self.selected_index
                 game.pop_state()
-                game.message_box.queue_messages(
-                    [f"{chosen['name']}, I choose you!"], on_complete=game._enemy_turn)
+                game._start_pod_swap(
+                    [game._pod_swap_to(swap, chosen, f"{chosen['name']}, I choose you!",
+                                       f"{out['name']}, return!")], game._enemy_turn)
             return None
 
         # ── Item target selection (Revival Gem / Mega Spray) ───────

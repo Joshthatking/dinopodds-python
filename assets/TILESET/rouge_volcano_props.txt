@@ -1,0 +1,10 @@
+torii 0 0 208 184
+rock_big 212 104 92 80
+rock 308 132 64 52
+rock_small 376 156 36 28
+spire 416 88 52 96
+rim 472 116 112 68
+rim2 588 96 76 88
+lantern 668 120 36 64
+tree 708 96 80 88
+shrine 792 92 76 92

@@ -671,6 +671,62 @@
             "width": 640,
             "x": -2720,
             "y": -3776
+        },
+        {
+            "fileName": "../MAPS/ROUGE_TOWN2.tmx",
+            "height": 480,
+            "width": 640,
+            "x": -2720,
+            "y": -4736
+        },
+        {
+            "fileName": "../MAPS/ROUGE_TOWN1.tmx",
+            "height": 480,
+            "width": 640,
+            "x": -3360,
+            "y": -4736
+        },
+        {
+            "fileName": "../MAPS/ROUGE_BLOCK1.tmx",
+            "height": 480,
+            "width": 640,
+            "x": -4000,
+            "y": -4256
+        },
+        {
+            "fileName": "../MAPS/ROUGE_BLOCK2.tmx",
+            "height": 480,
+            "width": 640,
+            "x": -3360,
+            "y": -4256
+        },
+        {
+            "fileName": "../MAPS/ROUGE_BLOCK3.tmx",
+            "height": 480,
+            "width": 640,
+            "x": -2720,
+            "y": -4256
+        },
+        {
+            "fileName": "../MAPS/ROUGE_BLOCK4.tmx",
+            "height": 480,
+            "width": 640,
+            "x": -4000,
+            "y": -4736
+        },
+        {
+            "fileName": "../MAPS/ROUGE_TOWN3.tmx",
+            "height": 480,
+            "width": 640,
+            "x": -2720,
+            "y": -5216
+        },
+        {
+            "fileName": "../MAPS/ROUGE_TOWN4.tmx",
+            "height": 480,
+            "width": 640,
+            "x": -3360,
+            "y": -5216
         }
     ],
     "onlyShowAdjacentMaps": false,

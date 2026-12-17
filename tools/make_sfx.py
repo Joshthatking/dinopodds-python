@@ -569,6 +569,51 @@ def make_boulder_crash():
     save('boulder_crash', crush(x, 24), peak=0.75)
 
 
+
+def make_rock_slam():
+    # Crusher's first hit on the boulder (ANIM/rock_crusher.py): stone on stone.
+    dur = 0.6
+    n = int(RATE * dur)
+    x = sine(np.linspace(120, 45, n), dur) * env(n, 0.001, 4.0) * 1.8
+    x += lowpass_sweep(noise(dur), np.linspace(0.7, 0.03, n)) * env(n, 0.001, 5.0) * 1.5
+    rng = np.random.default_rng(3)
+    for at in np.sort(rng.uniform(0.03, 0.4, 9)):      # cracks spreading
+        place(x, highpass(noise(0.02), 0.3) * env(int(RATE * 0.02), 0.001, 1.5) * rng.uniform(0.3, 0.7), at)
+    x[-int(RATE * 0.03):] *= np.linspace(1, 0, int(RATE * 0.03))
+    save('rock_slam', crush(x, 24), peak=0.65)
+
+
+def make_boulder_break():
+    # ...and the second one: it bursts, and the pieces come raining down.
+    dur = 2.0
+    n = int(RATE * dur)
+    x = sine(np.linspace(150, 30, n), dur) * env(n, 0.001, 4.0) * 2.0
+    x += lowpass_sweep(noise(dur), np.linspace(0.9, 0.02, n)) * env(n, 0.001, 4.5) * 2.2
+    rng = np.random.default_rng(21)
+    for at, vol in zip(np.sort(rng.uniform(0.1, 1.5, 34)), np.linspace(0.9, 0.12, 34)):
+        d = rng.uniform(0.03, 0.1)
+        m = int(RATE * d)
+        place(x, lowpass(noise(d), rng.uniform(0.15, 0.7)) * env(m, 0.001, 2.0) * vol, at)
+    x[-int(RATE * 0.08):] *= np.linspace(1, 0, int(RATE * 0.08))
+    save('boulder_break', crush(x, 24), peak=0.75)
+
+
+
+def make_lava_pop():
+    """Thick bubbles: a few low gloops that chirp upwards as they burst."""
+    dur = 0.95
+    x = np.zeros(int(RATE * dur))
+    local = np.random.default_rng(33)
+    for at, base, vol in ((0.0, 95, 1.0), (0.17, 140, 0.7), (0.29, 78, 1.0), (0.46, 170, 0.5), (0.6, 110, 0.65)):
+        d = 0.16
+        m = int(RATE * d)
+        k = np.linspace(0, 1, m)
+        blob = triangle(base * (1 + 1.9 * k ** 3), d) * np.sin(np.pi * k ** 0.6)
+        spit = lowpass(local.uniform(-1, 1, m), 0.35) * np.clip((k - 0.72) / 0.1, 0, 1) * np.exp(-9 * np.clip(k - 0.8, 0, 1))
+        place(x, (blob + spit * 1.2) * vol, at)
+    save('lava_pop', crush(lowpass(x, 0.5), 24), peak=0.6)
+
+
 if __name__ == '__main__':
     make_bump()
     make_click()
@@ -597,3 +642,6 @@ if __name__ == '__main__':
     make_zenith_boom()
     make_boulder_rumble()
     make_boulder_crash()
+    make_rock_slam()
+    make_boulder_break()
+    make_lava_pop()

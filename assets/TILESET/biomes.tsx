@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.12.1" name="biomes" tilewidth="32" tileheight="32" tilecount="3900" columns="50">
+<tileset version="1.10" tiledversion="1.12.2" name="biomes" tilewidth="32" tileheight="32" tilecount="3900" columns="50">
  <image source="biomes.png" width="1600" height="2496"/>
  <tile id="61">
   <properties>
@@ -653,6 +653,21 @@
    <property name="collision" type="bool" value="true"/>
   </properties>
  </tile>
+ <tile id="2805">
+  <properties>
+   <property name="collision" type="bool" value="true"/>
+  </properties>
+ </tile>
+ <tile id="2806">
+  <properties>
+   <property name="collision" type="bool" value="true"/>
+  </properties>
+ </tile>
+ <tile id="2807">
+  <properties>
+   <property name="collision" type="bool" value="true"/>
+  </properties>
+ </tile>
  <tile id="2810">
   <properties>
    <property name="collision" type="bool" value="true"/>
@@ -668,7 +683,17 @@
    <property name="collision" type="bool" value="true"/>
   </properties>
  </tile>
+ <tile id="2855">
+  <properties>
+   <property name="collision" type="bool" value="true"/>
+  </properties>
+ </tile>
  <tile id="2856">
+  <properties>
+   <property name="collision" type="bool" value="true"/>
+  </properties>
+ </tile>
+ <tile id="2857">
   <properties>
    <property name="collision" type="bool" value="true"/>
   </properties>
@@ -681,6 +706,21 @@
  <tile id="2877">
   <properties>
    <property name="type" value="cave"/>
+  </properties>
+ </tile>
+ <tile id="2905">
+  <properties>
+   <property name="collision" type="bool" value="true"/>
+  </properties>
+ </tile>
+ <tile id="2906">
+  <properties>
+   <property name="collision" type="bool" value="true"/>
+  </properties>
+ </tile>
+ <tile id="2907">
+  <properties>
+   <property name="collision" type="bool" value="true"/>
   </properties>
  </tile>
  <tile id="3075">

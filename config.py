@@ -116,8 +116,8 @@ ENCOUNTER_DINOS_PATHS = {
     'Tygraflare2':       os.path.join(DINOS_FRONT, 'Tygraflare.png'),
     'Bouldava':         os.path.join(DINOS_FRONT, 'Bouldava.png'),
     'Bouldava2':        os.path.join(DINOS_FRONT, 'Bouldava.png'),
-    'Bouldcano':        os.path.join(DINOS_FRONT, 'Bouldcano.png'),
-    'Bouldcano2':       os.path.join(DINOS_FRONT, 'Bouldcano.png'),
+    'Volem':        os.path.join(DINOS_FRONT, 'Volem.png'),
+    'Volem2':       os.path.join(DINOS_FRONT, 'Volem.png'),
     'Ghoulflame':       os.path.join(DINOS_FRONT, 'Ghoulflame.png'),
     'Ghoulflame2':      os.path.join(DINOS_FRONT, 'Ghoulflame.png'),
     'Ghoulmage':        os.path.join(DINOS_FRONT, 'Ghoulmage.png'),
@@ -239,8 +239,8 @@ NPC_SHEETS = {
     'vy':                 os.path.join('assets', 'NPC', 'VY_overworld.png'),
     'saydie':             os.path.join('assets', 'NPC', 'saydie.png'),
     'xander':             os.path.join('assets', 'NPC', 'Xander.png'),
-    'malmallow':          os.path.join('assets', 'NPC', 'Malmallow_overworld.png'),   # Malmallow_sprite.png, rows reordered
-    'drafyton':           os.path.join('assets', 'NPC', 'Drafyton_overworld.png'),   # game-size copy of Drafyton_sprite.png
+    'malmallow':          os.path.join('assets', 'DINOS', 'OVERWORLD', 'Malmallow_overworld.png'),   # NPC/Malmallow_sprite.png, rows reordered
+    'drafyton':           os.path.join('assets', 'DINOS', 'OVERWORLD', 'Drafyton_overworld.png'),   # game-size copy of Drafyton_sprite.png
 }
 
 # Static (non-4x4-sheet) NPC images scaled down to fit inside this (w, h)
@@ -250,6 +250,26 @@ NPC_STATIC_FIT = {
     'celestreeyl': (48, 80),   # 1254px source art, ~2.5 tiles tall in the overworld
     'deimo': (56, 64),         # planet legendaries, ~2 tiles tall
     'vy':    (60, 60),
+}
+
+# Walk sheets of the dinos that follow the player (ANIM/follower.py), one per
+# dino: <Name>_overworld.png, 4x4 square frames, rows down/left/right/up.
+# tools/make_overworld.py makes them; no sheet = that dino doesn't follow.
+DINO_OVERWORLD_DIR = os.path.join('assets', 'DINOS', 'OVERWORLD')
+
+# Dinos don't follow inside buildings: every world that's a single .tmx, except
+# these caves and planets, plus the Power Plant (the one building that's a .world).
+DINO_FOLLOW_TMX = ('HORIZON_CAVE1.tmx', 'LUNAR_PLANET.tmx', 'SOLAR_PLANET.tmx', 'ROUGE_VOLCANO.tmx')
+DINO_NO_FOLLOW_WORLDS = ('POWERPLANT.world',)
+
+# Flyers, ghosts and swimmers: off the ground, with a shadow, and they keep
+# moving while the player stands still. Name -> seconds per frame.
+DINO_FLOATS = {
+    'Voltzbee': 0.06, 'Voltzqueen': 0.06,
+    'Luna': 0.11, 'Pectura': 0.10, 'Browler': 0.11, 'Netaslam': 0.10, 'Netyrant': 0.12, 'VY': 0.12,
+    'Ghoslink': 0.17, 'Ghoulflame': 0.17, 'Ghoulmage': 0.17, 'Scarecrux': 0.17, 'Gourdecrux': 0.17,
+    'Stormulus': 0.18, 'Cobaltion': 0.18, 'Mayvoid': 0.16,
+    'Sharka': 0.12, 'Sharktastrophe': 0.13, 'Seasoo': 0.16, 'Typhoonray': 0.14, 'Typhantom': 0.14,
 }
 
 # Maps trainer_id -> NPC_SHEETS key for trainers that share a sprite.
@@ -316,10 +336,16 @@ NPC_SPRITE_KEY = {
     'lilly':         'basic_trainer_girl',
     'kylie':         'basic_trainer_girl',
     'tucker':        'basic_trainer',
+    'sammy':         'rocko',    # Beard.png
+    'kendal':        'basic_trainer_girl',
     'malmallow_a':   'malmallow',
     'malmallow_b':   'malmallow',
     'malmallow_c':   'malmallow',
     'malmallow_d':   'malmallow',
+    'malmallow_e':   'malmallow',
+    'malmallow_f':   'malmallow',
+    'malmallow_g':   'malmallow',
+    'malmallow_h':   'malmallow',
 }
 
 # Dialogue-box speaker portraits: the display name used in a dialogue tag
@@ -502,6 +528,10 @@ WORLD_NPCS = {
     'HORIZON_CAVE1.tmx': [
         ('josh', 9, 3, 'down', 0, 'story'),   # Horizon Cave guardian — gone once josh_defeated
     ],
+    'ROUGE_CAVE.world': [
+        ('sammy',  3,  4,   'right', 5, 'trainer'),
+        ('kendal', 12, -14, 'down',  5, 'trainer'),
+    ],
     'COBALT_CAVE.world': [
         ('jt', -14, 38, 'down', 5, 'trainer'),
         ('ty', -9, 25, 'down', 5, 'trainer'),
@@ -619,7 +649,7 @@ ITEMS = {
         "description": "A solar shard left behind by Celestreeyl, shimmering with every color of light",
         "special": True,
     },
-    # For the Xander event (hatches into Drafy). Nothing gives it out yet.
+    # From Xander on the Palm Port pier (hatches into Drafy in the Rouge Volcano)
     "Iridescent Egg": {
         "name": "Iridescent Egg",
         "icon": os.path.join(ITEMS_PATH, "iridescent_egg.png"),

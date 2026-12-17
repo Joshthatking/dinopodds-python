@@ -55,6 +55,9 @@ class Surf:
 
     def _occupied(self, tile):
         g = self.game
+        boat = g.PALM_BOAT_TILES if g.current_world_file == g.PALM_WORLD else ()
+        if tile in boat and self._player_tile() not in boat:   # an old save may start inside it
+            return True
         return (tile in g.items_on_map
                 or any((n.tile_x, n.tile_y) == tile for n in g.npcs))
 

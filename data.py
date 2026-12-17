@@ -32,8 +32,9 @@ OBJECTIVES = [
 ]
 
 TRAINER_DATA = {
-    # Xander Cave event: the pair that jumps the player (double battle, see
-    # Game._check_xander_scene). No coins, they're wild dinos.
+    # Xander Cave event: the pair that jumps the player, then the pair that was
+    # attacking Xander (a double battle each, see Game._check_xander_scene).
+    # No coins, they're wild dinos.
     'malmallow_a': {
         'name': 'The swarm',
         'dinos': {0: ('Malmallow', 20)},
@@ -44,6 +45,20 @@ TRAINER_DATA = {
     'malmallow_b': {
         'name': 'The swarm',
         'dinos': {0: ('Malmallow', 20)},
+        'defeated': False,
+        'biome': 'cave',
+        'rank': 'medium',
+    },
+    'malmallow_c': {
+        'name': 'The swarm',
+        'dinos': {0: ('Malmallow', 22)},
+        'defeated': False,
+        'biome': 'cave',
+        'rank': 'medium',
+    },
+    'malmallow_d': {
+        'name': 'The swarm',
+        'dinos': {0: ('Malmallow', 22)},
         'defeated': False,
         'biome': 'cave',
         'rank': 'medium',
@@ -787,6 +802,35 @@ TRAINER_DATA = {
         'reward_coins': 500,
         'rank': 'medium',
     },
+    # ROUGE_CAVE
+    'sammy': {
+        'name': 'Sammy',
+        'dinos': {0: ('Roxer', 24), 1: ('Bullicorn', 25)},
+        'dialog': {
+            'default':  ["This cave is hotter than it looks!", "Let's see if your dinos can take the heat!"],
+            'defeated': ["Phew... you cooled us right off."]
+        },
+        'directions': ['right'],
+        'look_around': False,
+        'defeated': False,
+        'biome': 'cave',
+        'reward_coins': 800,
+        'rank': 'lowest',
+    },
+    'kendal': {
+        'name': 'Kendal',
+        'dinos': {0: ('Browler', 25), 1: ('Luna', 26)},
+        'dialog': {
+            'default':  ["My dinos know every ledge in this cave.", "Try and keep up!"],
+            'defeated': ["You kept up just fine... nicely done."]
+        },
+        'directions': ['down'],
+        'look_around': False,
+        'defeated': False,
+        'biome': 'cave',
+        'reward_coins': 800,
+        'rank': 'lowest',
+    },
     # ROUTE3_4 (west, toward Cobalt Cave)
     'kate': {
         'name': 'Kate',
@@ -865,7 +909,7 @@ DINODEX_DATA = {
     'Sharktastrophe':  {'number': 41, 'desc': "A vicious oceanic beast, with sharp spikes protruding as its main source of weaponry."},
     'Draxolotyl': {'number': 42, 'desc': "A dragon-like axolotl from the deepest lakes of the Lost Region. Its frilled gills glow as it regrows whatever it loses."},
     'Bouldava':   {'number': 43, 'desc': "The Molten Lava Rock dino, known to bathe in the magma at the base of the Megi Volcano."},
-    'Bouldcano':  {'number': 44, 'desc': "Bouldava's evolved form. Its shell burst into a hulking body of boulders held together by flowing lava, and the smoke from its crown can be seen from across the region."},
+    'Volem':  {'number': 44, 'desc': "Bouldava's evolved form. Its shell burst into a hulking body of boulders held together by flowing lava, and the smoke from its crown can be seen from across the region."},
     'Malmallow':  {'number': 45, 'desc': "A little marshmallow dino with a flame forever burning on its head. It carries a roasting stick everywhere it goes."},
     'Mallowking': {'number': 46, 'desc': "Malmallow's evolved form, crowned in fire. It wields a blazing staff and rules over every campfire in the region."},
     'Lavaleo':    {'number': 47, 'desc': "A magma frog who seeks to be ablazed. It lives in caves where the rock it walks on glows for hours after it passes."},
@@ -1060,8 +1104,8 @@ DINO_DATA = {
     'Bouldava': {
         'stats': {'type': ['rock', 'magma'], 'health': 94, 'attack': 102, 'defense': 134, 'speed': 52},
         'moves': {0: "Fireball", 1: 'Sand Kick', 12: 'Boulder Smash', 17: 'Prism Glare',20: 'Scorched', 22: 'Crusher', 25: 'Iron Core' ,28: 'Lava Burst', 32: 'Magma Boost', 36:'Crash Impact', 38: 'Solar Flare', 40: 'Spectral Overload' },
-        'evolve': {30: 'Bouldcano'}},
-    'Bouldcano': {   # PLACEHOLDER stats/moves/evolve level
+        'evolve': {30: 'Volem'}},
+    'Volem': {   # PLACEHOLDER stats/moves/evolve level
         'stats': {'type': ['rock', 'magma'], 'health': 104, 'attack': 125, 'defense': 165, 'speed': 62},
         'moves': {0: "Fireball", 1: 'Sand Kick', 12: 'Boulder Smash', 17: 'Prism Glare',20: 'Scorched', 22: 'Crusher', 25: 'Iron Core' ,28: 'Lava Burst', 32: 'Magma Boost', 36:'Crash Impact', 38: 'Solar Flare', 40: 'Spectral Overload' },
         'evolve': None},
@@ -1074,11 +1118,11 @@ DINO_DATA = {
         'moves': {0: 'Fireball', 1: 'Arise', 5: 'Flash', 9: 'Quick Slash', 13: 'Flame Shatter', 18: 'Double Jab', 22: 'Lava Burst', 25:'Raging Pursuit', 28:'Piercing Light', 30: 'Sword Slash', 32: 'Magma Boost', 35: 'Solar Flare', 37:'Spike Storm'},
         'evolve': None},
     'Lavaleo': {
-        'stats': {'type': ['magma'], 'health': 101, 'attack': 94, 'defense': 115, 'speed': 76},
+        'stats': {'type': ['magma'], 'health': 81, 'attack': 94, 'defense': 110, 'speed': 102},
         'moves': {0: 'Fireball', 1: 'Dust Beam', 5: 'Sand Kick', 9: 'Prism Glare', 13: 'Venom Decay', 16: 'Flame Shatter', 18:'Scorched', 20: 'Lava Burst', 23: 'Piercing Light', 26: 'Iron Core', 28: 'Crusher', 32: 'Magma Boost', 36: 'Solar Flare', 39: 'Spectral Overload'},
-        'evolve': {28: 'Laviathan'}},
+        'evolve': {29: 'Laviathan'}},
     'Laviathan': {   # PLACEHOLDER stats/moves
-        'stats': {'type': ['magma'], 'health': 118, 'attack': 112, 'defense': 126, 'speed': 98},
+        'stats': {'type': ['magma'], 'health': 98, 'attack': 112, 'defense': 126, 'speed': 118},
         'moves': {0: 'Fireball', 1: 'Dust Beam', 5: 'Sand Kick', 9: 'Prism Glare', 13: 'Venom Decay', 16: 'Flame Shatter', 18:'Scorched', 20: 'Lava Burst', 23: 'Piercing Light', 26: 'Iron Core', 28: 'Crusher', 32: 'Magma Boost', 36: 'Solar Flare', 39: 'Spectral Overload'},
         'evolve': None},
     'Rhysnow': {
@@ -1118,7 +1162,7 @@ DINO_DATA = {
         'moves': {0: 'Dark Energy', 1: 'Flash', 9: 'Fireball', 14: 'Force Shift', 16: 'Shadow Veil', 18: 'Thunder Blitz', 20: 'Distortion', 21:'Soul Slash',  23: 'Lava Burst', 27: 'Binding Curse', 30: 'Haunt', 32: 'Temporal Pincer', 35: 'Void Collapse', 38: 'Spectral Overload', 42: 'Ultra Violet', 45:'Singularity'},
         'evolve': None},
     'Drafy': {   # PLACEHOLDER stats/moves/evolve level
-        'stats': {'type': ['ancient'], 'health': 85, 'attack': 115, 'defense': 95, 'speed': 95},
+        'stats': {'type': ['ancient'], 'health': 85, 'attack': 125, 'defense': 100, 'speed': 95},
         'moves': {0: 'Fossil Break', 1: 'Arise', 8: 'Quick Slash', 12: 'Fireball', 15: 'Rushdown', 20: 'Mach Speed', 23: 'Primal Rage', 25: 'Fear', 27: 'Velo Induction', 29: 'Flame Shatter', 31: 'Raging Pursuit', 34: 'Crusher', 37: 'Archaic Aura', 40: 'Sky Scorch', 42: 'Dragon Zenith', 45: 'Spike Storm' },
         'evolve': {36: 'Drafyton'}},
     'Drafyton': {
@@ -1571,6 +1615,9 @@ ENTRANCE_DATA = {
     'dinocenter':   {'world': 'DINOCENTER.tmx',       'spawn': (9, 12)},
     'dinocenter_town2': {'world': 'DINOCENTER.tmx',   'spawn': (9, 12)},
     'dinocenter_palmport': {'world': 'DINOCENTER.tmx', 'spawn': (9, 12)},
+    # 'exit_spawn': where the player stands after leaving (or blacking out);
+    # without it, the tile right outside the door.
+    'dinocenter_rouge': {'world': 'DINOCENTER.tmx',   'spawn': (9, 12), 'exit_spawn': (-86, -144)},
     'research':     {'world': 'RESEARCH_LAB.tmx',    'spawn': (10, 11)},
     'gym1':         {'world': 'GYM1.tmx',             'spawn': (9, 13)},
     'gym2':         {'world': 'GYM2.tmx',             'spawn': (9, 13)},
@@ -1625,6 +1672,17 @@ ENTRANCE_DATA = {
     # landing just above ROUGE_CAVE1's exit tile (9,14), which pops back out
     # to Route 5. ROUGE_CAVE1 sits at the world origin, so world = local tiles.
     'rouge_cave':   {'world': 'ROUGE_CAVE.world',     'spawn': (9, 13)},
+    # Far end: ROUGE_CAVE3 (object "rouge_town") <-> ROUGE_TOWN1 (object
+    # "rouge_cave_town"). 'exit_to': the overworld door Rouge Cave's own 'exit'
+    # tile leads out of after coming in this way: ROUTE5_7's cave mouth, not
+    # back to Rouge Town.
+    'rouge_town':   {'world': 'LOST_REGION.world',    'spawn': (-92, -135), 'back': True},
+    'rouge_cave_town': {'world': 'ROUGE_CAVE.world',  'spawn': (50, -12),
+                        'exit_to': {'entrance_id': 'rouge_cave', 'tile': (-95, -98), 'facing': 'up'}},
+    # Japanese house in ROUGE_TOWN2; its sliding door is two tiles wide.
+    'rouge_house1': {'world': 'ROUGE_HOUSE1.tmx',     'spawn': (9, 11), 'whole_object': True},
+    # The volcano in ROUGE_TOWN4 -> the walk up it (ANIM/volcano_view.py).
+    'rouge_volcano': {'world': 'ROUGE_VOLCANO.tmx',   'spawn': (20, 62)},
     # Ladders: ROUGE_CAVE5 (object "hq2") <-> Xander_Cave1 (object "rouge").
     # 'whole_object': every tile the Tiled object covers triggers it, not just
     # its top-left one. 'back': this returns to a map the player came from, so
@@ -2099,7 +2157,7 @@ ENCOUNTER_ZONES = {
 
                         "HC_red": {
         "encounter_rate": 0.1,
-        "dinos": ["Laviathan", "Bouldcano", "Rockull", "Sortle", "Ghoulmage", "Ghoslink", "Browler", "Tygraflare", "Mallowking"],
+        "dinos": ["Laviathan", "Volem", "Rockull", "Sortle", "Ghoulmage", "Ghoslink", "Browler", "Tygraflare", "Mallowking"],
         "level_range": (34, 38)
 
     },
@@ -2324,6 +2382,9 @@ ENTRANCE_BANNER_NAMES = {
     'horizon':      'Horizon Cave', # Lake Meridian -> Horizon Cave
     'rouge_cave':   'Rouge Cave',   # Route 5      -> Rouge Cave
     'rouge':        'Rouge Cave',   # Xander Cave  -> Rouge Cave
+    'rouge_town':   'Rouge Town',   # Rouge Cave   -> Rouge Town
+    'rouge_cave_town': 'Rouge Cave',  # Rouge Town   -> Rouge Cave
+    'rouge_volcano': 'Rouge Volcano',
     'lunar_planet': 'Lunar Planet',
     'solar_planet': 'Solar Planet',
 }
@@ -2341,6 +2402,7 @@ ENTRANCE_BANNER_NAMES = {
 EXIT_BANNER_NAMES = {
     'horizon':      'Lake Meridian',  # Horizon Cave -> Lake Meridian
     'rouge_cave':   'Route 5',        # Rouge Cave   -> Route 5
+    'rouge_volcano': 'Rouge Town',
 }
 
 

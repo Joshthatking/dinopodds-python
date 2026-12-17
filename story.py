@@ -124,15 +124,34 @@
 #       when coming up from the lower cave, brings a giant boulder
 #       down on (43,-5)-(45,-2). Two loose rocks plug the ways around it, so
 #       the only way on is the ladder down to Xander Cave. It all stays put
-#       until rouge_boulder_cleared is set (nothing sets that yet). Skipped
-#       if Xander was already met (see Game._check_rouge_boulder onward).
+#       until rouge_boulder_cleared is set (17c). Skipped if Xander was
+#       already met (see Game._check_rouge_boulder onward).
 #
 # 17b. CHAMPION XANDER (Xander Cave, under Rouge Cave)  →  xander_cave_done
 #       Walking up the corridor (y=-3) pans to Xander, surrounded by
 #       Malmallows; two of them jump the player (double battle, Lv 20).
-#       Winning puts malmallow_a/b in defeated_trainers, then Xander's
-#       Drafyton clears the rest with Dragon Zenith and the player walks up
-#       to meet him (see Game._check_xander_scene onward). Losing resets it.
+#       Winning puts malmallow_a/b in defeated_trainers and they run off;
+#       then the two attacking Xander run down for a second double battle
+#       (Lv 22, malmallow_c/d). After that the last four close in on Xander,
+#       his Drafyton scares them off with Dragon Zenith and the player walks
+#       up to meet him (see Game._check_xander_scene onward). Losing a battle
+#       resets only that battle.
+#
+# 17c. XANDER CLEARS THE PATH  →  rouge_boulder_cleared
+#       Back in Rouge Cave after 17b, stepping on (37..39, -1) has Xander and
+#       Drafyton walk up behind the player, crush the boulder and leave for
+#       Palm Port. They're gone from Xander Cave from then on (see
+#       Game._check_rouge_clearing onward).
+#
+# 17d. XANDER'S FAREWELL  →  xander_egg_given
+#       From 17c on Xander stands on the Palm Port pier (-112,-36).
+#       Talking to him gives the Iridescent Egg, then he walks to the boat and
+#       is gone for good (see Game._maybe_add_xander_pier onward).
+#
+# 17e. DRAFY HATCHES  →  drafy_hatched
+#       At the top of the Rouge Volcano (ROUGE_VOLCANO.tmx, entered from
+#       ROUGE_TOWN4) the Iridescent Egg can be dropped into the lava. Drafy
+#       flies out and joins the party (see Game._interact_volcano onward).
 #
 # 18. HORIZON CAVE GUARDIAN (Josh)  →  josh_defeated
 #       Josh stands at (9,3) in HORIZON_CAVE1, blocking the "cele" entrance
@@ -334,7 +353,22 @@ QUEST_STEPS = [
         "label": "15a. Met Champion Xander (Xander Cave)",
         "flag": "xander_cave_done",
         "extra_flags": ["rouge_boulder_fallen"],
-        "defeated_trainers": ["malmallow_a", "malmallow_b"],
+        "defeated_trainers": ["malmallow_a", "malmallow_b", "malmallow_c", "malmallow_d"],
+    },
+    {
+        "id": "rouge_boulder_cleared",
+        "label": "15a2. Xander cleared the path to Rouge Town",
+        "flag": "rouge_boulder_cleared",
+    },
+    {
+        "id": "xander_egg_given",
+        "label": "15a3. Xander gave you the Iridescent Egg (Palm Port)",
+        "flag": "xander_egg_given",
+    },
+    {
+        "id": "drafy_hatched",
+        "label": "15a4. Hatched Drafy in the Rouge Volcano",
+        "flag": "drafy_hatched",
     },
     {
         "id": "gym1_rematch_defeated",

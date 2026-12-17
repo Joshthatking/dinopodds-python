@@ -15,10 +15,16 @@ from ANIM.space_bg import LunarBackground, SolarBackground
 from ANIM.celestial_portals import CelestialPortals  # PORTALS
 from ANIM.legend_awaken import DeimoAwaken, VYAwaken
 from ANIM.zenith_strike import ZenithStrike
+from ANIM.follower import Follower  # FOLLOWER
+from ANIM.onsen import Onsen  # ONSEN
+from ANIM.volcano_view import VolcanoView  # VOLCANO
+from ANIM.egg_hatch import EggHatch  # VOLCANO
 from ANIM.boulder_crash import BoulderCrash, draw_boulder
+from ANIM.rock_crusher import RockCrusher
 from ANIM.battle_transition import BattleTransition
 from moves import MoveAnimation
 from ANIM.catch_anim import CatchAnimation
+from ANIM.pod_swap_anim import PodSwap
 from ANIM import send_out_anim
 from ANIM.send_out_anim import SendOutAnimation, enemy_slide_offset
 from ANIM.title_anim import LaunchIntro
@@ -157,6 +163,9 @@ class Game:
         self.player = Player(spawn_point='home')
         self.all_sprites = pygame.sprite.Group(self.player)
         self.surf = Surf(self)  # SURF (testing)
+        self.follower = Follower(self)  # FOLLOWER
+        self.onsen = Onsen(self)  # ONSEN
+        self.volcano = VolcanoView(self)  # VOLCANO
         self.env_fx = EnvironmentFX(self)  # ENV FX
         self.aether_bg = AetherBackground()  # void backdrop for AETHER_WORLDS
         self.lake_aurora = LakeAurora(self)  # LAKE AURORA
@@ -178,7 +187,7 @@ class Game:
         # Dino frames & images
         self.dino_frames = {}
         for base in ("Vusion", "Anemamace", "Corlave", "Creuw", "Luna", "Prowscar", "Floravel", "Bullicorn", "Netaslam", "Netyrant", "Sortle", "Sharktastrophe", "Magnecrab", "Volkit", "Drafyton", "Auraliz", "Voltzbee", "Teamtwood", "Tygraflare", "Bouldava", "Ghoulflame", "Scarecrux", "Palidian", "Rockull", "Prickly", "Cyflactus", "Gourdecrux", "Rhysnow", "Seasoo", "Chomper", "Cobaltion", "Roxer", "Skolt", "Frostle", "Typhoonray", "Rhinecicle", "Celestreeyl", "Sharka", "Deimo", "VY", "Stormulus", "Lavaleo", "Pectura", "Ghoslink", "Browler", "Scarlust", "Relucturen", "Malmallow", "Mallowking", "Frynx", "Crystalynx", "Mayvoid",
-                     "Bullu", "Voltzqueen", "Forestwood", "Tridacian", "Gartunis", "Auralizer", "Draxolotyl", "Typhantom", "Ghoulmage", "Laviathan", "Bouldcano", "Drafy"):
+                     "Bullu", "Voltzqueen", "Forestwood", "Tridacian", "Gartunis", "Auralizer", "Draxolotyl", "Typhantom", "Ghoulmage", "Laviathan", "Volem", "Drafy"):
             img1 = pygame.image.load(config.ENCOUNTER_DINOS_PATHS[base]).convert_alpha()
             img2 = pygame.image.load(config.ENCOUNTER_DINOS_PATHS[base + "2"]).convert_alpha()
             self.dino_frames[base] = [img1, img2]
@@ -324,6 +333,7 @@ class Game:
         self._enemy_defend_rolled = False   # see use_player_move / _enemy_turn
         self.move_anim = None   # moves.MoveAnimation currently playing in battle
         self.catch_anim = None  # catch_anim.CatchAnimation for a thrown pod
+        self.pod_swap = None    # pod_swap_anim.PodSwap while a dino is being swapped
         self._post_xp_callback = None
         self._post_trainer_battle_cb = None
         self.badge_earned_screen = None
@@ -454,6 +464,7 @@ class Game:
         self.item_target_mode = None
         self.fading = False
         self.catch_anim = None
+        self.pod_swap = None
         self._storms_ticked = False
         self._turn_end_owed = False
         self._clear_recharge_flags()   # leftover storms / returning hits end with the battle
@@ -2955,25 +2966,25 @@ class Game:
         # Rotating boss battle (Vanessa): refill any fainted enemy slot from
         # her remaining roster before deciding the fight is actually over.
         if self.is_vanessa_battle and self.vanessa_dino_queue:
-            refill_msgs = []
+            swaps = []
             if e1 and e1.get('hp', 0) <= 0:
                 name, level = self.vanessa_dino_queue.pop(0)
                 fainted = e1
+                out = self._pod_swap_from('enemy1', fainted)
                 self.enemy_dino = e1 = self.create_dino(name, level)
                 self._carry_lingering(fainted, e1)
                 self.encounter.set_dino(1, name)
-                refill_msgs.append(f"{self._trainer_name} sent out {name}!")
+                swaps.append(self._pod_swap_to(out, e1, f"{self._trainer_name} sent out {name}!"))
             if e2 and e2.get('hp', 0) <= 0 and self.vanessa_dino_queue:
                 name, level = self.vanessa_dino_queue.pop(0)
                 fainted = e2
+                out = self._pod_swap_from('enemy2', fainted)
                 self.enemy_dino2 = e2 = self.create_dino(name, level)
                 self._carry_lingering(fainted, e2)
                 self.encounter.set_dino(2, name)
-                refill_msgs.append(f"{self._trainer_name} sent out {name}!")
-            if refill_msgs:
-                self.message_box.queue_messages(
-                    refill_msgs, wait_for_input=True,
-                    on_complete=self._double_turn_end_after_abby_swap)
+                swaps.append(self._pod_swap_to(out, e2, f"{self._trainer_name} sent out {name}!"))
+            if swaps:
+                self._start_pod_swap(swaps, self._double_turn_end_after_abby_swap)
                 return
 
         if (not e1 or e1.get('hp', 0) <= 0) and (not e2 or e2.get('hp', 0) <= 0):
@@ -3002,15 +3013,17 @@ class Game:
         if self._abby_is_ally() and p2 and p2.get('hp', 0) <= 0:
             nxt = next((i for i, d in enumerate(self.abby_dinos) if i > 0 and d.get('hp', 0) > 0), None)
             if nxt is not None:   # her next healthy dino, wherever it is on her bench
-                fainted_name = self.abby_dinos[0]['name']
-                self.abby_dinos[0], self.abby_dinos[nxt] = self.abby_dinos[nxt], self.abby_dinos[0]
-                self._carry_lingering(self.abby_dinos[nxt], self.abby_dinos[0])
-                new_name = self.abby_dinos[0]['name']
-                ally = 'Skyy' if self.is_skyy_battle else 'Abby'
+                def send_next_ally():
+                    bench = self.abby_dinos
+                    out = self._pod_swap_from('player2', bench[0])
+                    bench[0], bench[nxt] = bench[nxt], bench[0]
+                    self._carry_lingering(bench[nxt], bench[0])
+                    ally = 'Skyy' if self.is_skyy_battle else 'Abby'
+                    self._start_pod_swap(
+                        [self._pod_swap_to(out, bench[0], f"{ally} sent out {bench[0]['name']}!")],
+                        self._double_turn_end_after_abby_swap)
                 self.message_box.queue_messages(
-                    [f"{fainted_name} fainted!", f"{ally} sent out {new_name}!"],
-                    wait_for_input=True,
-                    on_complete=self._double_turn_end_after_abby_swap)
+                    [f"{p2['name']} fainted!"], wait_for_input=True, on_complete=send_next_ally)
                 return
 
         self._double_turn_end_after_abby_swap()
@@ -3177,19 +3190,23 @@ class Game:
                     del self.world_stack[i:]
                     break
         else:
+            # 'exit_to': the map's plain 'exit' leads out of another door than
+            # the one just used (a cave with a door at each end).
+            out = dest.get('exit_to') or {'entrance_id': entrance_id, 'tile': (tile_x, tile_y),
+                                          'facing': self.player.facing}
             self.world_stack.append({
                 'file': self.current_world_file,
-                'entrance_id': entrance_id,
-                'entrance_tile_x': tile_x,
-                'entrance_tile_y': tile_y,
-                'entrance_facing': self.player.facing,
+                'entrance_id': out['entrance_id'],
+                'entrance_tile_x': out['tile'][0],
+                'entrance_tile_y': out['tile'][1],
+                'entrance_facing': out['facing'],
                 'npcs': self.npcs,
             })
         if 'DINOCENTER' in dest['world'].upper():
             _step = {'up': (0, 1), 'down': (0, -1), 'left': (1, 0), 'right': (-1, 0)}
             dx, dy = _step.get(self.player.facing, (0, 1))
             self.last_dinocenter_world = self.current_world_file
-            self.last_dinocenter_tile  = (tile_x + dx, tile_y + dy)
+            self.last_dinocenter_tile  = dest.get('exit_spawn') or (tile_x + dx, tile_y + dy)
         self._load_world_data(dest['world'])
         self._spawn_world_npcs(dest['world'])
         self._maybe_add_gym1_skyy()
@@ -3249,7 +3266,8 @@ class Game:
         reverse = {'up': 'down', 'down': 'up', 'left': 'right', 'right': 'left'}
         step = {'up': (0, -1), 'down': (0, 1), 'left': (-1, 0), 'right': (1, 0)}
         dx, dy = step[reverse[prev['entrance_facing']]]
-        self._place_player(prev['entrance_tile_x'] + dx, prev['entrance_tile_y'] + dy)
+        self._place_player(*(ENTRANCE_DATA.get(prev['entrance_id'], {}).get('exit_spawn')
+                             or (prev['entrance_tile_x'] + dx, prev['entrance_tile_y'] + dy)))
         banner_name = EXIT_BANNER_NAMES.get(prev.get('entrance_id'))
         if banner_name:
             self.route_banner.show(banner_name)
@@ -3272,6 +3290,7 @@ class Game:
     def _send_next_trainer_dino(self):
         dino_name, dino_level = self.trainer_dino_queue.pop(0)
         fainted = self.enemy_dino
+        out = self._pod_swap_from('enemy', fainted)
         self.enemy_dino = self.create_dino(dino_name, dino_level)
         self._carry_lingering(fainted, self.enemy_dino)
         self.encounter_ui.enemy_hp_display = None
@@ -3279,18 +3298,51 @@ class Game:
         self.encounter_ui.xp_frozen = True
         self.encounter_text = f"{self._trainer_name} sent out {dino_name}!"
         self.encounter = Encounter(self.fonts, dino_name, bg_path=self._battle_bg_override())
-        now = gameclock.ticks()
         frames = self.dino_frames.get(dino_name, [self.enemy_dino['image']])
-        self.encounter.current_dino_surface = frames[0]
-        self.encounter_anim = {
-            "frames": frames,
-            "frame_idx": 0,
-            "last_switch": now,
-            "interval": 250,
-            "start_time": now,
-            "duration": send_out_anim.SLIDE_ONLY_MS,
-            "intro": 'slide',   # the player's dino is already out
-        }
+        self.encounter.current_dino_surface = self.enemy_dino['image'] = frames[0]
+        # Afterwards finish the turn the KO cut short (returning hits land on
+        # schedule), then prompt.
+        self._start_pod_swap(
+            [self._pod_swap_to(out, self.enemy_dino, self.encounter_text,
+                               f"{self._trainer_name} recalled {fainted['name']}!")],
+            lambda: self._resume_after_replacement([]))
+
+    # --- Swapping dinos mid-battle (ANIM/pod_swap_anim.py) ---
+
+    def _pod_swap_from(self, slot, dino):
+        """Call before `dino` is replaced in battle `slot`: keeps the sprite
+        it has on screen for the recall. Pass the result to _pod_swap_to."""
+        image, rect = self._battle_sprite(slot)
+        gone = image is None or (self.is_double_battle and dino.get('hp', 0) <= 0)
+        return {'slot': slot, 'old': dino, 'old_sprite': None if gone else (image, rect),
+                'old_pod': self._pod_icon(dino)}
+
+    def _pod_swap_to(self, out, dino, send_text, recall_text=""):
+        """Call once `dino` has taken the slot. Returns a finished swap."""
+        enemy = out['slot'].startswith('enemy')
+        out.update(new_sprite=self._battle_sprite(out['slot']), new_pod=self._pod_icon(dino),
+                   send_text=send_text, recall_text=recall_text or send_text,
+                   start_pos=(config.WIDTH + 30, 40) if enemy else (-30, config.HEIGHT - 80))
+        return out
+
+    def _start_pod_swap(self, swaps, on_complete):
+        """Play the swaps one after another, then call on_complete."""
+        def on_send(slot):
+            if slot == 'enemy':   # its HP card now switches to the new dino
+                self.encounter_ui.enemy_hp_display = None
+
+        def on_finish():
+            self.pod_swap = None
+            on_complete()
+        self.pod_swap = PodSwap(swaps, on_send, on_finish)
+
+    def _pod_icon(self, dino):
+        return self.ball_icons.get(dino.get('caught_ball', 'DinoPod'), self.ball_icons['DinoPod'])
+
+    def _hud_dino(self, slot, dino):
+        """Who the HP card for `slot` shows: the outgoing dino until the
+        next one's pod is thrown."""
+        return (self.pod_swap and self.pod_swap.outgoing(slot)) or dino
 
     # --- Intro Cutscene ---
 
@@ -4343,13 +4395,25 @@ class Game:
         if c['phase'] == 'rouge_boulder':
             self._update_rouge_boulder(dt)
             return
-        if c['phase'] == 'xander_wait':
+        if c['phase'] == 'rouge_crusher':
+            self._update_rouge_crusher(dt)
+            return
+        if c['phase'] == 'xander_boards':
+            self._update_xander_boards(dt)
+            return
+        if c['phase'] == 'egg_hatch':  # VOLCANO
+            self._update_egg_hatch(dt)
+            return
+        if c['phase'] in ('xander_wait', 'xander_egg'):
             return  # waiting on the message_box's on_complete
         if c['phase'] == 'xander_zenith':
             self._update_xander_zenith(dt)
             return
         if c['phase'] == 'xander_walk':
             self._update_xander_walk(dt)
+            return
+        if c['phase'] == 'xander_run':
+            self._update_xander_run(dt)
             return
         if c['phase'] == 'solar_shard_reveal':
             self._update_solar_shard_reveal(dt)
@@ -5065,6 +5129,8 @@ class Game:
                 npc.defeated = npc.trainer_id in should_defeat
         # Gym NPCs battle under '<id>_rematch' keys while a rematch is up.
         self._refresh_gym_trainers_defeated()
+        self.inventory[self.XANDER_EGG] = int(bool(self.story_flags.get('xander_egg_given'))
+                                              and not self.story_flags.get('drafy_hatched'))
         # Past the credits the Solar Shard is already collected (picking it up
         # would roll the credits again); before them it's back on the ground.
         shard = ('HORIZON_CAVE.world', *self.CELES_TILE)
@@ -7733,6 +7799,8 @@ class Game:
                     return
                 if self.catch_anim and not self.catch_anim.done:
                     return
+                if self.pod_swap:
+                    return
 
                 # Double battle uses its own event handler
                 if self.is_double_battle:
@@ -8071,6 +8139,7 @@ class Game:
                     or self.check_box_interact()
                     or self.check_lore_interact()
                     or self.interact_with_npc()
+                    or self._interact_volcano()  # VOLCANO
                     or self.surf.try_offer()  # SURF (testing)
                     or self.pickup_item()):
                 self.sfx.play('click')
@@ -8093,6 +8162,7 @@ class Game:
             return
         if self.state == 'encounter' and (self.encounter_anim is not None
                                           or (self.catch_anim and not self.catch_anim.done)
+                                          or self.pod_swap
                                           or self.fading):
             return
         if k in self.UI_MOVE_KEYS:
@@ -8215,38 +8285,64 @@ class Game:
 
     # ── Champion Xander (Xander Cave) ─────────────────────────────────────
     # The player walks up the corridor -> pan to Xander calling for help ->
-    # two Malmallows jump the player (double battle) -> pan to Xander, whose
-    # Drafyton wipes out the rest with Dragon Zenith -> the player is walked
-    # up to him. Progress lives in defeated_trainers (battle won) and the
-    # flag xander_cave_done, so losing, leaving or reloading resumes cleanly.
+    # two Malmallows jump the player (double battle) and run off beaten -> the
+    # two attacking Xander run down and challenge the player too -> the last
+    # four close in on Xander, whose Drafyton uses Dragon Zenith -> they run
+    # for it -> the player is walked up to him. Progress lives in
+    # defeated_trainers (each battle won) and the flag xander_cave_done, so
+    # losing, leaving or reloading resumes cleanly.
     XANDER_WORLD = 'Xander_Cave.world'
-    XANDER_TRIGGER_X = (7, 10)             # the corridor's full width, inclusive
+    XANDER_TRIGGER_X = (8, 9)              # the corridor's full width, inclusive
     XANDER_TRIGGER_Y = (-4, -3)
     XANDER_PLAYER_SPOT = (9, -10)          # right below Xander
-    XANDER_CAST = ('xander', 'drafyton', 'malmallow_a', 'malmallow_b', 'malmallow_c', 'malmallow_d')
-    XANDER_BEFORE = (('xander', 9, -13, 'down'),
-                     ('malmallow_c', 8, -13, 'right'), ('malmallow_d', 9, -12, 'up'),
-                     ('malmallow_a', 8, -5, 'down'), ('malmallow_b', 9, -5, 'down'))
+    XANDER_PAIR1 = ('malmallow_a', 'malmallow_b')    # jump the player first
+    XANDER_PAIR2 = ('malmallow_c', 'malmallow_d')    # were attacking Xander
+    XANDER_SWARM = ('malmallow_e', 'malmallow_f', 'malmallow_g', 'malmallow_h')
+    XANDER_CAST = ('xander', 'drafyton') + XANDER_PAIR1 + XANDER_PAIR2 + XANDER_SWARM
+    XANDER_SWARM_START = (('malmallow_e', 6, -10, 'right'), ('malmallow_f', 6, -9, 'right'),
+                          ('malmallow_g', 11, -9, 'left'), ('malmallow_h', 11, -10, 'left'))
+    XANDER_BEFORE2 = (('xander', 9, -13, 'down'),
+                      ('malmallow_c', 8, -13, 'right'), ('malmallow_d', 9, -12, 'up')) + XANDER_SWARM_START
+    XANDER_BEFORE = XANDER_BEFORE2 + (('malmallow_a', 8, -5, 'down'), ('malmallow_b', 9, -5, 'down'))
     XANDER_AFTER = (('xander', 9, -11, 'down'), ('drafyton', 8, -11, 'down'))
-    XANDER_LAST_STAND = XANDER_AFTER + (('malmallow_c', 8, -9, 'up'), ('malmallow_d', 9, -9, 'up'))
+    # How the swarm walks in for Dragon Zenith: two in front of Xander, the
+    # others a tile diagonally behind them. The last tile is where they stand.
+    XANDER_SWARM_PATHS = {
+        'malmallow_e': [(8, -10), (8, -9)],     # front left
+        'malmallow_h': [(9, -10), (9, -9)],     # front right
+        'malmallow_f': [(6, -8), (7, -8)],      # back left
+        'malmallow_g': [(11, -8), (10, -8)],    # back right
+    }
+    XANDER_LAST_STAND = XANDER_AFTER + tuple((t, *p[-1], 'up') for t, p in XANDER_SWARM_PATHS.items())
+    XANDER_CORRIDOR_TOP = -5
+    XANDER_RUN_SPEED = 200                 # px/s; the player sprints at 192
 
-    def _xander_battle_won(self):
-        return {'malmallow_a', 'malmallow_b'} <= set(self.defeated_trainers)
+    def _xander_pair_beaten(self, pair):
+        return set(pair) <= set(self.defeated_trainers)
+
+    def _xander_npcs(self, trainer_ids):
+        """Those of `trainer_ids` that are in the cave, in that order."""
+        here = {getattr(n, 'trainer_id', ''): n for n in self.npcs}
+        return [here[t] for t in trainer_ids if t in here]
 
     def _place_xander_cast(self):
         """(Re)place everyone in Xander Cave for the current point in the story."""
         self._remove_xander_cast(self.XANDER_CAST)
-        if self.story_flags.get('xander_cave_done'):
+        if self.story_flags.get('rouge_boulder_cleared'):
+            cast = ()          # off to Palm Port
+        elif self.story_flags.get('xander_cave_done'):
             cast = self.XANDER_AFTER
-        elif self._xander_battle_won():
+        elif self._xander_pair_beaten(self.XANDER_PAIR2):
             cast = self.XANDER_LAST_STAND
+        elif self._xander_pair_beaten(self.XANDER_PAIR1):
+            cast = self.XANDER_BEFORE2
         else:
             cast = self.XANDER_BEFORE
         for trainer_id, tx, ty, facing in cast:
             self._add_world_npc((trainer_id, tx, ty, facing, 0, 'story'))
 
     def _remove_xander_cast(self, trainer_ids):
-        for npc in [n for n in self.npcs if getattr(n, 'trainer_id', '') in trainer_ids]:
+        for npc in self._xander_npcs(trainer_ids):
             self.solid_tile_coords.discard((npc.tile_x, npc.tile_y))
             self.npcs.remove(npc)
 
@@ -8268,12 +8364,18 @@ class Game:
         if (self.state != 'world' or self.cutscene or self.fading or self.entrance_fade_state
                 or self.message_box.visible or self.player.moving or self.pending_evolutions):
             return
-        if self._xander_battle_won():
+        if self._xander_pair_beaten(self.XANDER_PAIR2):
             self.player.freeze_in_place()
-            self._place_xander_cast()
-            self._xander_pan((9, -10), lambda: self._xander_say(
-                'Xander', ["Drafyton, show them a lesson... use Dragon Zenith!"],
-                self._start_xander_zenith))
+            # Xander has stepped forward with Drafyton out
+            self._remove_xander_cast(('xander', 'drafyton'))
+            for trainer_id, tx, ty, facing in self.XANDER_AFTER:
+                self._add_world_npc((trainer_id, tx, ty, facing, 0, 'story'))
+            self._xander_flee(self.XANDER_PAIR2, lambda: self._xander_pan((9, -10), self._xander_swarm_closes_in))
+            return
+        beaten_first = self._xander_pair_beaten(self.XANDER_PAIR1)
+        if beaten_first and self._xander_npcs(self.XANDER_PAIR1):   # just won: straight on
+            self.player.freeze_in_place()
+            self._xander_flee(self.XANDER_PAIR1, self._xander_second_wave)
             return
         ts = config.TILE_SIZE
         tx, ty = self.player.rect.x // ts, self.player.rect.y // ts
@@ -8281,20 +8383,144 @@ class Game:
                 and self.XANDER_TRIGGER_Y[0] <= ty <= self.XANDER_TRIGGER_Y[1]):
             return
         self.player.freeze_in_place()
+        if beaten_first:   # came back after losing the second battle
+            self._xander_second_wave()
+            return
         self._xander_pan((9, -13), lambda: self._xander_say(
             'Xander', ["Quick, help! The Malmallows are attacking me!"],
             lambda: self._xander_pan(None, self._xander_swarm_attacks)))
 
     def _xander_swarm_attacks(self):
         self._face_player('up')
-        self._xander_say(None, ["Two Malmallows broke away from the swarm!"], self._start_xander_battle)
+        self._xander_say(None, ["Two Malmallows broke away from the swarm!"],
+                         lambda: self._start_xander_battle(self.XANDER_PAIR1))
 
-    def _start_xander_battle(self):
+    def _start_xander_battle(self, pair):
         self.cutscene = None
         self.camera_locked = False
-        a, b = (next(n for n in self.npcs if getattr(n, 'trainer_id', '') == t)
-                for t in ('malmallow_a', 'malmallow_b'))
-        self.start_double_trainer_battle(a, b)
+        self.start_double_trainer_battle(*self._xander_npcs(pair))
+
+    # Characters on the move: each run is {npc, path (tiles left), leave, end
+    # facing}. 'leave' ones are gone once they're off the screen.
+
+    def _xander_run(self, npc, path, leave=False, facing=None, speed=None):
+        self.solid_tile_coords.discard((npc.tile_x, npc.tile_y))
+        npc.move_speed = speed or self.XANDER_RUN_SPEED
+        return {'npc': npc, 'path': list(path), 'leave': leave, 'facing': facing}
+
+    def _update_xander_runs(self, runs, dt):
+        """Advance every run; returns True once they have all finished."""
+        ts = config.TILE_SIZE
+        view = pygame.Rect(int(self.camera_x), int(self.camera_y),
+                           *self.render_surface.get_size()).inflate(ts, ts)
+        for run in list(runs):
+            npc = run['npc']
+            if run.get('wait', 0) > 0:
+                run['wait'] -= dt
+                continue
+            if not npc.is_moving and run['path']:
+                x, y = run['path'].pop(0)
+                npc.target_x, npc.target_y = float(x * ts), float(y * ts)
+                dx, dy = npc.target_x - npc.pos_x, npc.target_y - npc.pos_y
+                if dx or dy:
+                    npc.facing = (('right' if dx > 0 else 'left') if dx else ('down' if dy > 0 else 'up'))
+                    npc.is_moving = True
+            if npc.is_moving:
+                npc.anim_timer += dt
+                if npc.anim_timer >= npc.anim_speed:
+                    npc.anim_timer = 0.0
+                    npc.anim_frame = (npc.anim_frame + 1) % 4
+                frame = npc.anim_frame
+                npc._slide(dt)
+                if run['path']:
+                    npc.anim_frame = frame   # keep the stride going round corners
+            if run['leave'] and not view.colliderect(npc.rect):
+                self.npcs.remove(npc)
+                runs.remove(run)
+            elif not npc.is_moving and not run['path']:
+                runs.remove(run)
+                if run['leave']:
+                    self.npcs.remove(npc)
+                    continue
+                npc.tile_x, npc.tile_y = npc.rect.x // ts, npc.rect.y // ts
+                npc.facing = run['facing'] or npc.facing
+                self.solid_tile_coords.add((npc.tile_x, npc.tile_y))
+        return not runs
+
+    def _xander_flee_runs(self, trainer_ids):
+        """Runs that take these Malmallows down the corridor and out of the
+        cave, never over the player. Those sharing a lane go one behind another."""
+        ts = config.TILE_SIZE
+        px = self.player.rect.x // ts
+        corridor = range(self.XANDER_TRIGGER_X[0], self.XANDER_TRIGGER_X[1] + 1)
+        dino = round(self.follower.x / ts) if self.follower.visible else None
+        lanes = [x for x in corridor if x not in (px, dino)]
+        if not lanes:                         # the player's dino is in the other lane
+            self.follower.step_aside()
+            lanes = [x for x in corridor if x != px]
+        used, steps = [], []
+        for npc in self._xander_npcs(trainer_ids):
+            lane = min(lanes, key=lambda x: (used.count(x), abs(x - npc.tile_x)))
+            used.append(lane)
+            # tiles to walk before it's in the corridor
+            steps.append((abs(lane - npc.tile_x) + self.XANDER_CORRIDOR_TOP - npc.tile_y, lane, npc))
+        runs, last = [], {}
+        for dist, lane, npc in sorted(steps, key=lambda st: st[0]):
+            turn = max(dist, last.get(lane, dist - 1) + 1)
+            last[lane] = turn
+            run = self._xander_run(npc, [(lane, npc.tile_y), (lane, 12)], leave=True)
+            run['wait'] = (turn - dist) * ts / self.XANDER_RUN_SPEED
+            runs.append(run)
+        return runs
+
+    def _xander_flee(self, trainer_ids, then):
+        self.cutscene = {'phase': 'xander_run', 'runs': self._xander_flee_runs(trainer_ids), 'then': then}
+
+    def _update_xander_run(self, dt):
+        c = self.cutscene
+        done = self._update_xander_runs(c['runs'], dt)
+        if c.get('cam'):       # follow the charge from Xander down to the player
+            (sx, sy), (ex, ey), npc, y0, y1 = c['cam']
+            k = max(0.0, min(1.0, (npc.pos_y - y0) / (y1 - y0)))
+            self.camera_x, self.camera_y = sx + (ex - sx) * k, sy + (ey - sy) * k
+        if done:
+            self.cutscene = None
+            c['then']()
+
+    def _xander_second_wave(self):
+        self._face_player('up')
+        self._xander_pan((9, -12), lambda: self._xander_say(
+            'Xander', ["Look out! The two attacking me are coming for you!"], self._xander_charge))
+
+    def _xander_charge(self):
+        """The pair that was attacking Xander runs down to face the player."""
+        ts = config.TILE_SIZE
+        px, py = self.player.rect.x // ts, self.player.rect.y // ts
+        left = min(px, self.XANDER_TRIGGER_X[1] - 1)     # side by side, inside the corridor
+        c, d = self._xander_npcs(self.XANDER_PAIR2)
+        start = (self.camera_x, self.camera_y)
+        self.camera_locked = False
+        self.update_camera()                             # where the camera has to end up
+        end = (self.camera_x, self.camera_y)
+        self.camera_locked = True
+        self.camera_x, self.camera_y = start
+        self.cutscene = {
+            'phase': 'xander_run',
+            'runs': [self._xander_run(npc, [(npc.tile_x, py - 1), (x, py - 1)], facing='down')
+                     for npc, x in ((c, left), (d, left + 1))],
+            'cam': (start, end, c, c.pos_y, float((py - 1) * ts)),
+            'then': lambda: self._start_xander_battle(self.XANDER_PAIR2),
+        }
+
+    def _xander_swarm_closes_in(self):
+        self.cutscene = {
+            'phase': 'xander_run',
+            'runs': [self._xander_run(npc, [t for t in self.XANDER_SWARM_PATHS[npc.trainer_id]
+                                            if (npc.tile_x, npc.tile_y) != self.XANDER_SWARM_PATHS[npc.trainer_id][-1]],
+                                      facing='up') for npc in self._xander_npcs(self.XANDER_SWARM)],
+            'then': lambda: self._xander_say(
+                'Xander', ["Drafyton, show them a lesson... use Dragon Zenith!"], self._start_xander_zenith),
+        }
 
     def _start_xander_zenith(self):
         scale = config.WIDTH / self.render_surface.get_width()
@@ -8302,9 +8528,9 @@ class Game:
 
         def on_screen(px, py):
             return ((px - self.camera_x) * scale, (py - self.camera_y) * scale)
-        fx = ZenithStrike(target=on_screen(9 * ts, -9 * ts + ts // 2),              # between the two
+        fx = ZenithStrike(target=on_screen(9 * ts, -9 * ts + ts // 2),              # between the front two
                           source=on_screen(8 * ts + ts // 2, -11 * ts + ts // 2))   # Drafyton
-        self.cutscene = {'phase': 'xander_zenith', 'fx': fx, 'hit': False}
+        self.cutscene = {'phase': 'xander_zenith', 'fx': fx, 'hit': False, 'runs': None}
         self.sfx.play('zenith_rise')
 
     def _update_xander_zenith(self, dt):
@@ -8315,8 +8541,11 @@ class Game:
             c['hit'] = True
             self.screen_shake = max(self.screen_shake, 0.9)
             self.sfx.play('zenith_boom')
-            self._remove_xander_cast(('malmallow_c', 'malmallow_d'))   # wiped out, hidden by the flash
-        if fx.done:
+        if c['runs'] is None:
+            if fx.t >= fx.IMPACT + 1.0:     # the white-out is clearing: they run for it
+                c['runs'] = self._xander_flee_runs(self.XANDER_SWARM)
+            return
+        if self._update_xander_runs(c['runs'], dt) and fx.done:
             self._xander_pan(None, self._start_xander_walk)
 
     def _start_xander_walk(self):
@@ -8347,7 +8576,7 @@ class Game:
     # --- Rouge Cave: the boulder that sends the player down to Xander -------
     # Crossing the trigger line drops a giant boulder onto the path. Flags:
     # rouge_boulder_fallen (it's down) and rouge_boulder_cleared (path open
-    # again; nothing sets it yet, it's there for when the boulder gets broken).
+    # again: Xander breaks it, see _check_rouge_clearing).
     ROUGE_WORLD = 'ROUGE_CAVE.world'
     # (x1, y1, x2, y2) tiles, inclusive: the passage coming from the north,
     # and a backup for players who come up from the lower cave instead.
@@ -8384,6 +8613,8 @@ class Game:
                 self.solid_tile_coords.update(tiles)
             else:
                 self.solid_tile_coords.difference_update(tiles)
+        if fallen:
+            self._check_rouge_clearing()
         if fallen or not rocks:
             return
         if (self.state != 'world' or self.cutscene or self.fading or self.entrance_fade_state
@@ -8428,6 +8659,274 @@ class Game:
         self.cutscene = None
         self.camera_locked = False
 
+    # --- Rouge Cave: Xander clears the path ---------------------------------
+    # Coming back up from Xander Cave, the player crosses y=-1 -> Xander and
+    # Drafyton walk up behind them, go over to the boulder, crush it and leave.
+    ROUGE_CLEAR_LINE = (37, 39, -1)        # x from, x to, y
+    ROUGE_CLEAR_START = ((38, 8), (38, 9))           # Xander, Drafyton: below the screen
+    ROUGE_CLEAR_SPOTS = ((40, -4), (40, -3))         # beside the boulder
+    ROUGE_CLEAR_EXIT = ((36, -4), (36, -12))         # west, then north: the way to Palm Port
+    ROUGE_WALK_SPEED = 128                 # px/s, the player's walking speed
+
+    def _check_rouge_clearing(self):
+        if not self.story_flags.get('xander_cave_done'):
+            return
+        if (self.state != 'world' or self.cutscene or self.fading or self.entrance_fade_state
+                or self.message_box.visible or self.player.moving or self.pending_evolutions):
+            return
+        ts = config.TILE_SIZE
+        px, py = self.player.rect.x // ts, self.player.rect.y // ts
+        x1, x2, y = self.ROUGE_CLEAR_LINE
+        if not (x1 <= px <= x2 and py == y):
+            return
+        self.player.freeze_in_place()
+        self.follower.hold = True          # its spot is where Xander walks up
+        self._remove_xander_cast(('xander', 'drafyton'))
+        for trainer_id, (tx, ty) in zip(('xander', 'drafyton'), self.ROUGE_CLEAR_START):
+            self._add_world_npc((trainer_id, tx, ty, 'up', 0, 'story'))
+        if px < x2:
+            stops, look, turn = ((px, y + 1), (px, y + 2)), 'up', 'down'
+        else:                              # rock below the last tile: come up beside the player
+            stops, look, turn = ((px - 1, y), (px - 1, y + 1)), 'right', 'left'
+
+        def arrived():
+            self._face_player(turn)
+            self._xander_say('Xander', [
+                "Oh looks like you're trying to get to Rouge Town right?",
+                "The Magma Gym is a fun one I will tell you that!",
+                "Let me help you unblock that path real quick",
+            ], self._rouge_walk_to_boulder)
+        # along to the right column first, then straight up
+        self._rouge_walk([[(sx, self.ROUGE_CLEAR_START[0][1]), (sx, sy)] for sx, sy in stops],
+                         (look, 'up'), arrived)
+
+    def _rouge_walk(self, paths, facings, then, leave=False):
+        """Walk Xander and Drafyton along a path of tiles each."""
+        self.cutscene = {
+            'phase': 'xander_run', 'then': then,
+            'runs': [self._xander_run(npc, path, leave, facing, self.ROUGE_WALK_SPEED)
+                     for npc, path, facing in zip(self._xander_npcs(('xander', 'drafyton')),
+                                                        paths, facings)],
+        }
+
+    def _rouge_free_lane(self):
+        """The column of the gap that leads past the player."""
+        return 37 if self.player.rect.x // config.TILE_SIZE == 38 else 38
+
+    def _rouge_walk_to_boulder(self):
+        ts = config.TILE_SIZE
+        lane = self._rouge_free_lane()
+
+        def arrived():
+            self._face_player('right')
+            half_w = self.render_surface.get_width() / 2
+            bx, _, bw, _ = self.ROUGE_BOULDER
+            pan_x = max(self.player.rect.centerx, (bx + bw + 1) * ts - half_w)
+            self._start_camera_pan(pan_x, -3 * ts, 0.6, lambda: self._xander_say(
+                'Xander', ["Drafyton use Crusher!"], self._start_rouge_crusher))
+        self._rouge_walk([[(lane, npc.tile_y), (lane, y), (x, y)] for npc, (x, y)
+                          in zip(self._xander_npcs(('xander', 'drafyton')), self.ROUGE_CLEAR_SPOTS)],
+                         ('right', 'right'), arrived)
+
+    def _start_rouge_crusher(self):
+        ts = config.TILE_SIZE
+        dx, dy = self.ROUGE_CLEAR_SPOTS[1]
+        self.cutscene = {'phase': 'rouge_crusher', 'hits': 0, 'fx': RockCrusher(
+            self._rouge_boulder_area(), ((dx + 1) * ts, dy * ts + ts - 4),
+            [(x * ts + ts // 2, y * ts + ts // 2) for x, y in self.ROUGE_LOOSE_ROCKS])}
+        self.sfx.play('boulder_rumble')
+
+    def _update_rouge_crusher(self, dt):
+        c = self.cutscene
+        fx = c['fx']
+        fx.update(dt)
+        if fx.hits != c['hits']:
+            c['hits'] = fx.hits
+            if fx.hits == 1:
+                self.screen_shake = max(self.screen_shake, 0.25)
+                self.sfx.play('rock_slam')
+            else:
+                self.story_flags['rouge_boulder_cleared'] = True
+                self.screen_shake = max(self.screen_shake, 0.8)
+                self.sfx.play('boulder_break')
+        if fx.done:
+            for npc in self._xander_npcs(('xander', 'drafyton')):
+                npc.facing = 'down'        # back toward the player
+            self._xander_say('Xander', [
+                "Good luck on the rest of your journey! You and the gym leaders I have heard are doing a great job stopping the Shadow Group from harming our solar energy",
+                "I will leave it to you all for now, I am going to go on a little cruise in the meantime to rejuvenate, catch me at the Palm Port before I depart!",
+            ], lambda: self._xander_pan(None, self._rouge_xander_leaves))
+
+    def _rouge_xander_leaves(self):
+        self.camera_locked = False
+        self._face_player('up')
+        start = self.ROUGE_CLEAR_SPOTS[0]  # Drafyton steps in behind Xander
+        self._rouge_walk([self.ROUGE_CLEAR_EXIT, (start,) + self.ROUGE_CLEAR_EXIT],
+                         ('up', 'up'), self._end_rouge_clearing, leave=True)
+
+    def _end_rouge_clearing(self):
+        self.cutscene = None
+        self.camera_locked = False
+        self.follower.hold = False
+
+    # --- Palm Port: Xander's farewell ---------------------------------------
+    # Once the Rouge Cave path is open Xander stands at the beach end of the
+    # pier. Talking to him gives the Iridescent Egg; then he walks down the
+    # pier, jumps aboard the boat and is gone. Flag: xander_egg_given.
+    PALM_WORLD = 'LOST_REGION.world'
+    XANDER_PIER_TILE = (-112, -36)
+    PALM_PIER_END_X = -118                 # last plank before the boat
+    PALM_PIER_ROWS = (-36, -35, -34)
+    XANDER_EGG = 'Iridescent Egg'
+    PALM_BOAT_DECK = (-119, -35.5)         # tile units: where he lands
+    PALM_BOAT_CABIN = (-120, -35.5)        # and where he goes in
+    # The boat is drawn over plain water, so surfers have to be kept off it
+    # (see Surf._occupied). The aerial in the row above can be passed behind.
+    PALM_BOAT_TILES = frozenset((x, y) for x in range(-125, -118) for y in range(-36, -33))
+
+    def _maybe_add_xander_pier(self):
+        if self.current_world_file != self.PALM_WORLD or self.cutscene:
+            return
+        here = self._xander_npcs(('xander',))
+        wanted = self.story_flags.get('rouge_boulder_cleared') and not self.story_flags.get('xander_egg_given')
+        if here and not wanted:
+            self._remove_xander_cast(('xander',))
+        elif wanted and not here:
+            ts = config.TILE_SIZE
+            if (self.player.rect.x // ts, self.player.rect.y // ts) == self.XANDER_PIER_TILE:
+                return
+            self._add_world_npc(('xander', *self.XANDER_PIER_TILE, 'down', 0, 'story'))
+
+    def _interact_xander_pier(self, npc):
+        self.player.freeze_in_place()
+        self._xander_say('Xander', [
+            "Thanks for coming to see me before I depart",
+            "Things around here are getting tough and you seem like an aspiring trainer",
+            "Here take this",
+        ], lambda: self._give_xander_egg(npc))
+
+    def _give_xander_egg(self, npc):
+        self.story_flags['xander_egg_given'] = True
+        self.inventory[self.XANDER_EGG] = self.inventory.get(self.XANDER_EGG, 0) + 1
+        self.sfx.play('shard_land')
+
+        def farewell():
+            self._xander_say('Xander', [
+                "Its an egg of a powerful dino, one sure to help you on your journey",
+                "Its final stage of hatching requires it to be in the hottest place in the region",
+                "I trust you will do good, now off to my vacation I go",
+            ], lambda: self._xander_pan((-116, -35), lambda: self._xander_walks_pier(npc)))
+        self._xander_say(None, [f"{config.PLAYER_NAME} received the {self.XANDER_EGG}!"], farewell)
+        self.cutscene['phase'] = 'xander_egg'   # shows the egg above the player
+
+    def _xander_walks_pier(self, npc):
+        """Down the pier along the first row the player (and their dino) isn't on."""
+        ts = config.TILE_SIZE
+        taken = {self.player.rect.y // ts}
+        if self.follower.visible:
+            taken.add(round(self.follower.y / ts))
+        row = next(y for y in self.PALM_PIER_ROWS if y not in taken)
+        self.cutscene = {
+            'phase': 'xander_run', 'then': lambda: self._start_xander_boards(npc),
+            'runs': [self._xander_run(npc, [(npc.tile_x, row), (self.PALM_PIER_END_X, row)],
+                                      speed=self.ROUGE_WALK_SPEED)],
+        }
+
+    def _start_xander_boards(self, npc):
+        # Out of self.npcs: on the boat he has to be drawn over the top layer.
+        self._remove_xander_cast(('xander',))
+        npc.facing = 'left'
+        self.cutscene = {'phase': 'xander_boards', 'npc': npc, 't': 0.0}
+
+    XANDER_BOARD_TIMES = (0.2, 0.75, 1.35, 1.75)   # jumps, lands, reaches the cabin, gone
+
+    def _update_xander_boards(self, dt):
+        self.cutscene['t'] += dt
+        if self.cutscene['t'] >= self.XANDER_BOARD_TIMES[-1] + 0.3:
+            self._xander_pan(None, self._end_xander_pier)
+
+    def _end_xander_pier(self):
+        self.cutscene = None
+        self.camera_locked = False
+
+    def _draw_xander_pier(self, surface):
+        c = self.cutscene
+        ts = config.TILE_SIZE
+        if c['phase'] == 'xander_egg':
+            icon = pygame.transform.smoothscale(self.item_icons[self.XANDER_EGG], (24, 24))
+            surface.blit(icon, (self.player.rect.centerx - 12 - self.camera_x,
+                                self.player.rect.y - 24 - self.camera_y))
+            return
+        jump, land, cabin, gone = self.XANDER_BOARD_TIMES
+        t = c['t']
+        if t >= gone:
+            return
+
+        def between(a, b, k):
+            return a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k
+        k = max(0.0, min(1.0, (t - jump) / (land - jump)))
+        x, y = between((c['npc'].tile_x, c['npc'].tile_y), self.PALM_BOAT_DECK, k)
+        hop = math.sin(k * math.pi) * 16
+        frame = 1 if 0 < k < 1 else 0
+        if t > land:
+            x, y = between(self.PALM_BOAT_DECK, self.PALM_BOAT_CABIN, min(1.0, (t - land) / (cabin - land)))
+            frame = int((t - land) / 0.1) % 4 if t < cabin else 0
+        img = c['npc'].frames['left'][frame].copy()
+        if t > cabin:
+            img.set_alpha(int(255 * (1 - (t - cabin) / (gone - cabin))))
+        surface.blit(img, (round(x * ts - self.camera_x), round(y * ts - hop - self.camera_y)))
+
+    # --- Rouge Volcano: the Iridescent Egg hatches --------------------------
+    # At the crater's edge (ROUGE_VOLCANO.tmx). With the egg in the bag the
+    # player can drop it in; Drafy comes out and joins. Flag: drafy_hatched.
+    DRAFY_HATCH_LEVEL = 25
+
+    def _interact_volcano(self):
+        if self.cutscene or self.fading or not self.volcano.facing_lava():
+            return False
+        self.volcano.burst()
+        self.sfx.play('lava_pop')
+        has_egg = self.inventory.get(self.XANDER_EGG, 0) > 0
+        self.message_box.queue_messages(["The lava pops violently"], wait_for_input=True,
+                                        on_complete=self._ask_drop_egg if has_egg else None)
+        return True
+
+    def _ask_drop_egg(self):
+        self.yes_no_prompt = YesNoPrompt(f"Drop the {self.XANDER_EGG} into the lava?",
+                                         self.fonts, config.WIDTH, config.HEIGHT, input_delay=0.3)
+        self.yes_no_callback = self._start_egg_hatch
+        self.yes_no_no_callback = None
+
+    def _start_egg_hatch(self):
+        self.player.freeze_in_place()
+        self.follower.step_aside()         # Drafy lands where it may be standing
+        self.cutscene = {'phase': 'egg_hatch', 'fx': EggHatch(self), 'told': False}
+
+    def _update_egg_hatch(self, dt):
+        c = self.cutscene
+        if not c['fx'].done:
+            c['fx'].update(dt)
+        elif not c['told']:
+            c['told'] = True
+            self.inventory[self.XANDER_EGG] = max(0, self.inventory.get(self.XANDER_EGG, 0) - 1)
+            self.story_flags['drafy_hatched'] = True
+            dino = self.create_dino('Drafy', self.DRAFY_HATCH_LEVEL)
+            dino['caught_ball'] = 'DinoPod'
+            self.dinos_seen.add('Drafy')
+            if len(self.player_dinos) < self.PARTY_LIMIT:
+                self.player_dinos.append(dino)
+                joined = "Drafy joined your party!"
+            else:
+                self.box_dinos.append(dino)
+                joined = "Your party is full, so Drafy was sent to your Box!"
+            self.message_box.queue_messages(
+                [f"The {self.XANDER_EGG} hatched into Drafy!", joined],
+                wait_for_input=True, on_complete=self._end_egg_hatch)
+
+    def _end_egg_hatch(self):
+        self.cutscene['fx'].finish()
+        self.cutscene = None
+
     def _draw_rouge_rocks(self, surface):
         if self.current_world_file != self.ROUGE_WORLD:
             return
@@ -8441,7 +8940,7 @@ class Game:
             for tx, ty in self.ROUGE_LOOSE_ROCKS:
                 surface.blit(self._rouge_rock_img, (tx * config.TILE_SIZE - self.camera_x,
                                                     ty * config.TILE_SIZE - self.camera_y))
-        if self.cutscene and self.cutscene.get('phase') == 'rouge_boulder':
+        if self.cutscene and self.cutscene.get('phase') in ('rouge_boulder', 'rouge_crusher'):
             self.cutscene['fx'].draw_under(surface, self.camera_x, self.camera_y)
         elif fallen:
             draw_boulder(surface, self.camera_x, self.camera_y, self._rouge_boulder_area())
@@ -8801,6 +9300,8 @@ class Game:
                     "We only know because one strong lady trainer has it",
                 ]),
                 wait_for_input=True)
+        elif npc.trainer_id == 'xander' and self.current_world_file == self.PALM_WORLD:
+            self._interact_xander_pier(npc)
         elif npc.trainer_id == 'xander':
             self.message_box.queue_messages(
                 self._tag_dialogue('Xander', ["Now lets get out of this cave, I haven't seen light in a long time.."]),
@@ -10006,6 +10507,8 @@ class Game:
         self.update_move_anim(dt)
         if self.catch_anim:
             self.catch_anim.update(dt)
+        if self.pod_swap:
+            self.pod_swap.update(dt)
         self.env_fx.update(dt)  # ENV FX
         self.lake_aurora.update(dt)  # LAKE AURORA
         self.portals.update(dt)  # PORTALS
@@ -10027,11 +10530,13 @@ class Game:
             if self.is_double_battle:
                 # Same p1/p2/e2 the draw path hands DoubleBattleUI.draw, or
                 # the bars would slide toward a different dino's HP.
-                self.encounter_ui.update(dt, active, self._double_battle_p2(),
-                                         self.enemy_dino,
-                                         self.enemy_dino2 or self.enemy_dino)
+                self.encounter_ui.update(dt, self._hud_dino('player1', active),
+                                         self._hud_dino('player2', self._double_battle_p2()),
+                                         self._hud_dino('enemy1', self.enemy_dino),
+                                         self._hud_dino('enemy2', self.enemy_dino2 or self.enemy_dino))
             else:
-                self.encounter_ui.update(dt, active, self.enemy_dino)
+                self.encounter_ui.update(dt, self._hud_dino('player', active),
+                                         self._hud_dino('enemy', self.enemy_dino))
 
         if self.battle_transition is not None and self.battle_transition.done:
             self.battle_transition = None
@@ -10048,8 +10553,6 @@ class Game:
                 # The send-out intro already showed encounter_text and "Go!"
                 # while it played, so only the prompt is left.
                 msgs = ([] if anim.get("intro") == 'send_out' else [self.encounter_text])
-                # A trainer's next dino after a KO: finish the turn the KO cut
-                # short (returning hits land on schedule), then prompt.
                 self._resume_after_replacement(msgs)
 
         if self.message_box.visible:
@@ -10069,7 +10572,8 @@ class Game:
 
         # After any message clears in double battle, auto-arm p1 selection for the new turn
         if (self.state == 'encounter' and self.is_double_battle
-                and self.encounter_anim is None and self.double_phase is None):
+                and self.encounter_anim is None and self.double_phase is None
+                and not self.pod_swap):
             self._double_start_p1_turn()
 
         # Single battle: a dino that used a recharge move skips its next
@@ -10077,6 +10581,7 @@ class Game:
         if (self.state == 'encounter' and not self.is_double_battle
                 and self.encounter_anim is None and not self.awaiting_switch
                 and not self.fading and not self._post_xp_callback and not self.catch_anim
+                and not self.pod_swap
                 and self.player_dinos and self.enemy_dino
                 and self.enemy_dino.get('hp', 0) > 0):
             active = self.player_dinos[self.active_dino_index]
@@ -10184,12 +10689,63 @@ class Game:
             self._check_surf_shack_prep()
             self._check_xander_scene()
             self._check_rouge_boulder()
+            self._maybe_add_xander_pier()
             self._check_gym2_corn_maze_reveal()
             self._check_route26_abby_reveal()
             self._update_abby_follow(dt)
             self._check_route26_boundary()
+            self.follower.update(dt)  # FOLLOWER
+            self.onsen.update(dt)  # ONSEN
 
     # --- Draw ---
+
+    def _draw_flat_world(self, space):
+        """The overworld as usual: map, characters and effects, from above."""
+        if self.current_world_file in self.AETHER_WORLDS:
+            self.aether_bg.draw(self.render_surface, self.camera_x, self.camera_y,
+                                pygame.time.get_ticks() / 1000.0)
+        elif space:
+            self._space_bg().draw(self.render_surface, self.camera_x, self.camera_y,
+                                  pygame.time.get_ticks() / 1000.0)
+        self.draw_map_below(self.render_surface)
+        self.env_fx.draw_ground(self.render_surface, self.camera_x, self.camera_y)  # ENV FX
+        self.saydie.draw_ground(self.render_surface, self.camera_x, self.camera_y)  # SAYDIE
+        self._draw_rouge_rocks(self.render_surface)
+        ts = config.TILE_SIZE
+        for (tx, ty), img in self.map_ball_images.items():
+            if (tx, ty) in self.items_on_map:
+                self.render_surface.blit(img, (tx * ts - self.camera_x, ty * ts - self.camera_y))
+        for npc in self.npcs:
+            npc.draw(self.render_surface, self.camera_x, self.camera_y)
+        self.portals.draw_world(self.render_surface, self.camera_x, self.camera_y)  # PORTALS
+        if self.shadowhq_wave:
+            self._draw_shadowhq_wave(self.render_surface)
+        if self.cutscene and self.cutscene.get('phase') == 'cobaltion_collapse':
+            self._draw_cobaltion_collapse(self.render_surface)
+        self.surf.draw_under_player(self.render_surface, self.camera_x, self.camera_y)  # SURF (testing)
+        self.onsen.before(self.render_surface)  # ONSEN
+        self.follower.draw(self.render_surface, self.camera_x, self.camera_y, in_front=False)  # FOLLOWER
+        for sprite in self.all_sprites:
+            oy = self.surf.player_offset_y() if sprite is self.player else 0  # SURF (testing)
+            self.render_surface.blit(sprite.image,
+                                     (sprite.rect.x - self.camera_x, sprite.rect.y - self.camera_y + oy))
+            self.onsen.cover(self.render_surface, sprite.rect.x, sprite.rect.y)  # ONSEN
+        self.follower.draw(self.render_surface, self.camera_x, self.camera_y, in_front=True)  # FOLLOWER
+        self.env_fx.draw_over_player(self.render_surface, self.camera_x, self.camera_y)  # ENV FX
+        self.draw_map_above(self.render_surface)
+        self.onsen.draw_steam(self.render_surface)  # ONSEN
+        self.volcano.draw_town(self.render_surface, self.camera_x, self.camera_y)  # VOLCANO
+        self.saydie.draw_fx(self.render_surface, self.camera_x, self.camera_y)  # SAYDIE
+        if self.cutscene and self.cutscene.get('phase') in ('rouge_boulder', 'rouge_crusher'):
+            self.cutscene['fx'].draw_over(self.render_surface, self.camera_x, self.camera_y)
+        if self.cutscene and self.cutscene.get('phase') in ('xander_egg', 'xander_boards'):
+            self._draw_xander_pier(self.render_surface)
+        if self.orb_fx:
+            self._draw_orb_fx(self.render_surface)
+        if self.cutscene:
+            self._draw_gym2_cutscene_fx(self.render_surface)
+        if self.heal_anim:
+            self._draw_heal_anim(self.render_surface)
 
     def draw(self):
         if self.state == 'launch':
@@ -10220,43 +10776,12 @@ class Game:
 
         if background_state == 'world':
             space = self.current_world_file in self.SPACE_WORLDS
-            if self.current_world_file in self.AETHER_WORLDS:
-                self.aether_bg.draw(self.render_surface, self.camera_x, self.camera_y,
-                                    pygame.time.get_ticks() / 1000.0)
-            elif space:
-                self._space_bg().draw(self.render_surface, self.camera_x, self.camera_y,
-                                      pygame.time.get_ticks() / 1000.0)
-            self.draw_map_below(self.render_surface)
-            self.env_fx.draw_ground(self.render_surface, self.camera_x, self.camera_y)  # ENV FX
-            self.saydie.draw_ground(self.render_surface, self.camera_x, self.camera_y)  # SAYDIE
-            self._draw_rouge_rocks(self.render_surface)
-            ts = config.TILE_SIZE
-            for (tx, ty), img in self.map_ball_images.items():
-                if (tx, ty) in self.items_on_map:
-                    self.render_surface.blit(img, (tx * ts - self.camera_x, ty * ts - self.camera_y))
-            for npc in self.npcs:
-                npc.draw(self.render_surface, self.camera_x, self.camera_y)
-            self.portals.draw_world(self.render_surface, self.camera_x, self.camera_y)  # PORTALS
-            if self.shadowhq_wave:
-                self._draw_shadowhq_wave(self.render_surface)
-            if self.cutscene and self.cutscene.get('phase') == 'cobaltion_collapse':
-                self._draw_cobaltion_collapse(self.render_surface)
-            self.surf.draw_under_player(self.render_surface, self.camera_x, self.camera_y)  # SURF (testing)
-            for sprite in self.all_sprites:
-                oy = self.surf.player_offset_y() if sprite is self.player else 0  # SURF (testing)
-                self.render_surface.blit(sprite.image,
-                                         (sprite.rect.x - self.camera_x, sprite.rect.y - self.camera_y + oy))
-            self.env_fx.draw_over_player(self.render_surface, self.camera_x, self.camera_y)  # ENV FX
-            self.draw_map_above(self.render_surface)
-            self.saydie.draw_fx(self.render_surface, self.camera_x, self.camera_y)  # SAYDIE
-            if self.cutscene and self.cutscene.get('phase') == 'rouge_boulder':
-                self.cutscene['fx'].draw_over(self.render_surface, self.camera_x, self.camera_y)
-            if self.orb_fx:
-                self._draw_orb_fx(self.render_surface)
-            if self.cutscene:
-                self._draw_gym2_cutscene_fx(self.render_surface)
-            if self.heal_anim:
-                self._draw_heal_anim(self.render_surface)
+            if self.volcano.active:  # VOLCANO
+                self.volcano.draw(self.render_surface)
+                if self.cutscene and self.cutscene.get('phase') == 'egg_hatch':
+                    self.cutscene['fx'].draw(self.render_surface)
+            else:
+                self._draw_flat_world(space)
             scaled_surface = pygame.transform.scale(self.render_surface, (config.WIDTH, config.HEIGHT))
             shake = (random.randint(-6, 6), random.randint(-6, 6)) if self.screen_shake > 0 else (0, 0)
             if shake != (0, 0):
@@ -10319,6 +10844,12 @@ class Game:
                 elif t == 'enemy2':            _enemy2_vis = vis
                 elif t in ('player', 'player1'): _player1_vis = vis
                 elif t == 'player2':           _player2_vis = vis
+            swap = self.pod_swap
+            if swap:   # it draws the dino itself until the swap is over
+                _enemy1_vis  = _enemy1_vis and not (swap.hides('enemy') or swap.hides('enemy1'))
+                _enemy2_vis  = _enemy2_vis and not swap.hides('enemy2')
+                _player1_vis = _player1_vis and not (swap.hides('player') or swap.hides('player1'))
+                _player2_vis = _player2_vis and not swap.hides('player2')
             _enemy_vis  = _enemy1_vis   # alias for single-battle paths
             _player_vis = _player1_vis
 
@@ -10337,14 +10868,16 @@ class Game:
                                         e1_visible=_enemy1_vis and self.enemy_dino.get('hp', 0) > 0,
                                         e2_visible=_enemy2_vis and (self.enemy_dino2.get('hp', 0) > 0 if self.enemy_dino2 else False))
 
-                p1 = self.player_dinos[0] if self.player_dinos else None
-                p2 = self._double_battle_p2()
-                e1 = self.enemy_dino
-                e2 = self.enemy_dino2 or self.enemy_dino
+                p1 = self._hud_dino('player1', self.player_dinos[0] if self.player_dinos else None)
+                p2 = self._hud_dino('player2', self._double_battle_p2())
+                e1 = self._hud_dino('enemy1', self.enemy_dino)
+                e2 = self._hud_dino('enemy2', self.enemy_dino2 or self.enemy_dino)
                 active_dino = p2 if self.double_phase == 'p2' else p1
                 msg_active   = self.message_box.visible
                 display_text = (self.message_box.message[:self.message_box.char_index]
                                 if msg_active else self.encounter_text)
+                if swap and not msg_active:
+                    display_text = swap.text
                 msg_awaiting = (msg_active and self.message_box.wait_for_input and
                                 self.message_box.char_index >= len(self.message_box.message))
                 e1_show = _enemy1_vis and e1.get('hp', 0) > 0
@@ -10353,7 +10886,7 @@ class Game:
                     self.screen, p1, p2, e1, e2,
                     display_text,
                     active_dino=active_dino,
-                    show_actions=not msg_active and self.double_phase is not None,
+                    show_actions=not msg_active and self.double_phase is not None and not swap,
                     msg_awaiting_input=msg_awaiting,
                     p1_visible=_player1_vis,
                     p2_visible=_player2_vis,
@@ -10375,7 +10908,7 @@ class Game:
                     intro = anim.get("intro")
                     intro_t = max(0.0, (now - anim["start_time"]) / 1000.0)
                     offset_x = 0
-                    if intro in ('send_out', 'slide'):
+                    if intro == 'send_out':
                         size = int(config.ENCOUNTER_BASE_SIZE
                                    * config.ENCOUNTER_DINO_SIZES.get(self.encounter.dino_key, 1.0))
                         (ex, _), _ = self._battle_slot_pos('enemy')
@@ -10384,10 +10917,8 @@ class Game:
                         send_out_fx = anim.get("send_out_fx")
                         if send_out_fx is None:
                             d = self.player_dinos[self.active_dino_index]
-                            pod = self.ball_icons.get(d.get('caught_ball', 'DinoPod'),
-                                                      self.ball_icons['DinoPod'])
                             send_out_fx = anim["send_out_fx"] = SendOutAnimation(
-                                pod, d['image'],
+                                self._pod_icon(d), d['image'],
                                 EncounterUI.player_sprite_rect(config.WIDTH, config.HEIGHT, d['name']),
                                 start_pos=(-30, config.HEIGHT - 80))
                     self.encounter.draw(self.screen, offset_x=offset_x)
@@ -10401,15 +10932,19 @@ class Game:
                                 if msg_active else self.encounter_text)
                 if throwing and not msg_active:
                     display_text = self._catch_throw_text
+                if swap and not msg_active:
+                    display_text = swap.text
                 if send_out_fx is not None:
                     if intro_t >= send_out_anim.SEND_START and not msg_active:
                         display_text = f"Go! {self.player_dinos[self.active_dino_index]['name']}!"
                     _player_vis = _player_vis and not send_out_fx.player_hidden(intro_t)
                 msg_awaiting = (msg_active and self.message_box.wait_for_input and
                                 self.message_box.char_index >= len(self.message_box.message))
-                self.encounter_ui.draw(self.screen, self.player_dinos[self.active_dino_index],
-                                       self.enemy_dino, display_text,
-                                       show_actions=not msg_active and not throwing and not self.encounter_anim,
+                self.encounter_ui.draw(self.screen,
+                                       self._hud_dino('player', self.player_dinos[self.active_dino_index]),
+                                       self._hud_dino('enemy', self.enemy_dino), display_text,
+                                       show_actions=(not msg_active and not throwing and not swap
+                                                     and not self.encounter_anim),
                                        trainer_total=self.trainer_dinos_total if self.is_trainer_battle else 0,
                                        trainer_defeated=self.trainer_dinos_defeated,
                                        pod_icon=self.item_image if self.is_trainer_battle else None,
@@ -10425,6 +10960,8 @@ class Game:
             self._draw_dot_flash(self.screen)
             if self.catch_anim and not self.is_double_battle:
                 self.catch_anim.draw(self.screen)
+            if swap:
+                swap.draw(self.screen)
 
         if background_state == 'encounter' and current_state == 'encounter':
             if self.night_active:
@@ -10675,7 +11212,7 @@ class Game:
         render_w = config.WIDTH // self.zoom
         render_h = config.HEIGHT // self.zoom
         self.camera_x = self.player.rect.centerx - render_w // 2
-        self.camera_y = self.player.rect.centery - render_h // 2
+        self.camera_y = self.player.rect.centery - render_h // 2 - self.volcano.town_lift()  # VOLCANO
         min_cx = min(m['x'] for m in self.world_maps)
         min_cy = min(m['y'] for m in self.world_maps)
         max_cx = max(m['x'] + m['width'] for m in self.world_maps) - render_w

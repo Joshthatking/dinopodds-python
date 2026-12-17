@@ -495,6 +495,13 @@ if __name__ == '__main__':
 # Add new item categories
 # Drafy Egg png
 
+#12/16
+# Testing walking behind a player DINOS - Drafyton
+# Add a dinopod throw animation when switching in battle
+# Trainers in Rouge Cave + More malmallows in battles
+# Xander destroys the boulder and at palm port pier gives you iridescent egg - will make it to where it will only hatch once put in the Rouge Town Volcano
+# ROUGE TOWN 
+# Volcano walkway, new POV, Egg hatch sequence
 
 # need to finish malmallow helping boulder crash event and xander pseudo legendary egg - for drafyton
 # add another malmallow double battle and a test battle against xander (going easy on you) before the egg is given, after rock destroyed
