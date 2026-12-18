@@ -73,6 +73,7 @@ HORIZON_ENCOUNTER_BG_PATH = os.path.join('assets', 'SCREENS', 'horizon_encounter
 LUNAR_ENCOUNTER_BG_PATH = os.path.join('assets', 'SCREENS', 'lunar_encounter.png')   # tools/make_planets.py
 SOLAR_ENCOUNTER_BG_PATH = os.path.join('assets', 'SCREENS', 'solar_encounter.png')
 WATER_ENCOUNTER_BG_PATH = os.path.join('assets', 'SCREENS', 'water_encounter.png')
+LAVA_ENCOUNTER_BG_PATH = os.path.join('assets', 'SCREENS', 'lava_encounter.png')   # tools/make_lava_pools.py
 ENCOUNTER_DINOS_PATHS = {
     'Vusion':     os.path.join(DINOS_FRONT, 'Vusion.png'),
     'Vusion2':    os.path.join(DINOS_FRONT, 'Vusion.png'),
@@ -714,6 +715,7 @@ SCRIPTED_WORLD_ITEMS = {
         (47, -85, "DinoPod"),
         (32, -115, "DinoPod"),
         (42, -69, "Repel"),
+        (-105, -139, "Whitepod"),   # Rouge Town 1
     ],
     'COBALT_CAVE.world': [
         (17, 26, "Whitepod"),

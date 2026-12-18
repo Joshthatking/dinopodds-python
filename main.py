@@ -503,6 +503,10 @@ if __name__ == '__main__':
 # ROUGE TOWN 
 # Volcano walkway, new POV, Egg hatch sequence
 
+#12/17
+# Stat adjustments, Vanessa Team change
+# Lava Pools area with spawns
+
 # need to finish malmallow helping boulder crash event and xander pseudo legendary egg - for drafyton
 # add another malmallow double battle and a test battle against xander (going easy on you) before the egg is given, after rock destroyed
 

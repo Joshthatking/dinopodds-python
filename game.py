@@ -19,6 +19,7 @@ from ANIM.follower import Follower  # FOLLOWER
 from ANIM.onsen import Onsen  # ONSEN
 from ANIM.volcano_view import VolcanoView  # VOLCANO
 from ANIM.egg_hatch import EggHatch  # VOLCANO
+from ANIM.lava_pools import LavaPoolsView  # LAVA POOLS
 from ANIM.boulder_crash import BoulderCrash, draw_boulder
 from ANIM.rock_crusher import RockCrusher
 from ANIM.battle_transition import BattleTransition
@@ -166,6 +167,7 @@ class Game:
         self.follower = Follower(self)  # FOLLOWER
         self.onsen = Onsen(self)  # ONSEN
         self.volcano = VolcanoView(self)  # VOLCANO
+        self.lava_pools = LavaPoolsView(self)  # LAVA POOLS
         self.env_fx = EnvironmentFX(self)  # ENV FX
         self.aether_bg = AetherBackground()  # void backdrop for AETHER_WORLDS
         self.lake_aurora = LakeAurora(self)  # LAKE AURORA
@@ -2019,6 +2021,8 @@ class Game:
             tile = (self.player.rect.x // ts, self.player.rect.y // ts)
             if self.surf.active or self.surf.is_water(tile):
                 return config.WATER_ENCOUNTER_BG_PATH
+            if self.get_player_zone(*tile) == 'lava_pools':  # LAVA POOLS
+                return config.LAVA_ENCOUNTER_BG_PATH
         return None
 
     def get_player_zone(self, player_x, player_y):
@@ -5166,14 +5170,14 @@ class Game:
             return
         if any(getattr(n, 'trainer_id', '') == 'gray' for n in self.npcs):
             return
-        # Determine Gray's first dino: the starter the player did NOT keep
+        # Gray's last dino: the starter that beats the one the player kept
         player_starter = self._player_original_starter()
         starter_to_gray = {
-            'Volkit':  ('Corlave',  9),  # player kept magma → Gray uses aqua
-            'Corlave': ('Floravel', 9),  # player kept aqua  → Gray uses earth
-            'Floravel':('Volkit',   9),  # player kept earth → Gray uses magma
+            'Volkit':  ('Corlave',  8),  # player kept magma → Gray uses aqua
+            'Corlave': ('Floravel', 8),  # player kept aqua  → Gray uses earth
+            'Floravel':('Volkit',   8),  # player kept earth → Gray uses magma
         }
-        gray_first_dino = starter_to_gray.get(player_starter, ('Corlave', 9))
+        gray_first_dino = starter_to_gray.get(player_starter, ('Corlave', 8))
         tx, ty = -2, -11
         gray = NPC('gray', tile_x=tx, tile_y=ty, facing='right',
                    sight_range=5, npc_type='trainer')
@@ -5181,11 +5185,9 @@ class Game:
         gray.home_tile = (tx, ty)
         gray.home_facing = 'right'
         gray.use_proximity = True
+        # Added after Skolt and Netaslam (TRAINER_DATA['gray']), so his
+        # starter closes out the battle.
         gray.override_first_dino = gray_first_dino
-        # Gray's Route 1 dict entry for slot 0 (Prowscar) is just a fallback
-        # placeholder — the counter-starter override should replace it, not
-        # be tacked on as an extra 3rd dino.
-        gray.override_replaces_first = True
         self.npcs.append(gray)
         self.solid_tile_coords.add((tx, ty))
 
@@ -10780,6 +10782,8 @@ class Game:
                 self.volcano.draw(self.render_surface)
                 if self.cutscene and self.cutscene.get('phase') == 'egg_hatch':
                     self.cutscene['fx'].draw(self.render_surface)
+            elif self.lava_pools.active:  # LAVA POOLS
+                self.lava_pools.draw(self.render_surface)
             else:
                 self._draw_flat_world(space)
             scaled_surface = pygame.transform.scale(self.render_surface, (config.WIDTH, config.HEIGHT))
@@ -10794,6 +10798,7 @@ class Game:
             if self.eclipse_overlay_visible and not space:
                 self.screen.blit(self._event_overlay, (0, 0))
             self._draw_lantern_wisps(self.screen)   # after the night overlay so they glow
+            self.lava_pools.after_night(self.screen)  # LAVA POOLS
             self.lake_aurora.draw(self.screen)  # LAKE AURORA
             self.portals.draw_glow(self.screen)  # PORTALS
             if self.cutscene and self.cutscene.get('phase') == 'celestreeyl_awaken':

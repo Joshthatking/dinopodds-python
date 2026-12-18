@@ -37,28 +37,28 @@ TRAINER_DATA = {
     # No coins, they're wild dinos.
     'malmallow_a': {
         'name': 'The swarm',
-        'dinos': {0: ('Malmallow', 20)},
+        'dinos': {0: ('Malmallow', 21)},
         'defeated': False,
         'biome': 'cave',
         'rank': 'medium',
     },
     'malmallow_b': {
         'name': 'The swarm',
-        'dinos': {0: ('Malmallow', 20)},
+        'dinos': {0: ('Malmallow', 21)},
         'defeated': False,
         'biome': 'cave',
         'rank': 'medium',
     },
     'malmallow_c': {
         'name': 'The swarm',
-        'dinos': {0: ('Malmallow', 22)},
+        'dinos': {0: ('Malmallow', 23)},
         'defeated': False,
         'biome': 'cave',
         'rank': 'medium',
     },
     'malmallow_d': {
         'name': 'The swarm',
-        'dinos': {0: ('Malmallow', 22)},
+        'dinos': {0: ('Malmallow', 23)},
         'defeated': False,
         'biome': 'cave',
         'rank': 'medium',
@@ -223,7 +223,7 @@ TRAINER_DATA = {
     },
     'gray': {
         'name': 'Gray',
-        'dinos': {0: ('Netaslam', 7), 1: ('Skolt', 9)},
+        'dinos': {0: ('Skolt', 5), 1: ('Netaslam', 6)},   # + his counter-starter Lv 8 last (game._maybe_add_gray_rival)
         'dialog': {
             'default':  [
                 "It's been awhile Jet, I am ready to start this journey and get stronger,",
@@ -344,7 +344,7 @@ TRAINER_DATA = {
     # Shadow HQ — Vanessa rematch, after Skyy heals the party.
     'vanessa_hq': {
         'name': 'Vanessa',
-        'dinos': {0: ('Vusion', 23), 1: ('Rockull', 25), 2: ('Frostle', 24), 3: ('Gourdecrux', 25)},
+        'dinos': {0: ('Lavaleo', 23), 1: ('Rockull', 25), 2: ('Sharktastrophe', 24), 3: ('Gourdecrux', 25)},
         'dialog': {
             'default':  ["You again...", "This time I said I wouldn't go easy"],
             'defeated': ["This is not the last time you will see me, there is much more that you do not know..."]
@@ -587,7 +587,7 @@ TRAINER_DATA = {
     },
     'vanessa': {
         'name': 'Vanessa',
-        'dinos': {0: ('Roxer', 16), 1: ('Lavaleo', 16), 2: ('Frostle', 16), 3: ('Gourdecrux', 17)},
+        'dinos': {0: ('Roxer', 16), 1: ('Lavaleo', 15), 2: ('Sharka', 16), 3: ('Gourdecrux', 17)},
         'dialog': {
             'default':  ["You fools, in time you will understand the harm you are causing"],
             'defeated': ["Next time I won't be as easy on you..."]
@@ -716,7 +716,7 @@ TRAINER_DATA = {
     },
     'tucker': {
         'name': 'Tucker',
-        'dinos': {0: ('Rockull', 29), 1: ('Rhinecicle', 30), 2: ('Chomper', 33)},
+        'dinos': {0: ('Rockull', 28), 1: ('Rhinecicle', 29), 2: ('Chomper', 30)},
         'dialog': {
             'default':  ["Hey! My team's tough as rock.", "Think you can crack us?"],
             'defeated': ["Cracked wide open... nice job."]
@@ -731,7 +731,7 @@ TRAINER_DATA = {
     # COBALT_CAVE.world
     'jt': {
         'name': 'JT',
-        'dinos': {0: ('Lavaleo', 23), 1: ('Ghoulmage', 24)},
+        'dinos': {0: ('Lavaleo', 23), 1: ('Ghoulflame', 23)},
         'dialog': {
             'default':  ["It's pitch black in here, but my dinos light the way!", "Let's battle!"],
             'defeated': ["Guess my flames burned out..."]
@@ -805,7 +805,7 @@ TRAINER_DATA = {
     # ROUGE_CAVE
     'sammy': {
         'name': 'Sammy',
-        'dinos': {0: ('Roxer', 24), 1: ('Bullicorn', 25)},
+        'dinos': {0: ('Rockull', 26), 1: ('Bullicorn', 27)},
         'dialog': {
             'default':  ["This cave is hotter than it looks!", "Let's see if your dinos can take the heat!"],
             'defeated': ["Phew... you cooled us right off."]
@@ -819,7 +819,7 @@ TRAINER_DATA = {
     },
     'kendal': {
         'name': 'Kendal',
-        'dinos': {0: ('Browler', 25), 1: ('Luna', 26)},
+        'dinos': {0: ('Browler', 26), 1: ('Luna', 27)},
         'dialog': {
             'default':  ["My dinos know every ledge in this cave.", "Try and keep up!"],
             'defeated': ["You kept up just fine... nicely done."]
@@ -1042,7 +1042,7 @@ DINO_DATA = {
         'moves': {0: 'Fireball', 1: 'Fear', 9: 'Dark Energy', 13: 'Prism Glare', 16: 'Magma Boost', 18: 'Binding Curse', 20: 'Flame Shatter', 23: 'Distortion', 25: 'Soul Slash',27:'Lava Burst', 29: 'Haunt', 31: 'Scorched', 33: 'Void Collapse', 35: 'Aura Seize', 38: 'Singularity', 40:'Supernova'},
         'evolve': {24: 'Ghoulmage'}},
     'Ghoulmage': {   # PLACEHOLDER stats/moves
-        'stats': {'type': ['dark', 'magma'], 'health': 126, 'attack': 116, 'defense': 91, 'speed': 118},
+        'stats': {'type': ['dark', 'magma'], 'health': 121, 'attack': 116, 'defense': 96, 'speed': 118},
         'moves': {0: 'Fireball', 1: 'Fear', 9: 'Dark Energy', 13: 'Prism Glare', 16: 'Magma Boost', 18: 'Binding Curse', 20: 'Flame Shatter', 23: 'Distortion', 25: 'Soul Slash',27:'Lava Burst', 29: 'Haunt', 31: 'Scorched', 33: 'Void Collapse', 35: 'Aura Seize', 38: 'Singularity', 40:'Supernova'},
         'evolve': None},
     'Typhoonray': {
@@ -1078,11 +1078,11 @@ DINO_DATA = {
         'moves': {0: 'Bitemark', 1: 'Fear', 6: 'Whirlpool', 10: 'Dark Energy', 14: 'Quick Slash', 17: 'Venom Decay', 20: 'Force Shift', 22: 'Rip Current', 24:'Soul Slash', 26: 'Ripping Impact',28:'Hurricane', 30: 'Haunt', 32:'Void Collapse',35:'Eternal Blue', 38: 'Spike Storm'},
         'evolve': None},
     'Magnecrab': {
-        'stats': {'type': ['aqua', 'lightning'], 'health': 120, 'attack': 102, 'defense': 75, 'speed': 85},
+        'stats': {'type': ['aqua', 'lightning'], 'health': 120, 'attack': 75, 'defense': 102, 'speed': 85},
         'moves': {0: 'Whirlpool', 1: 'Arise', 8: 'Static Graze', 14: 'Shock', 18: 'Double Jab', 20:'Lightning Bolt', 23: 'Hurricane', 26: 'Ripping Impact', 28: 'Conduit Surge', 31: 'Quantum Flux', 33: 'Eternal Blue'},
         'evolve': {28: 'Tridacian'}},
     'Tridacian': {   # PLACEHOLDER stats/moves/evolve level
-        'stats': {'type': ['aqua', 'lightning'], 'health': 140, 'attack': 110, 'defense': 89, 'speed': 105},
+        'stats': {'type': ['aqua', 'lightning'], 'health': 140, 'attack': 89, 'defense': 110, 'speed': 105},
         'moves': {0: 'Whirlpool', 1: 'Arise', 8: 'Static Graze', 14: 'Shock', 18: 'Double Jab', 20:'Lightning Bolt', 23: 'Hurricane', 26: 'Ripping Impact', 28: 'Conduit Surge', 31: 'Quantum Flux', 33: 'Eternal Blue', 37: 'Volt Storm'},
         'evolve': None},
     'Seasoo': {
@@ -1118,11 +1118,11 @@ DINO_DATA = {
         'moves': {0: 'Fireball', 1: 'Arise', 5: 'Flash', 9: 'Quick Slash', 13: 'Flame Shatter', 18: 'Double Jab', 22: 'Lava Burst', 25:'Raging Pursuit', 28:'Piercing Light', 30: 'Sword Slash', 32: 'Magma Boost', 35: 'Solar Flare', 37:'Spike Storm'},
         'evolve': None},
     'Lavaleo': {
-        'stats': {'type': ['magma'], 'health': 81, 'attack': 94, 'defense': 110, 'speed': 102},
+        'stats': {'type': ['magma'], 'health': 94, 'attack': 81, 'defense': 110, 'speed': 102},
         'moves': {0: 'Fireball', 1: 'Dust Beam', 5: 'Sand Kick', 9: 'Prism Glare', 13: 'Venom Decay', 16: 'Flame Shatter', 18:'Scorched', 20: 'Lava Burst', 23: 'Piercing Light', 26: 'Iron Core', 28: 'Crusher', 32: 'Magma Boost', 36: 'Solar Flare', 39: 'Spectral Overload'},
         'evolve': {29: 'Laviathan'}},
     'Laviathan': {   # PLACEHOLDER stats/moves
-        'stats': {'type': ['magma'], 'health': 98, 'attack': 112, 'defense': 126, 'speed': 118},
+        'stats': {'type': ['magma'], 'health': 112, 'attack': 98, 'defense': 126, 'speed': 118},
         'moves': {0: 'Fireball', 1: 'Dust Beam', 5: 'Sand Kick', 9: 'Prism Glare', 13: 'Venom Decay', 16: 'Flame Shatter', 18:'Scorched', 20: 'Lava Burst', 23: 'Piercing Light', 26: 'Iron Core', 28: 'Crusher', 32: 'Magma Boost', 36: 'Solar Flare', 39: 'Spectral Overload'},
         'evolve': None},
     'Rhysnow': {
@@ -1146,11 +1146,11 @@ DINO_DATA = {
         'moves': {0: 'Bitemark', 1: 'Arise', 5: 'Snowfall', 9: 'Quick Slash', 15: 'Rushdown', 18: 'Power Fang', 20: 'Deep Freeze', 22: 'Hail Storm', 26: 'Frozen Aura', 29: 'Freeze Blast',33:'Raging Pursuit', 36: 'Hyperfrost', 39: 'Spike Storm', 43:'Archaic Aura'},
         'evolve': {32: 'Crystalynx'}},
     'Crystalynx': {
-        'stats': {'type': ['ice', 'spike'], 'health': 95, 'attack': 127, 'defense': 121, 'speed': 116},
+        'stats': {'type': ['ice', 'spike'], 'health': 95, 'attack': 127, 'defense': 127, 'speed': 110},
         'moves': {0: 'Bitemark', 1: 'Arise', 5: 'Snowfall', 9: 'Quick Slash', 15: 'Rushdown', 18: 'Power Fang', 20: 'Deep Freeze', 22: 'Hail Storm', 26: 'Frozen Aura', 29: 'Freeze Blast',33:'Raging Pursuit', 36: 'Hyperfrost', 39: 'Spike Storm', 43:'Archaic Aura'},
         'evolve': None},
     'Scarecrux': {
-        'stats': {'type': ['dark', 'earth'], 'health': 110, 'attack': 136, 'defense': 124, 'speed': 88},
+        'stats': {'type': ['dark', 'earth'], 'health': 115, 'attack': 131, 'defense': 124, 'speed': 88},
         'moves': {0: 'Dark Energy', 1: 'Fear', 9: 'Vine Snare', 15: 'Thunder Blitz', 19: 'Force Shift', 22: 'Dread Thorn', 25: 'Distortion', 27: 'Soul Slash', 29: 'Tree Spin', 33: 'Void Collapse', 35: 'Leaf Ultima'},
         'evolve': None},
     'Gourdecrux': {
@@ -2013,6 +2013,21 @@ ENCOUNTER_ZONES = {
         "level_range": (19, 22)
 
     },
+    # Lava Pools, round the Rouge Volcano (LAVA_POOLS1-4). Every walkable
+    # tile has encounters, ash paths included.
+    "lava_pools": {
+        "encounter_rate": 0.03,
+        "dinos": [
+            {"name": "Lavaleo",    "weight": 0.24},
+            {"name": "Malmallow",  "weight": 0.18},
+            {"name": "Bouldava",   "weight": 0.2},
+            {"name": "Cyflactus",    "weight": 0.10},
+            {"name": "Browler", "weight": 0.06, "time": "day"},
+            {"name": "Ghoulflame", "weight": 0.22, "time": "night"},
+            {"name": "Tygraflare",     "weight": 0.01},
+        ],
+        "level_range": (21, 23)
+    },
                 "in_power": {
         "encounter_rate": 0.03,
         "dinos": ["Voltzbee", "Skolt", "Magnecrab", "Stormulus"],
@@ -2223,6 +2238,8 @@ ZONE_REGIONS = [
     (116,-86,133,-75, 'corn_water'),
     (-123,-103,-72,-64, 'route5'),
     (-125,-101,-118,-58, 'route5_water'),
+    (-125,-178,-66,-164, 'lava_pools'),    # LAVA_POOLS1-3, north of Rouge Town 3/4
+    (-125,-163,-106,-149, 'lava_pools'),   # LAVA_POOLS4, west of Rouge Town 4
 
 
 
@@ -2322,6 +2339,10 @@ ZONE_BANNER_TRANSITIONS = [
     {'tiles': _tile_strip(1, -58, 7, -58),   'down': 'Power Plant',  'up': 'Route 3'},
     {'tiles': _tile_strip(-85, -42, -85, -32), 'right': 'Route 4',   'left': 'Palm Port'},
     {'tiles': _tile_strip(95, -86, 95, -86),   'right': 'Episc Chateau', 'left': 'Elder Town'},
+    {'tiles': _tile_strip(-88, -164, -79, -164), 'up': 'Lava Pools'},
+    {'tiles': _tile_strip(-88, -163, -79, -163), 'down': 'Rouge Town'},
+    {'tiles': _tile_strip(-106, -154, -106, -150), 'left': 'Lava Pools'},
+    {'tiles': _tile_strip(-105, -154, -105, -150), 'right': 'Rouge Town'},
 ]
 
 # (tile) -> transition dict, for O(1) lookup as the player steps tile by tile.

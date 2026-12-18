@@ -1,0 +1,6 @@
+obsidian 0 60 52 72
+vent 56 92 68 40
+charred 128 44 80 88
+spire_tall 212 0 60 132
+magma_rock 276 72 80 60
+crag 360 28 108 104
