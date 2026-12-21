@@ -131,7 +131,7 @@ def _describe_move_effect(md):
         elif kind == 'recoil':
             lines.append(f"User takes {ab['damage_flat']} recoil dmg")
         elif kind == 'drain':
-            lines.append(f"Lifesteal: heals {ab['percent']}% of dmg")
+            lines.append(f"Lifesteal: heals {ab['percent']}% max HP")
         elif kind == 'lock':
             lines.append(f"Locks foe for {ab['turns']} turns")
         elif kind == 'recharge':
@@ -1446,14 +1446,14 @@ class PartyScreen:
         dino['seen_moves'] = list(dino.get('moves', []))
 
     # ── Layout ──────────────────────────────────────────────────────
-    CARD_X, CARD_Y, CARD_W, CARD_H, CARD_GAP = 12, 12, 212, 68, 6
+    CARD_X, CARD_Y, CARD_W, CARD_H, CARD_GAP = 12, 10, 212, 64, 5   # 6 cards fit above the footer (444)
     PANEL_X, PANEL_W = 236, 392
     PREVIEW_Y, PREVIEW_H = 12, 196
     STATS_Y, STATS_H = 216, 220
     FOOTER_Y = 444
 
     HEAL_ITEMS = ('Revival Gem', 'Mega Spray')
-    MEGA_SPRAY_HP = 20
+    MEGA_SPRAY_HP = 50
 
     def _use_heal_item(self, game, chosen, item_mode):
         """Apply a Revival Gem / Mega Spray to `chosen`. Returns the result
@@ -1474,9 +1474,10 @@ class PartyScreen:
             game.message_box.queue_messages(
                 [f"{chosen['name']} is already at full health!"], wait_for_input=True)
             return None
-        chosen['hp'] = min(chosen['max_hp'], chosen['hp'] + self.MEGA_SPRAY_HP)
+        healed = min(self.MEGA_SPRAY_HP, chosen['max_hp'] - chosen['hp'])
+        chosen['hp'] += healed
         game.inventory['Mega Spray'] = max(0, game.inventory.get('Mega Spray', 0) - 1)
-        return f"{chosen['name']} was healed by {self.MEGA_SPRAY_HP} HP!"
+        return f"{chosen['name']} was healed by {healed} HP!"
 
     def handle_event(self, event, game):
         if event.type != pygame.KEYDOWN:
@@ -2302,7 +2303,7 @@ def generate_move_desc(move_name):
         elif kind == 'recoil':
             parts.append(f"User takes {ability.get('damage_flat', 0)} recoil damage.")
         elif kind == 'drain':
-            parts.append(f"Lifesteal: the user heals {ability.get('percent', 0)}% of the damage dealt.")
+            parts.append(f"Lifesteal: on a hit, the user heals {ability.get('percent', 0)}% of its max HP.")
         elif kind == 'lock':
             turns = ability.get('turns', 2)
             parts.append(f"Traps the opponent for {turns} turns.")

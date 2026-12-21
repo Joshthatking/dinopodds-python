@@ -54,6 +54,7 @@ DURATIONS = {                       # signature moves that run longer than DURAT
     'Aura Seize': 1.5,
     'Archaic Aura': 1.9,
     'Honey Z Launcher': 1.4,
+    'Meteor Fall': 2.0,
 }
 STRONG_POWER = 70
 TAU = math.pi * 2
@@ -2755,6 +2756,200 @@ def anim_crash_impact(a):
         a.burst(a.tx, base, p, 30, 140 * a.s, ROCK[1], 10 * a.s, spread=(math.pi, TAU), key=2)
         a.glow(a.tx, a.ty, 120 * a.s, (255, 220, 170), 1.3 * (1 - p))
         _strong_finish(a, p, ((255, 235, 200),) * 2, 170, 16)
+
+# ── Meteor Fall: the sky darkens, a meteor shower opens, then one huge
+#    burning meteor comes down on the foe and blows out a crater ──
+
+MF_SKY = (40, 18, 22)
+MF_FIRE = ((255, 120, 40), (255, 230, 150), (190, 40, 15))
+MF_CRUST = ((70, 55, 50), (110, 90, 75), (35, 28, 26))
+
+
+def _mf_meteor(a, x, y, r, rot, heat, dx, dy, trail, k=1.0):
+    """A burning meteor at (x, y) heading along (dx, dy): flame tail, scorched
+    crust with molten cracks, a white-hot leading face."""
+    s = a.s
+    ang = math.atan2(dy, dx)
+    bx, by = -math.cos(ang), -math.sin(ang)            # backwards, along the tail
+    nx, ny = -by, bx
+    # the tail: puffs going fire -> smoke, plus licking flame tongues
+    for i in range(14, 0, -1):
+        u = i / 14
+        d = trail * u
+        wob = math.sin(a.t * 60 + i * 1.7) * r * 0.25 * u
+        px, py = x + bx * d + nx * wob, y + by * d + ny * wob
+        col = _mix(MF_FIRE[1], MF_FIRE[0], min(1, u * 2)) if u < 0.55 else _mix(MF_FIRE[2], (60, 50, 50), (u - 0.55) / 0.45)
+        a.circle(px, py, r * (1.05 - 0.55 * u) * (1 + 0.6 * u), col, 230 * (1 - u) ** 0.7 * k)
+        if u < 0.6:
+            a.glow(px, py, r * 1.6 * (1 - u), MF_FIRE[0], 0.7 * heat * k)
+    for j in (-1, 1):
+        for m in range(2):
+            L = trail * (0.55 + 0.2 * m) * (0.85 + 0.15 * math.sin(a.t * 45 + j + m))
+            w = r * (0.9 - 0.3 * m)
+            a.poly([(x + nx * w * j, y + ny * w * j),
+                    (x + bx * L + nx * w * 0.6 * j, y + by * L + ny * w * 0.6 * j),
+                    (x + bx * L * 0.4, y + by * L * 0.4)], MF_FIRE[m], 200 * k)
+    # the rock
+    a.glow(x, y, r * 2.6, MF_FIRE[0], 0.8 * heat * k)
+    a.poly(_rock_poly(x, y, r * 1.12, rot), MF_FIRE[0], 200 * heat * k)     # burning rim
+    a.poly(_rock_poly(x, y, r, rot), MF_CRUST[0], 255 * k)
+    a.poly(_rock_poly(x - bx * r * -0.15, y - by * r * -0.15, r * 0.55, rot + 1.3), MF_CRUST[1], 255 * k)
+    rng = a.rng(('mfcrack', int(r)))
+    for _ in range(5):                                    # molten cracks across the crust
+        c0 = rng.uniform(0, TAU)
+        pts = [(x + math.cos(c0 + rot) * r * 0.15, y + math.sin(c0 + rot) * r * 0.15)]
+        for q in range(3):
+            c0 += rng.uniform(-0.6, 0.6)
+            rr = r * (0.4 + 0.25 * q)
+            pts.append((x + math.cos(c0 + rot) * rr, y + math.sin(c0 + rot) * rr))
+        a.lines(pts, _mix(MF_FIRE[0], MF_FIRE[1], heat), 255 * k, max(1, int(2.5 * s)))
+    # white-hot leading face
+    fx, fy = x - bx * r * 0.55, y - by * r * 0.55
+    a.circle(fx, fy, r * 0.45, MF_FIRE[1], 220 * heat * k)
+    a.circle(fx, fy, r * 0.22, WHITE, 230 * heat * k)
+    a.glow(fx, fy, r * 1.2, (255, 240, 200), 0.6 * heat * k)
+
+
+def anim_meteor_fall(a):
+    t, s = a.t, a.s
+    W, H = a.W, a.H
+    ground = a.ty + 42 * s
+    # where the big one comes from: high up, leaning in from the middle of the screen
+    side = 1 if a.tx < W / 2 else -1
+    ox, oy = a.tx + side * 250 * s, a.ty - 300 * s
+
+    # the sky darkens to a smoky red for the whole move
+    sky = min(1.0, t / 0.12) * (1.0 if t < 0.86 else max(0.0, (1 - t) / 0.14))
+    a.tint(MF_SKY, 150 * sky)
+    _vignette(a, sky, (25, 5, 5))
+
+    # 1. Call: the attacker gathers rock and heat, then flings a beam into the sky
+    p = seg(t, 0.0, 0.2)
+    if p is not None:
+        a.implode(a.sx, a.sy, p, 26, 130 * s, ROCK[1], 3 * s, key='mfin', swirl=2)
+        a.implode(a.sx, a.sy, p, 14, 100 * s, MF_FIRE[0], 2.5 * s, glow=0.5, key='mfin2', swirl=-2)
+        a.glow(a.sx, a.sy, 60 * s * p, MF_FIRE[0], 1.2)
+        a.ring(a.sx, a.sy, 70 * s * (1 - p) + 8 * s, ROCK[1], 200 * p, 3)
+        a.shake(2 * p)
+    p = seg(t, 0.14, 0.3)
+    if p is not None:
+        w = 14 * s * hump(p)
+        top = lerp(a.sy, -40, ease_out(min(1, p * 2)))
+        a.line(a.sx, a.sy, a.sx, top, MF_FIRE[0], 220 * hump(p), w)
+        a.line(a.sx, a.sy, a.sx, top, WHITE, 255 * hump(p), max(1, w * 0.35))
+        for i in range(6):
+            a.glow(a.sx, lerp(a.sy, top, i / 5), w * 2.5, MF_FIRE[0], 0.8 * hump(p))
+
+    # 2. The sky cracks open: a burning rift high above the foe
+    rx = min(W - 90 * s, max(90 * s, a.tx + side * 110 * s))
+    ry = max(34 * s, a.ty - 150 * s)
+    p = seg(t, 0.24, 0.62)
+    if p is not None:
+        k = hump(p)
+        _il_rays(a, rx, ry, 10, 120 * s * k, t * 0.8, MF_FIRE[0], 90 * k, spread=0.05)
+        a.glow(rx, ry, 90 * s * k, MF_FIRE[0], 1.4 * k)
+        a.ellipse(rx, ry, 180 * s * ease_out(min(1, p * 2)), 26 * s * k, MF_FIRE[2], 200 * k)
+        a.ellipse(rx, ry, 120 * s * ease_out(min(1, p * 2)), 12 * s * k, MF_FIRE[1], 240 * k)
+
+    # 3. A meteor shower: small burning rocks rain down around the foe
+    p = seg(t, 0.3, 0.7)
+    if p is not None:
+        rng = a.rng('mfshower')
+        for i in range(12):
+            delay = rng.uniform(0, 0.65)
+            q = (p - delay) / 0.35
+            lx = a.tx + rng.uniform(-170, 170) * s
+            ly = ground + rng.uniform(-25, 30) * s
+            sx0, sy0 = rx + rng.uniform(-60, 60) * s, ry
+            if 0 <= q < 1:
+                e = ease_in(q)
+                x, y = lerp(sx0, lx, e), lerp(sy0, ly, e)
+                _mf_meteor(a, x, y, rng.uniform(6, 11) * s, q * 6 + i, 0.9, lx - sx0, ly - sy0, 45 * s, 0.9)
+            elif 1 <= q < 2.2:                            # little impacts that linger
+                u = (q - 1) / 1.2
+                a.ellipse(lx, ly, 50 * s * ease_out(u), 14 * s * ease_out(u), ROCK[1], 200 * (1 - u), 3)
+                a.glow(lx, ly, 30 * s * (1 - u), MF_FIRE[0], 1.0 * (1 - u))
+                a.burst(lx, ly, min(1.0, u * 1.4), 6, 40 * s, ROCK[0], 3 * s, gravity=60 * s,
+                        spread=(math.pi, TAU), shape='square', key=('mfsm', i))
+                if u < 0.15:
+                    a.shake(3)
+
+    # 4. THE METEOR: it comes down, huge, the foe's shadow swelling under it
+    p = seg(t, 0.46, 0.78)
+    if p is not None:
+        e = 0.45 * p + 0.55 * p * p                       # visible the whole way, still speeding up
+        x, y = lerp(ox, a.tx, e), lerp(oy, a.ty, e)
+        r = (30 + 34 * e) * s
+        a.ellipse(a.tx, ground, 220 * s * e, 46 * s * e, BLACK, 150 * e)             # shadow
+        a.ellipse(a.tx, ground, 140 * s * e, 28 * s * e, MF_FIRE[2], 120 * e ** 3)   # ground heating up
+        a.glow(a.tx, ground, 140 * s * e, MF_FIRE[0], 1.2 * e ** 2)
+        # shock cone: air rings peeling off the front
+        for kk in range(3):
+            q = (p * 3 + kk / 3) % 1.0
+            cx, cy = lerp(x, ox, 0.08 * q), lerp(y, oy, 0.08 * q)
+            a.ring(cx, cy, r * (1.2 + 1.4 * q), (255, 220, 180), 140 * (1 - q) * e, 2)
+        _mf_meteor(a, x, y, r, p * 3, 0.6 + 0.4 * e, a.tx - ox, a.ty - oy, (220 + 160 * e) * s)
+        a.burst(x, y, (p * 4) % 1.0, 10, 70 * s, MF_FIRE[1], 3 * s, glow=0.5, shape='streak', key=('mfabl', int(p * 4)))
+        a.tint((255, 120, 50), 90 * e ** 2)
+        a.shake(2 + 8 * e)
+
+    # 5. IMPACT: white-out, a crater blown open, rock thrown sky-high, magma in the cracks
+    p = seg(t, 0.76, 1.0)
+    if p is not None:
+        a.tint((255, 245, 225), 255 * max(0.0, 1 - p / 0.18) ** 1.5)
+        e = ease_out(p)
+        fade = 1 - p
+        # fireball dome
+        for rm, col, al in ((170, MF_FIRE[2], 170), (120, MF_FIRE[0], 210), (70, MF_FIRE[1], 240), (32, WHITE, 255)):
+            a.ellipse(a.tx, ground - 30 * s * e, rm * 2 * s * (0.4 + 0.6 * e), rm * 1.5 * s * (0.4 + 0.6 * e),
+                      col, al * fade ** 1.6)
+        a.glow(a.tx, a.ty, 230 * s, MF_FIRE[1], 2.4 * fade)
+        # god rays punching up out of the crater
+        _il_rays(a, a.tx, ground, 14, 340 * s * e, -math.pi / 2, MF_FIRE[1], 110 * fade, spread=0.025)
+        # ground shockwaves
+        for kk in range(4):
+            q = seg(p, kk * 0.07, 0.6 + kk * 0.1)
+            if q is not None:
+                a.ellipse(a.tx, ground, 90 * s + 560 * s * ease_out(q), 26 * s + 120 * s * ease_out(q),
+                          WHITE if kk == 0 else ROCK[1], 230 * (1 - q), max(2, int(9 * s * (1 - q))))
+        # glowing cracks running out of the crater
+        rng = a.rng('mfcracks')
+        for i in range(12):
+            ang = rng.uniform(0, TAU)
+            pts = [(a.tx, ground)]
+            rr = 0
+            for _ in range(5):
+                rr += rng.uniform(22, 40) * s * ease_out(min(1, p * 2.5))
+                ang += rng.uniform(-0.35, 0.35)
+                pts.append((a.tx + math.cos(ang) * rr, ground + math.sin(ang) * rr * 0.28))
+            a.lines(pts, (40, 25, 20), 255 * fade_late(p, 0.55), max(2, int(6 * s)))
+            a.lines(pts, MF_FIRE[0], 255 * fade_late(p, 0.45), max(1, int(3 * s)))
+            for px, py in pts[1::2]:
+                a.glow(px, py, 16 * s, MF_FIRE[0], 0.8 * fade)
+        # crater rim
+        a.ellipse(a.tx, ground, 170 * s * ease_out(min(1, p * 3)), 40 * s * ease_out(min(1, p * 3)),
+                  MF_CRUST[2], 230 * fade_late(p, 0.6))
+        a.ellipse(a.tx, ground, 110 * s * ease_out(min(1, p * 3)), 22 * s * ease_out(min(1, p * 3)),
+                  MF_FIRE[0], 240 * fade_late(p, 0.5))
+        # debris: big boulders tossed up and falling back, plus dust and embers
+        rng = a.rng('mfboulders')
+        for i in range(9):
+            ang = rng.uniform(math.pi * 1.1, math.pi * 1.9)
+            sp = rng.uniform(180, 340) * s
+            x = a.tx + math.cos(ang) * sp * p
+            y = ground + math.sin(ang) * sp * p * 1.4 + 520 * s * p * p
+            rr = rng.uniform(7, 15) * s
+            a.poly(_rock_poly(x, y, rr, p * 9 + i), MF_CRUST[0], 255 * fade_late(p, 0.7))
+            a.poly(_rock_poly(x, y, rr * 0.5, p * 9 + i + 2), MF_FIRE[0], 230 * fade_late(p, 0.5))
+            a.glow(x, y, rr * 2, MF_FIRE[0], 0.6 * fade)
+        a.burst(a.tx, ground, p, 34, 260 * s, ROCK[1], 12 * s, spread=(math.pi * 0.95, TAU * 1.0),
+                alpha=200, key='mfdust', shrink=False)
+        a.burst(a.tx, ground - 20 * s, p, 40, 300 * s, MF_FIRE[1], 3 * s, shape='streak', glow=0.5, key='mfsparks')
+        a.burst(a.tx, ground, seg(p, 0.2, 1.0), 24, 150 * s, MF_FIRE[0], 2.5 * s, gravity=-160 * s,
+                spread=(math.pi * 1.15, math.pi * 1.85), glow=0.5, key='mfembers')
+        if p < 0.6:
+            a.shake(24 * (1 - p / 0.6))
+
 
 
 CHAIN = ((150, 145, 160), (225, 220, 235), (70, 65, 80))
@@ -5932,6 +6127,7 @@ ANIMATIONS = {
     'Iron Core': anim_iron_core,
     'Momentum': anim_momentum,
     'Crash Impact': anim_crash_impact,
+    'Meteor Fall': anim_meteor_fall,
     'Sand Storm': anim_sand_storm,
     'Chain Rip': anim_chain_rip,
     'Dust Devil': anim_dust_devil,

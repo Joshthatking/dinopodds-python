@@ -16,6 +16,10 @@
   route2        relaxed, quiet lo-fi: electric piano, brushes, ocarina (F major)
   palmport      melodic + crystalline: flute over harp/bell arpeggios, drips (B minor)
   cobalt_cave   ominous but chill: half-time sub-bass groove, dark pad, low e-piano (D minor)
+  rouge_town    chill Japanese lo-fi: koto, shakuhachi, temple block (D minor, in scale)
+                (Rouge Town + Lava Pools)
+  rouge_volcano theatrical: taiko, strings, horns, choir, gong (D phrygian)
+  route6        desert beat: oud, ney flute, darbuka (E hijaz)
 
 Every track is rendered circularly (anything that rings past the end wraps
 back onto the start), so it loops seamlessly with mixer.music.play(-1).
@@ -887,6 +891,317 @@ def make_elder_town():
     save('elder_town', tr.mix, peak=0.6)
 
 
+# ══════════════════════════════════════════════════════════════════════
+# Rouge Town, the Rouge Volcano and Route 6
+# ══════════════════════════════════════════════════════════════════════
+
+def koto(freq, dur=None, seed=0, ring=1.8):
+    """Koto: a bright, twangy plucked string that dies away quickly."""
+    x = guitar(freq, dur=dur, ring=ring, bright=0.9, t60=1.3, seed=seed)
+    t = _t(len(x))
+    return x * (1 + 0.6 * np.exp(-t / 0.03))                # a sharper pluck
+
+
+def shakuhachi(freq, dur, rng, bend=0.6):
+    """Bamboo flute: very breathy, scoops up into each note from below,
+    vibrato only on long notes."""
+    tail = 0.22
+    n = int(RATE * (dur + tail))
+    t = _t(n)
+    scoop = -bend * np.exp(-t / 0.07) / 12                  # semitones -> octaves
+    depth = 0.009 * np.clip((t - 0.45) / 0.4, 0, 1)
+    f = freq * 2 ** scoop * (1 + depth * np.sin(2 * np.pi * 5.0 * t))
+    ph = 2 * np.pi * np.cumsum(f) / RATE
+    x = np.sin(ph) + 0.18 * np.sin(2 * ph) + 0.06 * np.sin(3 * ph)
+    breath = rng.standard_normal(n)
+    for _ in range(3):
+        breath = np.convolve(breath, np.ones(5) / 5, mode='same')
+    x += breath * (0.55 * np.exp(-t / 0.06) + 0.16)          # a puff, then air all the way through
+    return x * _adsr(n, 0.05, dur, tail)
+
+
+def woodblock(freq=900):
+    """Temple block: a hollow knock."""
+    n = int(RATE * 0.12)
+    t = _t(n)
+    return (np.sin(2 * np.pi * freq * t) + 0.4 * np.sin(2 * np.pi * freq * 2.7 * t)) * np.exp(-t / 0.025)
+
+
+def taiko(pitch=55, rng=None, size=1.0):
+    """Big drum: a deep boom that drops in pitch, with the slap of the skin on top."""
+    n = int(RATE * 1.1 * size)
+    t = _t(n)
+    f = pitch * (1 + 0.8 * np.exp(-t / 0.035))
+    ph = 2 * np.pi * np.cumsum(f) / RATE
+    body = np.sin(ph) + 0.35 * np.sin(1.58 * ph) * np.exp(-t / 0.12)
+    rng = rng or np.random.default_rng(3)
+    skin = np.convolve(rng.uniform(-1, 1, n), np.ones(12) / 12, mode='same') * np.exp(-t / 0.02) * 3
+    return (body * np.exp(-t / (0.38 * size)) + skin) * np.clip(t / 0.002, 0, 1)
+
+
+def ka(rng):
+    """Stick on the rim of the drum."""
+    n = int(RATE * 0.06)
+    t = _t(n)
+    return (np.sin(2 * np.pi * 1900 * t) + 0.6 * rng.uniform(-1, 1, n)) * np.exp(-t / 0.012)
+
+
+def strings(freqs, dur, attack=0.35, bright=1.0):
+    """A string section: bowed, many slightly-out-of-tune players, slow vibrato."""
+    n = int(RATE * (dur + 0.5))
+    t = _t(n)
+    vib = 1 + 0.004 * np.clip((t - 0.3) / 0.3, 0, 1) * np.sin(2 * np.pi * 5.4 * t)
+    x = np.zeros(n)
+    for f0 in freqs:
+        for d in (-0.004, 0.0, 0.0035):
+            ph = 2 * np.pi * np.cumsum(f0 * (1 + d) * vib) / RATE
+            for k in range(1, 8):
+                x += np.sin(k * ph) / k ** (1.6 - 0.4 * bright)
+    x /= max(1, len(freqs) * 3 * 2)
+    return x * _adsr(n, attack, dur, 0.5)
+
+
+def brass(freq, dur):
+    """Horns: scoop in, the tone opening up as the note swells."""
+    n = int(RATE * (dur + 0.3))
+    t = _t(n)
+    f = freq * 2 ** (-0.25 * np.exp(-t / 0.05) / 12)
+    ph = 2 * np.pi * np.cumsum(f) / RATE
+    open_ = np.clip(t / 0.18, 0, 1)
+    x = np.zeros(n)
+    for k in range(1, 10):
+        x += np.sin(k * ph) / k * np.exp(-k * (0.55 - 0.35 * open_))
+    return x * _adsr(n, 0.04, dur, 0.3) * (0.8 + 0.2 * open_)
+
+
+def gong(rng=None, base=64.0, dur=6.0):
+    n = int(RATE * dur)
+    t = _t(n)
+    x = np.zeros(n)
+    for mult, amp, dec in ((1.0, 1.0, 3.5), (1.47, 0.6, 2.6), (2.02, 0.5, 2.0), (2.64, 0.35, 1.6),
+                           (3.41, 0.25, 1.2), (4.9, 0.15, 0.8)):
+        wob = 1 + 0.002 * np.sin(2 * np.pi * 0.7 * t)
+        x += amp * np.sin(2 * np.pi * np.cumsum(base * mult * wob) / RATE) * np.exp(-t / dec)
+    swell = np.clip(t / 0.03, 0, 1) * (1 + 0.5 * np.sin(np.pi * np.clip(t / 1.2, 0, 1)))
+    return x * swell
+
+
+def oud(freq, dur=None, seed=0):
+    """Fretless lute: plucked, darker and woodier than the koto."""
+    return guitar(freq, dur=dur, ring=1.4, bright=0.55, t60=1.1, seed=seed)
+
+
+def doum():
+    """Darbuka 'doum': the low middle of the drum."""
+    n = int(RATE * 0.4)
+    t = _t(n)
+    f = 92 * (1 + 0.5 * np.exp(-t / 0.02))
+    return np.sin(2 * np.pi * np.cumsum(f) / RATE) * np.exp(-t / 0.13)
+
+
+def tek(rng):
+    """Darbuka 'tek': the bright edge of the drum."""
+    n = int(RATE * 0.07)
+    t = _t(n)
+    noise = rng.uniform(-1, 1, n)
+    noise -= np.convolve(noise, np.ones(4) / 4, mode='same')
+    return (0.6 * np.sin(2 * np.pi * 1450 * t) + noise) * np.exp(-t / 0.014)
+
+
+def whoosh(rng, dur=2.2):
+    """Wind blowing sand across the dunes."""
+    n = int(RATE * dur)
+    x = rng.uniform(-1, 1, n)
+    for w in (30, 12):
+        x = np.convolve(x, np.ones(w) / w, mode='same')
+    return x * np.sin(np.pi * _t(n) / dur) ** 2 * 6
+
+
+# ── Rouge Town + Lava Pools: chill Japanese lo-fi (D minor / in scale, 78 BPM) ──
+
+def make_rouge_town():
+    tr = Track(bpm=78, bars=16, seed=21)
+    loop = [(50, 'min7', 4), (46, 'maj7', 4), (43, 'min7', 4), (45, 'sus', 4)]     # Dm7 Bbmaj7 Gm7 Asus
+    prog = loop * 4
+    riffs = {50: [62, 69, 74, 69, 72, 69, 67, 69], 46: [58, 65, 70, 69, 70, 74, 69, 65],
+             43: [55, 62, 67, 70, 69, 67, 62, 63], 45: [57, 64, 69, 67, 64, 62, 63, 62]}
+    seed = 100
+    for bar, (start, root, iv, beats) in enumerate(tr.chords(prog)):
+        tr.add(pad([midi_hz(root + 12 + i) for i in iv], beats * tr.beat, attack=1.2, bright=0.08), start, 0.14)
+        # the koto: a lazy pentatonic figure, sparser in the first bars
+        for e, note in enumerate(riffs[root]):
+            if bar < 2 and e % 2:
+                continue
+            seed += 1
+            tr.add(koto(midi_hz(note), seed=seed), start + e * 0.5 + (0.04 if e % 2 else 0), 0.13 if e % 2 else 0.17)
+        tr.add(bass(midi_hz(root - 12), 2.4 * tr.beat), start, 0.3)
+        tr.add(bass(midi_hz(root - 12 + 7), 0.9 * tr.beat), start + 2.5, 0.18)
+        # half-time lo-fi beat with a temple block
+        tr.add(soft_kick(), start, 0.36)
+        tr.add(soft_kick(), start + 2.5, 0.2)
+        tr.add(brush(tr.rng), start + 2, 0.16)
+        for h in range(8):
+            tr.add(hat(tr.rng, 0.03), start + h * 0.5 + (0.09 if h % 2 else 0), 0.02 if h % 2 else 0.032)
+        if bar % 2:
+            tr.add(woodblock(980), start + 3.5, 0.07)
+            tr.add(woodblock(760), start + 3.75, 0.05)
+    flute_a = [
+        [(74, 2), (72, 1), (69, 1)],                  # Dm7
+        [(70, 3), (None, 1)],                         # Bbmaj7
+        [(67, 1.5), (69, 0.5), (70, 1), (67, 1)],     # Gm7
+        [(69, 4)],                                    # Asus
+    ]
+    flute_b = [
+        [(74, 1), (77, 1), (79, 2)],
+        [(77, 1.5), (74, 0.5), (70, 2)],
+        [(72, 1), (70, 1), (67, 1), (63, 1)],         # the in scale's flat second
+        [(62, 4)],
+    ]
+    flute_c = [
+        [(81, 2), (79, 1), (77, 1)],
+        [(74, 3), (None, 1)],
+        [(72, 1.5), (70, 0.5), (67, 1), (69, 1)],
+        [(62, 4)],
+    ]
+    rng = np.random.default_rng(22)
+    tr.melody(flute_a, shakuhachi, 0.2, start_bar=4, rng=rng)
+    tr.melody(flute_b, shakuhachi, 0.2, start_bar=8, rng=rng)
+    tr.melody(flute_c, shakuhachi, 0.2, start_bar=12, rng=rng)
+    for _ in range(14):                               # wind chimes now and then
+        tr.add(glass_bell(midi_hz(rng.choice([86, 87, 91, 93, 96])), decay=1.4), rng.uniform(0, 64), rng.uniform(0.025, 0.045))
+    tr.echo(((0.38, 0.22), (0.77, 0.12), (1.15, 0.06)))
+    tr.lowpass(4)
+    save('rouge_town', tr.mix, peak=0.55)
+
+
+# ── Rouge Volcano: theatrical — taiko, strings, horns, choir (D phrygian, 84 BPM) ──
+
+def make_rouge_volcano():
+    tr = Track(bpm=84, bars=16, seed=31)
+    chords = ['Dm', 'Eb', 'Dm', 'C', 'Dm', 'Eb', 'Dm', 'C', 'Bb', 'C', 'Dm', 'Dm', 'Gm', 'Eb', 'Bb', 'A']
+    shape = {'Dm': (50, 'min'), 'Eb': (51, 'maj'), 'C': (48, 'maj'), 'Bb': (46, 'maj'),
+             'Gm': (43, 'min'), 'A': (45, 'maj')}
+    rng = np.random.default_rng(32)
+    seed = 300
+    for bar, ch in enumerate(chords):
+        o = bar * 4
+        root, q = shape[ch]
+        iv = QUALITY[q]
+        # choir / string bed all the way through, swelling in the climax
+        tr.add(strings([midi_hz(root + 12 + i) for i in iv], 4 * tr.beat, attack=0.6, bright=0.4), o,
+               0.16 if bar < 12 else 0.22)
+        tr.add(pad([midi_hz(root + 24 + i) for i in iv], 4 * tr.beat, attack=1.0, bright=0.15), o, 0.08)
+        if bar < 4:
+            # opening: a drone, lone drum strokes and a koto tremolo, building
+            tr.add(taiko(48, rng, 1.4), o, 0.55)
+            if bar == 3:
+                for k in range(8):                     # doko-doko into the main section
+                    tr.add(taiko(62, rng, 0.6), o + 2 + k * 0.25, 0.18 + 0.04 * k)
+            for k in range(16):
+                seed += 1
+                tr.add(koto(midi_hz(root + 24 + iv[k // 4 % 3]), seed=seed, ring=0.8), o + k * 0.25,
+                       0.04 + 0.03 * (bar / 3) * (k / 16))
+            continue
+        # low strings: a driving eighth-note ostinato that leans on the flat second
+        s2 = 1 if ch in ('Dm', 'A') else 2
+        for e, semis in enumerate([0, 0, s2, 0, -2, 0, s2, 0]):
+            tr.add(strings([midi_hz(root - 12 + semis)], 0.45 * tr.beat, attack=0.02, bright=0.8), o + e * 0.5,
+                   0.17 if e % 2 == 0 else 0.12)
+        # taiko groove: don . don-don . ka don doko
+        for b, size, g in ((0, 1.2, 0.6), (1.5, 0.8, 0.35), (2, 1.0, 0.5), (3, 1.0, 0.45),
+                           (3.5, 0.6, 0.25), (3.75, 0.6, 0.28)):
+            tr.add(taiko(52 if size > 0.9 else 64, rng, size), o + b, g)
+        tr.add(ka(rng), o + 2.75, 0.12)
+        tr.add(ka(rng), o + 1, 0.08)
+        if bar >= 12:                                  # climax: the bigger drums double up
+            for b in (0.5, 2.5):
+                tr.add(taiko(46, rng, 1.3), o + b, 0.35)
+    # horns: the theme, bars 5-12
+    horns = [
+        [(62, 1), (65, 1), (69, 2)],                   # Dm
+        [(70, 1.5), (69, 0.5), (67, 1), (63, 1)],      # Eb
+        [(65, 1), (67, 1), (69, 1), (72, 1)],          # Dm
+        [(72, 3), (None, 1)],                          # C
+        [(74, 1.5), (72, 0.5), (70, 1), (69, 1)],      # Bb
+        [(67, 1), (69, 1), (72, 2)],                   # C
+        [(74, 2), (75, 1), (74, 1)],                   # Dm (flat second, Japanese colour)
+        [(69, 4)],                                     # Dm
+    ]
+    tr.melody(horns, brass, 0.2, start_bar=4)
+    tr.melody(horns, brass, 0.1, start_bar=4, transpose=-12)
+    # climax, bars 13-16: strings and shakuhachi up high, the horns answering below
+    peak = [
+        [(79, 2), (77, 1), (74, 1)],                   # Gm
+        [(75, 2), (74, 1), (70, 1)],                   # Eb
+        [(74, 1), (77, 1), (82, 2)],                   # Bb
+        [(81, 3), (None, 1)],                          # A — pulling back round to Dm
+    ]
+    tr.melody(peak, lambda f, d: strings([f], d, attack=0.15, bright=1.0), 0.28, start_bar=12)
+    tr.melody(peak, shakuhachi, 0.16, start_bar=12, rng=rng, bend=0.9)
+    tr.melody([[(62, 2), (65, 2)], [(63, 4)], [(58, 2), (62, 2)], [(61, 4)]], brass, 0.14, start_bar=12)
+    tr.add(gong(rng), 48, 0.35)                        # the gong opens the climax
+    tr.add(gong(rng, base=58), 16, 0.18)               # and the theme
+    tr.add(crash(rng), 32, 0.12)
+    tr.add(swell_boom(2.4), 64 - 2.4 / tr.beat, 0.25)  # a swell back into the top of the loop
+    tr.echo(((0.36, 0.24), (0.72, 0.15), (1.1, 0.08), (1.7, 0.04)))   # a big hall
+    tr.lowpass(3)
+    save('rouge_volcano', tr.mix, peak=0.7)
+
+
+# ── Route 6: a desert beat — oud, ney flute, darbuka (E hijaz, 96 BPM) ──
+
+def make_route6():
+    tr = Track(bpm=96, bars=16, seed=41)
+    loop = [(52, 'maj', 4), (53, 'maj', 4), (50, 'min', 4), (52, 'maj', 4)]          # E F Dm E (the hijaz cadence)
+    prog = loop * 4
+    riffs = {52: [64, 65, 68, 69, 71, 69, 68, 65], 53: [65, 69, 72, 71, 69, 68, 69, 65],
+             50: [62, 65, 69, 68, 65, 64, 65, 62]}
+    rng = np.random.default_rng(42)
+    seed = 500
+    for bar, (start, root, iv, beats) in enumerate(tr.chords(prog)):
+        # a low E drone under everything
+        tr.add(pad([midi_hz(40), midi_hz(47)], beats * tr.beat, attack=0.5, bright=0.2), start, 0.12)
+        # the oud riff, then answered an octave up in the second half
+        for e, note in enumerate(riffs[root]):
+            seed += 1
+            tr.add(oud(midi_hz(note - 12), seed=seed), start + e * 0.5 + (0.03 if e % 2 else 0), 0.2 if e % 2 == 0 else 0.15)
+            if bar >= 8 and e in (0, 3, 6):
+                seed += 1
+                tr.add(koto(midi_hz(note), seed=seed, ring=1.0), start + e * 0.5, 0.07)
+        # maqsum: doum tek . tek doum . tek .
+        for b, kind in ((0, 'D'), (0.5, 'T'), (1.5, 'T'), (2, 'D'), (3, 'T'), (3.5, 'T')):
+            if kind == 'D':
+                tr.add(doum(), start + b, 0.55)
+                tr.add(sub_bass(midi_hz(root - 24 if root > 51 else root - 12), 0.8 * tr.beat), start + b, 0.35)
+            else:
+                tr.add(tek(rng), start + b, 0.2)
+        for k in range(16):                            # riq jingles and little tek fills
+            if k % 2 or rng.random() < 0.25:
+                tr.add(hat(rng, 0.05), start + k * 0.25, 0.03 if k % 2 else 0.02)
+        if bar % 4 == 3:
+            for k in (3.25, 3.5, 3.75):
+                tr.add(tek(rng), start + k, 0.12)
+            tr.add(whoosh(rng), start + 1.5, 0.05)
+    ney_a = [
+        [(76, 1.5), (77, 0.5), (80, 1), (77, 1)],      # E
+        [(76, 2), (None, 0.5), (74, 0.5), (72, 1)],    # F
+        [(74, 1), (72, 1), (71, 1), (69, 1)],          # Dm
+        [(65, 1), (68, 1), (64, 2)],                   # E
+    ]
+    ney_b = [
+        [(83, 1.5), (81, 0.5), (80, 1), (77, 1)],
+        [(81, 2), (80, 1), (77, 1)],
+        [(77, 1), (76, 1), (74, 1), (72, 1)],
+        [(71, 1), (68, 1), (64, 2)],
+    ]
+    tr.melody(ney_a, shakuhachi, 0.2, start_bar=4, rng=rng, bend=0.35)
+    tr.melody(ney_b, shakuhachi, 0.2, start_bar=12, rng=rng, bend=0.35)
+    tr.melody(ney_b, lambda f, d: glass_bell(f, decay=0.7), 0.03, start_bar=12, transpose=12)
+    tr.echo(((0.31, 0.16), (0.62, 0.08)))
+    tr.lowpass(3)
+    save('route6', tr.mix, peak=0.6)
+
+
 def save(name, x, peak):
     x = x / (np.max(np.abs(x)) or 1) * peak
     data = (np.clip(x, -1, 1) * 32767).astype('<i2')
@@ -913,6 +1228,9 @@ TRACKS = {
     'palmport': make_palmport,
     'cobalt_cave': make_cobalt_cave,
     'elder_town': make_elder_town,
+    'rouge_town': make_rouge_town,
+    'rouge_volcano': make_rouge_volcano,
+    'route6': make_route6,
 }
 
 if __name__ == '__main__':

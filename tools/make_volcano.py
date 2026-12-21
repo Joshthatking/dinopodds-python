@@ -118,6 +118,7 @@ def torii(w, h):
 
 
 # ── the mountain seen from town ──────────────────────────────────────────
+FOOT_LAVA = (136 - 13 - 0.54 * 124, 136 + 15 + 0.60 * 124)   # px where the two streams leave the foot
 
 def outside():
     W, H = 17 * T, 9 * T
@@ -138,12 +139,13 @@ def outside():
     v = 3.0 + 2.2 * fbm(x / 6, y / 3, 31, 3) + (1 - rim) * 1.6
     rgb = np.where(((rim < 0.72) & (y > 14))[..., None], pick(LAVA, v), rgb)
     body |= (rim < 1.25)
-    # lava running down
-    for x0, drift, y1, seed in ((-13, -0.46, 104, 5), (15, 0.60, 122, 6), (2, 0.1, 58, 7), (24, 0.95, 84, 8)):
-        mid = x0 + drift * (y - 20) + 5 * noise(y / 13, y * 0 + seed, 50 + seed)
-        wide = 2.4 * (1 - (y - 18) / (y1 - 18)) + 1.0
+    # lava running down; the two big streams run off the foot onto the ground
+    # (into the pools tools/make_lava_pools.py puts in ROUGE_TOWN4 below them)
+    for x0, drift, y1, seed in ((-13, -0.54, H, 5), (15, 0.60, H, 6), (2, 0.1, 58, 7), (24, 0.95, 84, 8)):
+        mid = x0 + drift * (y - 20) + 5 * noise(y / 13, y * 0 + seed, 50 + seed) * np.clip((H - 6 - y) / 20, 0, 1)
+        wide = 2.4 * (1 - (y - 18) / (y1 - 18)) + 1.0 if y1 < H else 1.7 + 0.9 * smooth(H - 30, H, y)
         dist = np.abs(u - mid) / np.maximum(wide, 0.1)
-        on = (y > 18) & (y < y1) & body
+        on = (y > 18) & (y < y1) & (body | (y1 == H) & (y > H - 12))
         rgb = np.where((on & (dist < 1.8))[..., None], LAVA[0], rgb)
         rgb = np.where((on & (dist < 1.1))[..., None], LAVA[3], rgb)
         rgb = np.where((on & (dist < 0.5))[..., None], LAVA[5], rgb)
@@ -167,7 +169,7 @@ def outside():
     # boulders along the foot
     spots, px = [], 4
     while px < 270:
-        if not 114 < px < 158:
+        if not 114 < px < 158 and min(abs(px - FOOT_LAVA[0]), abs(px - FOOT_LAVA[1])) > 9:
             spots.append((H - 5 - rng.randint(0, 5), px, rng.choice((3, 4, 5, 6, 8, 9))))
         px += rng.randint(7, 17)
     for py, px, r in sorted(spots):

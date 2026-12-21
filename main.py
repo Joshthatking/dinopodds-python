@@ -507,8 +507,19 @@ if __name__ == '__main__':
 # Stat adjustments, Vanessa Team change
 # Lava Pools area with spawns
 
-# need to finish malmallow helping boulder crash event and xander pseudo legendary egg - for drafyton
-# add another malmallow double battle and a test battle against xander (going easy on you) before the egg is given, after rock destroyed
+#12/20
+# Route6_1
+# Finishing Rouge Town
+# Add music for Route 5, Route 6, and the volcano - theatrical japanese, Rouge Town - japanese chill theme
+# Need to make lifesteal moves better - 25% of your total HP
+# 6 dinos in party
+# fixed glitch catch spot in corn maze water 6
+
+
+
+# Need to remove move spam from all dinos
+# Make dinos do more damage early game less late game
+
 
 #IDEAS FULL GAME
 # Add a new cute dino that when evolves is majestic and powerful

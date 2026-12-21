@@ -4,6 +4,8 @@
     assets/TILESET/rouge_lava_props.png/.txt    things standing about (with rouge_volcano_props)
     assets/SCREENS/lava_encounter.png           battle background
     assets/MAPS/LAVA_POOLS1-4.tmx               only if missing (or --map)
+    assets/TILESET/rouge_town4_lava.png/.tsx    the pools at the volcano's foot,
+                                                put into ROUGE_TOWN4's Tile Layer 2
 
     dino\\Scripts\\python.exe tools/make_lava_pools.py [--map] [--preview out.png]
 
@@ -395,6 +397,121 @@ def write_maps(layer1, layer2, props):
             f.write('\n'.join(out + [' </objectgroup>', '</map>', '']))
 
 
+# ── pools at the foot of the volcano, in ROUGE_TOWN4 ─────────────────────
+# Fed by the two streams that run off the mountain (make_volcano.FOOT_LAVA).
+FOOT_POOLS = ((3.4, 10.0, 1.6, 0.85, 21), (14.4, 10.1, 1.9, 0.9, 22))
+FOOT_STREAMS = (([(3.7, 8.7), (3.6, 9.3), (3.5, 9.7)], 0.30), ([(14.1, 8.7), (14.2, 9.3), (14.3, 9.7)], 0.30))
+TOWN4 = os.path.join(MAPS, 'ROUGE_TOWN4.tmx')
+FOOT_NAME = 'rouge_town4_lava'
+
+
+def foot_pools():
+    W, H = 20 * T, 15 * T
+    yy, xx = np.mgrid[0:H, 0:W].astype(float)
+    x, y = (xx + 0.5) / T, (yy + 0.5) / T
+    pool = np.full(x.shape, 9.0)
+    for cx, cy, rx, ry, s in FOOT_POOLS:
+        wob = 0.2 * fbm(x / 1.4 + s * 7, y / 1.4, 410 + s, 3)
+        pool = np.minimum(pool, np.sqrt(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2) + wob)
+    for pts, w in FOOT_STREAMS:
+        pool = np.minimum(pool, line_dist(x, y, pts) / w)
+    hgt = fbm(x / 2.4, y / 2.4, 451, 5) * 2.2
+    gy, gx = np.gradient(hgt)
+    light = -(gx + gy) * 9
+    rgb = np.zeros((H, W, 3))
+    lip = pool < 1.32
+    rgb = np.where(lip[..., None], pick(ROCK, 2.4 + light * 0.8 + noise(x * 3, y * 3, 501) * 0.9), rgb)
+    rgb = np.where((lip & (pool > 1.22))[..., None], ROCK[0], rgb)
+    rgb = np.where((lip & (pool < 1.1))[..., None], np.array((122, 40, 30)), rgb)
+    lava = pool < 1.0
+    alpha = np.where(lip, 255, 0)
+    frames = []
+    for i in range(FRAMES):
+        f = np.where(lava[..., None], lava_colour(x * 0.9, y * 0.9, math.tau * i / FRAMES), rgb)
+        f = np.where((lava & (pool > 0.86))[..., None], LAVA[4], f)
+        frames.append(np.dstack([f, alpha]).astype(np.uint8))
+    tiles, anim, solid, cells, index = [], {}, set(), {}, {}
+    for ty in range(15):
+        for tx in range(20):
+            sl = (slice(ty * T, ty * T + T), slice(tx * T, tx * T + T))
+            if not alpha[sl].any():
+                continue
+            imgs = [f[sl].copy() for f in frames] if lava[sl].any() else [frames[0][sl].copy()]
+            hard = lip[sl].mean() > 0.4
+            key = (hard,) + tuple(i.tobytes() for i in imgs)
+            if key not in index:
+                index[key] = len(tiles)
+                tiles.append(imgs[0])
+                if len(imgs) > 1:
+                    anim[index[key]] = imgs
+                if hard:
+                    solid.add(index[key])
+            cells[(tx, ty)] = index[key]
+    extra = {}
+    for i, imgs in anim.items():
+        extra[i] = []
+        for img in imgs[1:]:
+            extra[i].append(len(tiles))
+            tiles.append(img)
+    cols = 8
+    rows = (len(tiles) + cols - 1) // cols
+    sheet = np.zeros((rows * T, cols * T, 4), np.uint8)
+    for i, img in enumerate(tiles):
+        sheet[(i // cols) * T:(i // cols) * T + T, (i % cols) * T:(i % cols) * T + T] = img
+    Image.fromarray(sheet, 'RGBA').resize((cols * 32, rows * 32), Image.NEAREST).save(
+        os.path.join(TILES, FOOT_NAME + '.png'))
+    out = ['<?xml version="1.0" encoding="UTF-8"?>',
+           f'<tileset version="1.10" tiledversion="1.12.2" name="{FOOT_NAME}" tilewidth="32" tileheight="32" '
+           f'tilecount="{cols * rows}" columns="{cols}">',
+           f' <image source="{FOOT_NAME}.png" width="{cols * 32}" height="{rows * 32}"/>']
+    for i in sorted(solid | set(extra)):
+        out.append(f' <tile id="{i}">')
+        if i in solid:
+            out += ['  <properties>', '   <property name="collision" type="bool" value="true"/>', '  </properties>']
+        if i in extra:
+            out.append('  <animation>')
+            out += [f'   <frame tileid="{f}" duration="{FRAME_MS}"/>' for f in [i] + extra[i]]
+            out.append('  </animation>')
+        out.append(' </tile>')
+    with open(os.path.join(TILES, FOOT_NAME + '.tsx'), 'w', newline='\n') as f:
+        f.write('\n'.join(out + ['</tileset>', '']))
+    put_in_town4(cells, cols * rows)
+
+
+def put_in_town4(cells, count):
+    """Add the tileset to ROUGE_TOWN4.tmx (once) and the pools to its Tile
+    Layer 2, on cells that layer has free (or already had pools on)."""
+    import re
+    with open(TOWN4, encoding='utf-8', newline='') as f:
+        text = f.read()
+    nl = '\r\n' if '\r\n' in text else '\n'
+    ref = re.search(r'<tileset firstgid="(\d+)" source="\.\./TILESET/' + FOOT_NAME + r'\.tsx"/>', text)
+    if ref:
+        first = int(ref.group(1))
+    else:
+        first = 1
+        for g, src in re.findall(r'<tileset firstgid="(\d+)" source="\.\./TILESET/([^"]+)"/>', text):
+            with open(os.path.join(TILES, src), encoding='utf-8') as f:
+                first = max(first, int(g) + int(re.search(r'tilecount="(\d+)"', f.read()).group(1)))
+        last = list(re.finditer(r'<tileset [^>]*/>', text))[-1]
+        text = text[:last.end()] + nl + f' <tileset firstgid="{first}" source="../TILESET/{FOOT_NAME}.tsx"/>' + text[last.end():]
+    m = re.search(r'(<layer id="\d+" name="Tile Layer 2"[^>]*>\s*<data encoding="csv">)(.*?)(</data>)', text, re.S)
+    rows = [[int(v) for v in r.split(',') if v.strip()] for r in m.group(2).strip().splitlines()]
+    mine = range(first, first + max(count, 400))
+    for row in rows:                                   # take out the old pools first
+        for i, v in enumerate(row):
+            if v in mine:
+                row[i] = 0
+    for (tx, ty), i in cells.items():
+        if rows[ty][tx] == 0:
+            rows[ty][tx] = first + i
+    data = nl + (',' + nl).join(','.join(str(v) for v in r) for r in rows) + nl
+    text = text[:m.start(2)] + data + text[m.end(2):]
+    with open(TOWN4, 'w', encoding='utf-8', newline='') as f:
+        f.write(text)
+    print(f'{len(cells)} pool tiles in ROUGE_TOWN4 (tileset from gid {first})')
+
+
 # ── battle background ────────────────────────────────────────────────────
 
 def battle_bg():
@@ -424,6 +541,7 @@ if __name__ == '__main__':
     l1, l2, pr = build(pv)
     props_sheet()
     battle_bg()
+    foot_pools()
     if '--map' in sys.argv or not os.path.exists(os.path.join(MAPS, CHUNKS[0][0])):
         write_maps(l1, l2, pr)
         print('maps written')

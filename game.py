@@ -81,6 +81,12 @@ AREA_MUSIC = [
     ('LOST_REGION.world', 'TOWN2_4', None),                                               # Episc Chateau grounds: silent (haunted)
     ('LOST_REGION.world', 'TOWN2', os.path.join(_MUSIC, 'elder_town.wav')),              # Elder Town: TOWN2_1/2/3, TOWN2_BLOCK
     ('COBALT_CAVE.world', None, os.path.join(_MUSIC, 'cobalt_cave.wav')),
+    ('LOST_REGION.world', 'ROUTE5', os.path.join(_MUSIC, 'palmport.wav')),               # ROUTE5_1 .. 9: Palm Port's tune carries on
+    ('LOST_REGION.world', 'ROUTE6', os.path.join(_MUSIC, 'route6.wav')),                 # ROUTE6_1: desert beat
+    ('LOST_REGION.world', 'ROUGE', os.path.join(_MUSIC, 'rouge_town.wav')),              # ROUGE_TOWN1-5, ROUGE_BLOCK1-5
+    ('LOST_REGION.world', 'LAVA_POOLS', os.path.join(_MUSIC, 'rouge_town.wav')),         # LAVA_POOLS1-4
+    ('ROUGE_VOLCANO.tmx', None, os.path.join(_MUSIC, 'rouge_volcano.wav')),
+    ('ROUGE_CAVE.world', None, os.path.join(_MUSIC, 'cobalt_cave.wav')),
     ('DINOCENTER.tmx', None, os.path.join(_MUSIC, 'dc.wav')),                           # every town's DinoCenter
     ('LUNAR_PLANET.tmx', None, os.path.join(_MUSIC, 'spacial.wav')),
     ('SOLAR_PLANET.tmx', None, os.path.join(_MUSIC, 'spacial.wav')),
@@ -189,13 +195,13 @@ class Game:
         # Dino frames & images
         self.dino_frames = {}
         for base in ("Vusion", "Anemamace", "Corlave", "Creuw", "Luna", "Prowscar", "Floravel", "Bullicorn", "Netaslam", "Netyrant", "Sortle", "Sharktastrophe", "Magnecrab", "Volkit", "Drafyton", "Auraliz", "Voltzbee", "Teamtwood", "Tygraflare", "Bouldava", "Ghoulflame", "Scarecrux", "Palidian", "Rockull", "Prickly", "Cyflactus", "Gourdecrux", "Rhysnow", "Seasoo", "Chomper", "Cobaltion", "Roxer", "Skolt", "Frostle", "Typhoonray", "Rhinecicle", "Celestreeyl", "Sharka", "Deimo", "VY", "Stormulus", "Lavaleo", "Pectura", "Ghoslink", "Browler", "Scarlust", "Relucturen", "Malmallow", "Mallowking", "Frynx", "Crystalynx", "Mayvoid",
-                     "Bullu", "Voltzqueen", "Forestwood", "Tridacian", "Gartunis", "Auralizer", "Draxolotyl", "Typhantom", "Ghoulmage", "Laviathan", "Volem", "Drafy"):
+                     "Bullu", "Voltzqueen", "Forestwood", "Tridacian", "Gartunis", "Auralizer", "Draxolotyl", "Typhantom", "Ghoulmage", "Laviathan", "Volem", "Drafy", "Tempestulos"):
             img1 = pygame.image.load(config.ENCOUNTER_DINOS_PATHS[base]).convert_alpha()
             img2 = pygame.image.load(config.ENCOUNTER_DINOS_PATHS[base + "2"]).convert_alpha()
             self.dino_frames[base] = [img1, img2]
 
         self.active_dino_index = 0
-        self.PARTY_LIMIT = 5
+        self.PARTY_LIMIT = 6
         self.box_dinos = []
         self.player_dino_images = {}        # back sprite — battle only
         self.player_dino_front_images = {}  # front sprite — party/UI
@@ -1429,10 +1435,10 @@ class Game:
             user['hp'] -= recoil_amt
             msgs.append(f"{user['name']} took {recoil_amt} recoil damage!")
             return msgs
-        if ability['kind'] == 'drain':   # lifesteal: heal a share of the damage dealt
+        if ability['kind'] == 'drain':   # lifesteal: on a hit, heal a share of the user's max HP
             if dmg <= 0 or user['hp'] <= 0:
                 return msgs
-            healed = min(max(1, int(dmg * ability['percent'] / 100)), user['max_hp'] - user['hp'])
+            healed = min(max(1, int(user['max_hp'] * ability['percent'] / 100)), user['max_hp'] - user['hp'])
             if healed > 0:
                 user['hp'] += healed
                 msgs.append(f"{user['name']} drained {healed} HP from {target['name']}!")
@@ -1693,6 +1699,8 @@ class Game:
                     self._storms_ticked = True
                     self._double_turn_end()
                     return
+                if self._settle_recoil_faints():
+                    return
                 self.message_box.queue_messages(["What will you do?"], wait_for_input=True)
                 return
             kind, dino, slot = ticks[i]
@@ -1730,8 +1738,29 @@ class Game:
             self._turn_end_owed = False
             self._end_turn(msgs)
         else:
+            if self._settle_recoil_faints(list(msgs) + self._take_linger_msgs()):
+                return
             self.message_box.queue_messages(list(msgs) + self._take_linger_msgs() + ["What will you do?"],
                                             wait_for_input=True)
+
+    def _settle_recoil_faints(self, msgs=()):
+        """Single battle, right before "What will you do?": a recoil move can
+        knock out its own user in the same hit that KOs the other side, and
+        only one of those faints goes through the normal flow. Catch the
+        other one here (enemy first, so a win ends the battle) instead of
+        leaving a 0-HP dino on the field. Returns True if it took over."""
+        if self.is_double_battle or 'encounter' not in self.state_stack:
+            return False
+        enemy = self.enemy_dino
+        mine = self.player_dinos[self.active_dino_index] if self.player_dinos else None
+        if enemy and enemy.get('hp', 0) <= 0:
+            self._handle_enemy_faint(enemy, mine or enemy, list(msgs) or [f"{enemy['name']} is out of strength!"])
+            return True
+        if mine and mine.get('hp', 0) <= 0:
+            self._turn_end_owed = False
+            self._handle_player_faint(mine, list(msgs) or [f"{mine['name']} is out of strength!"])
+            return True
+        return False
 
     def _storm_ko(self, dino, slot, lines):
         """Single battle: a storm tick just knocked `dino` out — route it
@@ -2010,6 +2039,10 @@ class Game:
         and battles fought while surfing in the overworld get the water one."""
         if self.current_world_file in ('COBALT_CAVE.world', 'ROUGE_CAVE.world', 'Xander_Cave.world'):
             return config.CAVE_ENCOUNTER_BG_PATH
+        if self._cobaltion_battle:                      # Cobaltion (Shadow HQ): a cave, like its home
+            return config.CAVE_ENCOUNTER_BG_PATH
+        if self.current_world_file == 'GYM3.tmx':       # the water gym: every trainer + Sam
+            return config.WATER_ENCOUNTER_BG_PATH
         if self.current_world_file == 'HORIZON_CAVE.world':
             return config.HORIZON_ENCOUNTER_BG_PATH
         if self.current_world_file == 'LUNAR_PLANET.tmx':
@@ -6861,6 +6894,7 @@ class Game:
                 "Jet, go stop the dark energy pulsing from that ancient creature",
                 "I can fill you in on whats going on after",
                 "Meet me in Palm Port after this is taken care of",
+                "We will be at the Surf Shack",
                 "oh... you might need this",
             ]),
             wait_for_input=True,
@@ -11550,6 +11584,10 @@ class Game:
             def then_player():
                 p = self.player_dinos[self.active_dino_index]
                 if p.get('hp', 0) <= 0:
+                    return
+                if self.enemy_dino.get('hp', 0) <= 0:      # it knocked itself out with recoil
+                    self._turn_end_owed = True
+                    self._handle_enemy_faint(self.enemy_dino, p, [f"{self.enemy_dino['name']} is out of strength!"])
                     return
                 if random.random() * 100 > acc:
                     self._end_turn([f"{p['name']} used {move_name}!", "But it missed!"])

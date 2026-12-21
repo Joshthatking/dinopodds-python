@@ -65,6 +65,7 @@ DINOS = {
     'Typhoonray':     ('glide', 37, dict(right=True)),
     'Typhantom':      ('glide', 42, {}),
     'Stormulus':      ('hover', 37, dict(wave=1.6, front=True)),
+    'Tempestulos':    ('hover', 44, dict(wave=1.8, sway=1.2, front=True)),
     'Skolt':          ('walk', 37, dict(sway=2.0)),
     'Roxer':          ('walk', 37, dict(front=True)),
     'Rockull':        ('walk', 42, dict(front=True, heavy=True)),

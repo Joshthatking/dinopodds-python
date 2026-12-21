@@ -13,7 +13,7 @@ STAT_STAGE_MULT = {
 # on-screen "gained X XP" messages, so the two can't drift apart again.
 ACTIVE_XP_MULT_SOLO  = 2.0   # active dino's multiplier when it's the only one alive
 ACTIVE_XP_MULT_PARTY = 1.5   # active dino's multiplier when others are alive too
-BENCH_XP_MULT = {2: 1.0, 3: 0.9, 4: 0.7, 5: 0.5}
+BENCH_XP_MULT = {2: 1.0, 3: 0.9, 4: 0.7, 5: 0.5, 6: 0.4}
 
 # Objectives notepad (i menu -> Objectives). Each row is
 # (id, label before completion, label once completed, story flags).
@@ -897,39 +897,40 @@ DINODEX_DATA = {
     'Typhoonray': {'number': 29, 'desc': "A massive stingray that creates powerful winds with its torando like tail."},
     'Typhantom':  {'number': 30, 'desc': "Typhoonray's evolved form. Drifts through the ocean floor and glides inside a whirling column of sand like a phantom."},
     'Stormulus':  {'number': 31, 'desc': "A brooding thundercloud that drifts toward anything that hums with power. It feeds on static in the air and lashes out with forked lightning when disturbed."},
-    'Skolt':      {'number': 32, 'desc': "A quick, dual-tailed electric dino with a bold black-and-yellow coat that crackles with static voltages, its speed and power is formidable."},
-    'Roxer':      {'number': 33, 'desc': "A sleek dino carved from stone, said to spar with boulders to keep its fists sharp."},
-    'Rockull':    {'number': 34, 'desc': "A hulking rock golem that packs its boulder-like fists with crushing force. Rockull is slow to move but nearly impossible to knock down."},
-    'Gartunis':   {'number': 35, 'desc': "Relucturen's young form. It hides in murky shallows, its still-growing spines bristling at any shadow that passes overhead."},
-    'Relucturen': {'number': 36, 'desc': "A spined serpent that coils through dark waters and caverns. Its jagged back can shred anything that tries to swallow it."},
-    'Magnecrab':  {'number': 37, 'desc': "An underwater abomination, this crab has magnetic trident like claws which surge with electricity all while being native to the ocean."},
-    'Tridacian':  {'number': 38, 'desc': "Magnecrab's evolved form. Its claws have fused into a crackling trident that it drives into the seabed to call down storms."},
-    'Seasoo':     {'number': 39, 'desc': "A sea turtle dino with a small island of palms, sand, and coral thriving on its shell."},
-    'Sharka':     {'number': 40, 'desc': "A young shark dino that patrols the shallows in small packs. Its teeth regrow constantly, and its fins will one day harden into the spikes of Sharktastrophe."},
-    'Sharktastrophe':  {'number': 41, 'desc': "A vicious oceanic beast, with sharp spikes protruding as its main source of weaponry."},
-    'Draxolotyl': {'number': 42, 'desc': "A dragon-like axolotl from the deepest lakes of the Lost Region. Its frilled gills glow as it regrows whatever it loses."},
-    'Bouldava':   {'number': 43, 'desc': "The Molten Lava Rock dino, known to bathe in the magma at the base of the Megi Volcano."},
-    'Volem':  {'number': 44, 'desc': "Bouldava's evolved form. Its shell burst into a hulking body of boulders held together by flowing lava, and the smoke from its crown can be seen from across the region."},
-    'Malmallow':  {'number': 45, 'desc': "A little marshmallow dino with a flame forever burning on its head. It carries a roasting stick everywhere it goes."},
-    'Mallowking': {'number': 46, 'desc': "Malmallow's evolved form, crowned in fire. It wields a blazing staff and rules over every campfire in the region."},
-    'Lavaleo':    {'number': 47, 'desc': "A magma frog who seeks to be ablazed. It lives in caves where the rock it walks on glows for hours after it passes."},
-    'Laviathan':  {'number': 48, 'desc': "Lavaleo's evolved form. Its hide has cooled into jagged volcanic plates, and the twin vents on its shoulders erupt whenever it is angered."},
-    'Rhysnow':    {'number': 49, 'desc': "A small rhino dino covered in snow, common in the mountainous winter terrain."},
-    'Rhinecicle': {'number': 50, 'desc': "An ice and rock plated rhino dino that charges with a frozen horn. One of the oldest dinos in the region"},
-    'Auraliz':    {'number': 51, 'desc': "A majestic aura surrounds this cold blooded lizard, it is said to freeze the water of any nearby source when it is near. "},
-    'Auralizer':  {'number': 52, 'desc': "Auraliz's evolved form. Its body has frozen into a mass of jagged ice spikes, and the air around it glitters with frost."},
-    'Frynx':      {'number': 53, 'desc': "A shaggy lynx cub whose fur is tipped with frost. It pounces on prey from snowbanks without a sound."},
-    'Crystalynx': {'number': 54, 'desc': "Frynx's evolved form. Ice crystals have grown through its mane like armor, and its breath freezes the air around it."},
-    'Scarecrux':  {'number': 55, 'desc': "At first just folk lore to the residents of Elder Town, this odd scarecrow has been scaring Creuws for years only to be put to rest by the great Luna watching over, it is said to only come alive at night..."},
-    'Gourdecrux': {'number': 56, 'desc': "A fiery transformation of Scarecrux, its head consumed by a burning jack-o'-lantern. Legend says only a trainer who has proven themselves at the Region's gyms can awaken this form once known as the gatekeeper of the Elder Town Mansion."},
-    'Vusion':    {'number': 57,  'desc': "A relentless dark-type predator that hunts in the shadows. Rare to find in the wild, its flickering energy aura can destabilize opponents before they even strike."},
-    'Drafy':      {'number': 58, 'desc': "Drafyton's young form. A little fossil dragon whose bones grew iridescent crystals while it slept underground. It has no wings yet, but it never stops leaping off ledges to try."},
-    'Drafyton':   {'number': 59, 'desc': "A mysterious creature who once roamed and conquered both land and sky in the Lost Region, now a shell remains... This fossilized dragon was the ulitmate protector of the Lost Region when the celesetial conquest began eons ago."},
-    'Cobaltion':  {'number': 60, 'desc': "A dino formed from crystallized cobalt ore, said to be found deep within Cobalt Cave where it rests in the darkness."},
-    'Celestreeyl': {'number': 61, 'desc': "One of the celestials, holder of the Celestial Solar Shard. It is a guardian of light and life and its mission is to preserve both."},
-    'Deimo':      {'number': 62, 'desc': "The lunar celestial, known in legend as the marionette of darkness. Eons ago it conquered the land by pulling every living thing on unseen strings."},
-    'VY':         {'number': 63, 'desc': "The solar celestial, whose wings burn with the light of the sun itself. Legend says its flares grow fiercer whenever the balance of the region is threatened."},
-    'Mayvoid':    {'number': 64, 'desc': "A raven of the void whose feathers swirl with starlight. Its call is said to be heard just before the lights go out."},
+    'Tempestulos': {'number': 32, 'desc': "Stormulus's evolved form. Its cloud has twisted into a howling funnel laced with lightning, and the sky darkens for miles wherever it touches down."},
+    'Skolt':      {'number': 33, 'desc': "A quick, dual-tailed electric dino with a bold black-and-yellow coat that crackles with static voltages, its speed and power is formidable."},
+    'Roxer':      {'number': 34, 'desc': "A sleek dino carved from stone, said to spar with boulders to keep its fists sharp."},
+    'Rockull':    {'number': 35, 'desc': "A hulking rock golem that packs its boulder-like fists with crushing force. Rockull is slow to move but nearly impossible to knock down."},
+    'Gartunis':   {'number': 36, 'desc': "Relucturen's young form. It hides in murky shallows, its still-growing spines bristling at any shadow that passes overhead."},
+    'Relucturen': {'number': 37, 'desc': "A spined serpent that coils through dark waters and caverns. Its jagged back can shred anything that tries to swallow it."},
+    'Magnecrab':  {'number': 38, 'desc': "An underwater abomination, this crab has magnetic trident like claws which surge with electricity all while being native to the ocean."},
+    'Tridacian':  {'number': 39, 'desc': "Magnecrab's evolved form. Its claws have fused into a crackling trident that it drives into the seabed to call down storms."},
+    'Seasoo':     {'number': 40, 'desc': "A sea turtle dino with a small island of palms, sand, and coral thriving on its shell."},
+    'Sharka':     {'number': 41, 'desc': "A young shark dino that patrols the shallows in small packs. Its teeth regrow constantly, and its fins will one day harden into the spikes of Sharktastrophe."},
+    'Sharktastrophe':  {'number': 42, 'desc': "A vicious oceanic beast, with sharp spikes protruding as its main source of weaponry."},
+    'Draxolotyl': {'number': 43, 'desc': "A dragon-like axolotl from the deepest lakes of the Lost Region. Its frilled gills glow as it regrows whatever it loses."},
+    'Bouldava':   {'number': 44, 'desc': "The Molten Lava Rock dino, known to bathe in the magma at the base of the Megi Volcano."},
+    'Volem':  {'number': 45, 'desc': "Bouldava's evolved form. Its shell burst into a hulking body of boulders held together by flowing lava, and the smoke from its crown can be seen from across the region."},
+    'Malmallow':  {'number': 46, 'desc': "A little marshmallow dino with a flame forever burning on its head. It carries a roasting stick everywhere it goes."},
+    'Mallowking': {'number': 47, 'desc': "Malmallow's evolved form, crowned in fire. It wields a blazing staff and rules over every campfire in the region."},
+    'Lavaleo':    {'number': 48, 'desc': "A magma frog who seeks to be ablazed. It lives in caves where the rock it walks on glows for hours after it passes."},
+    'Laviathan':  {'number': 49, 'desc': "Lavaleo's evolved form. Its hide has cooled into jagged volcanic plates, and the twin vents on its shoulders erupt whenever it is angered."},
+    'Rhysnow':    {'number': 50, 'desc': "A small rhino dino covered in snow, common in the mountainous winter terrain."},
+    'Rhinecicle': {'number': 51, 'desc': "An ice and rock plated rhino dino that charges with a frozen horn. One of the oldest dinos in the region"},
+    'Auraliz':    {'number': 52, 'desc': "A majestic aura surrounds this cold blooded lizard, it is said to freeze the water of any nearby source when it is near. "},
+    'Auralizer':  {'number': 53, 'desc': "Auraliz's evolved form. Its body has frozen into a mass of jagged ice spikes, and the air around it glitters with frost."},
+    'Frynx':      {'number': 54, 'desc': "A shaggy lynx cub whose fur is tipped with frost. It pounces on prey from snowbanks without a sound."},
+    'Crystalynx': {'number': 55, 'desc': "Frynx's evolved form. Ice crystals have grown through its mane like armor, and its breath freezes the air around it."},
+    'Scarecrux':  {'number': 56, 'desc': "At first just folk lore to the residents of Elder Town, this odd scarecrow has been scaring Creuws for years only to be put to rest by the great Luna watching over, it is said to only come alive at night..."},
+    'Gourdecrux': {'number': 57, 'desc': "A fiery transformation of Scarecrux, its head consumed by a burning jack-o'-lantern. Legend says only a trainer who has proven themselves at the Region's gyms can awaken this form once known as the gatekeeper of the Elder Town Mansion."},
+    'Vusion':    {'number': 58,  'desc': "A relentless dark-type predator that hunts in the shadows. Rare to find in the wild, its flickering energy aura can destabilize opponents before they even strike."},
+    'Drafy':      {'number': 59, 'desc': "Drafyton's young form. A little fossil dragon whose bones grew iridescent crystals while it slept underground. It has no wings yet, but it never stops leaping off ledges to try."},
+    'Drafyton':   {'number': 60, 'desc': "A mysterious creature who once roamed and conquered both land and sky in the Lost Region, now a shell remains... This fossilized dragon was the ulitmate protector of the Lost Region when the celesetial conquest began eons ago."},
+    'Cobaltion':  {'number': 61, 'desc': "A dino formed from crystallized cobalt ore, said to be found deep within Cobalt Cave where it rests in the darkness."},
+    'Celestreeyl': {'number': 62, 'desc': "One of the celestials, holder of the Celestial Solar Shard. It is a guardian of light and life and its mission is to preserve both."},
+    'Deimo':      {'number': 63, 'desc': "The lunar celestial, known in legend as the marionette of darkness. Eons ago it conquered the land by pulling every living thing on unseen strings."},
+    'VY':         {'number': 64, 'desc': "The solar celestial, whose wings burn with the light of the sun itself. Legend says its flares grow fiercer whenever the balance of the region is threatened."},
+    'Mayvoid':    {'number': 65, 'desc': "A raven of the void whose feathers swirl with starlight. Its call is said to be heard just before the lights go out."},
 }
 
 DINO_DATA = {
@@ -1054,7 +1055,11 @@ DINO_DATA = {
         'moves': {0: 'Whirlpool', 1: 'Air Strike', 8: 'Swift Sneak', 14: 'Wave Dash', 17: 'Quick Slash', 20: 'Mach Speed', 22: 'Turbo Booster', 24: 'Wind Fracture', 26: 'Hurricane', 28:'Shadow Veil', 30:'Dust Devil', 33: 'Sand Storm', 35: 'Sky Scorch', 38: 'Eternal Blue'},
         'evolve': None},
     'Stormulus': {
-        'stats': {'type': ['lightning', 'flying'], 'health': 92, 'attack': 115, 'defense': 127, 'speed': 116},
+        'stats': {'type': ['lightning', 'flying'], 'health': 72, 'attack': 95, 'defense': 107, 'speed': 96},
+        'moves': {0: 'Static Graze', 1: 'Air Strike', 5: 'Shock', 9: 'Thunder Blitz', 13: 'Swift Sneak', 17: 'Lightning Bolt', 21: 'Mach Speed', 25: 'Hurricane', 27: 'Conduit Surge', 29:'Dust Devil',  31: 'Wind Fracture', 34: 'Quantum Flux', 36: 'Volt Storm', 38: 'Sky Scorch'},
+        'evolve': {32: 'Tempestulos'}},
+    'Tempestulos': {   # PLACEHOLDER stats/moves/evolve level
+        'stats': {'type': ['lightning', 'flying'], 'health': 95, 'attack': 115, 'defense': 127, 'speed': 115},
         'moves': {0: 'Static Graze', 1: 'Air Strike', 5: 'Shock', 9: 'Thunder Blitz', 13: 'Swift Sneak', 17: 'Lightning Bolt', 21: 'Mach Speed', 25: 'Hurricane', 27: 'Conduit Surge', 29:'Dust Devil',  31: 'Wind Fracture', 34: 'Quantum Flux', 36: 'Volt Storm', 38: 'Sky Scorch'},
         'evolve': None},
     'Skolt': {
@@ -1103,11 +1108,11 @@ DINO_DATA = {
         'evolve': None},
     'Bouldava': {
         'stats': {'type': ['rock', 'magma'], 'health': 94, 'attack': 102, 'defense': 134, 'speed': 52},
-        'moves': {0: "Fireball", 1: 'Sand Kick', 12: 'Boulder Smash', 17: 'Prism Glare',20: 'Scorched', 22: 'Crusher', 25: 'Iron Core' ,28: 'Lava Burst', 32: 'Magma Boost', 36:'Crash Impact', 38: 'Solar Flare', 40: 'Spectral Overload' },
+        'moves': {0: "Fireball", 1: 'Sand Kick', 12: 'Boulder Smash', 17: 'Prism Glare',20: 'Scorched', 22: 'Crusher', 25: 'Iron Core' ,28: 'Lava Burst', 30: 'Meteor Fall', 32: 'Magma Boost', 36:'Crash Impact', 38: 'Solar Flare', 40: 'Spectral Overload' },
         'evolve': {30: 'Volem'}},
     'Volem': {   # PLACEHOLDER stats/moves/evolve level
         'stats': {'type': ['rock', 'magma'], 'health': 104, 'attack': 125, 'defense': 165, 'speed': 62},
-        'moves': {0: "Fireball", 1: 'Sand Kick', 12: 'Boulder Smash', 17: 'Prism Glare',20: 'Scorched', 22: 'Crusher', 25: 'Iron Core' ,28: 'Lava Burst', 32: 'Magma Boost', 36:'Crash Impact', 38: 'Solar Flare', 40: 'Spectral Overload' },
+        'moves': {0: "Fireball", 1: 'Sand Kick', 12: 'Boulder Smash', 17: 'Prism Glare',20: 'Scorched', 22: 'Crusher', 25: 'Iron Core' ,28: 'Lava Burst', 30: 'Meteor Fall', 32: 'Magma Boost', 36:'Crash Impact', 38: 'Solar Flare', 40: 'Spectral Overload' },
         'evolve': None},
     'Malmallow': {
         'stats': {'type': ['magma', 'spike'], 'health': 100, 'attack': 105, 'defense': 115, 'speed': 85},
@@ -1131,7 +1136,7 @@ DINO_DATA = {
         'evolve': {25: 'Rhinecicle'}},
     'Rhinecicle': {
         'stats': {'type': ['ice', 'rock'], 'health': 110, 'attack': 120, 'defense': 145, 'speed': 80},
-        'moves': {0: 'Arise', 4: 'Fossil Break', 9: 'Snowfall', 15: 'Boulder Smash',  18: 'Hail Storm', 20: 'Raging Pursuit', 22: 'Double Jab', 23: 'Hail Storm', 25: 'Deep Freeze', 27: 'Frozen Aura',30: 'Momentum', 34: 'Hyperfrost', 36:'Archaic Aura', 38: 'Crash Impact'},
+        'moves': {0: 'Arise', 4: 'Fossil Break', 9: 'Snowfall', 15: 'Boulder Smash',  18: 'Hail Storm', 20: 'Raging Pursuit', 22: 'Double Jab', 23: 'Hail Storm', 25: 'Deep Freeze', 27: 'Frozen Aura',30: 'Crusher', 34: 'Hyperfrost', 36:'Archaic Aura', 38: 'Crash Impact'},
         'evolve': None},
     'Auraliz': {
         'stats': {'type': ['ice', 'aqua'], 'health': 83, 'attack': 104, 'defense': 97, 'speed': 108},
@@ -1163,15 +1168,15 @@ DINO_DATA = {
         'evolve': None},
     'Drafy': {   # PLACEHOLDER stats/moves/evolve level
         'stats': {'type': ['ancient'], 'health': 85, 'attack': 125, 'defense': 100, 'speed': 95},
-        'moves': {0: 'Fossil Break', 1: 'Arise', 8: 'Quick Slash', 12: 'Fireball', 15: 'Rushdown', 20: 'Mach Speed', 23: 'Primal Rage', 25: 'Fear', 27: 'Velo Induction', 29: 'Flame Shatter', 31: 'Raging Pursuit', 34: 'Crusher', 37: 'Archaic Aura', 40: 'Sky Scorch', 42: 'Dragon Zenith', 45: 'Spike Storm' },
+        'moves': {0: 'Fossil Break', 1: 'Arise', 8: 'Quick Slash', 12: 'Fireball', 15: 'Rushdown', 20: 'Mach Speed', 23: 'Primal Rage', 25: 'Fear', 27: 'Velo Induction', 29: 'Flame Shatter', 31: 'Raging Pursuit', 34: 'Crusher', 37: 'Archaic Aura', 39: 'Meteor Fall', 41: 'Sky Scorch', 43: 'Dragon Zenith', 45: 'Spike Storm' },
         'evolve': {36: 'Drafyton'}},
     'Drafyton': {
         'stats': {'type': ['ancient', 'flying'], 'health': 100, 'attack': 155, 'defense': 125, 'speed': 120},
-        'moves': {0: 'Fossil Break', 1: 'Arise', 8: 'Quick Slash', 12: 'Fireball', 15: 'Rushdown', 20: 'Mach Speed', 23: 'Primal Rage', 25: 'Fear', 27: 'Velo Induction', 29: 'Flame Shatter', 31: 'Raging Pursuit', 34: 'Crusher', 37: 'Archaic Aura', 40: 'Sky Scorch', 42: 'Dragon Zenith', 45: 'Spike Storm' },
+        'moves': {0: 'Fossil Break', 1: 'Arise', 8: 'Quick Slash', 12: 'Fireball', 15: 'Rushdown', 20: 'Mach Speed', 23: 'Primal Rage', 25: 'Fear', 27: 'Velo Induction', 29: 'Flame Shatter', 31: 'Raging Pursuit', 34: 'Crusher', 37: 'Archaic Aura', 39: 'Meteor Fall', 41: 'Sky Scorch', 43: 'Dragon Zenith', 45: 'Spike Storm' },
         'evolve': None},
     'Cobaltion': {
         'stats': {'type': ['rock', 'spike'], 'health': 140, 'attack': 130, 'defense': 140, 'speed': 80},
-        'moves': {0: 'Arise', 4: 'Dust Beam', 8: 'Static Graze', 13: 'Boulder Smash', 18: 'Double Jab', 20: 'Chain Rip', 23: 'Thunder Blitz', 26: 'Sword Slash', 29: 'Iron Core', 33: 'Crusher', 35: 'Archaic Aura' , 38: 'Crash Impact', 40: 'Spike Storm'},
+        'moves': {0: 'Arise', 4: 'Dust Beam', 8: 'Static Graze', 13: 'Boulder Smash', 18: 'Double Jab', 20: 'Chain Rip', 23: 'Thunder Blitz', 26: 'Sword Slash', 29: 'Iron Core', 33: 'Crusher',  35: 'Meteor Fall', 36: 'Archaic Aura' , 38: 'Crash Impact', 40: 'Spike Storm'},
         'evolve': None},
     'Celestreeyl': {
         'stats': {'type': ['earth', 'light'], 'health': 109, 'attack': 139, 'defense': 109, 'speed': 129},
@@ -1414,7 +1419,7 @@ MOVE_DATA = {
     'Vine Snare': {'target': 'opponent', 'damage': 30, 'accuracy': 100, 'ability': None, 'type': 'earth'},
    'Vine Snare+': {'target': 'opponent', 'damage': 40, 'accuracy': 100, 'ability': None, 'type': 'earth'},
     'Dread Thorn': {'target': 'opponent', 'damage': 60, 'accuracy': 100, 'type': 'earth',
-                    'ability': {'kind': 'drain', 'percent': 20, 'chance': 100}},   # lifesteal
+                    'ability': {'kind': 'drain', 'percent': 25, 'chance': 100}},   # lifesteal: heals 25% of the user's max HP on a hit
     'Tree Spin': {'target': 'opponent', 'damage': 70, 'accuracy': 100, 'ability': None, 'type': 'earth'},
     'Leaf Ultima': {'target': 'opponent', 'damage': 80, 'accuracy': 100, 'ability': None, 'type': 'earth'},
 
@@ -1462,6 +1467,7 @@ MOVE_DATA = {
 
     'Boulder Smash': {'target': 'opponent', 'damage': 40, 'accuracy': 100, 'ability': None, 'type': 'rock'},
     'Crusher': {'target': 'opponent', 'damage': 60, 'accuracy': 100, 'ability': None, 'type': 'rock'},
+    'Meteor Fall': {'target': 'opponent', 'damage': 80, 'accuracy': 100, 'ability': None, 'type': 'rock'},
 
     'Sand Kick':   {'target': 'opponent', 'damage': 0, 'accuracy': 95, 'type': 'rock',
                     'ability': {'kind': 'stat_boost', 'stat': 'attack', 'stages': -1, 'target': 'opponent', 'chance': 100}},
@@ -1469,7 +1475,7 @@ MOVE_DATA = {
                     'ability': {'kind': 'stat_boost', 'stat': 'defense', 'stages': 2, 'target': 'self', 'chance': 100}},             
     'Momentum':   {'target': 'opponent', 'damage': 40, 'accuracy': 90, 'type': 'rock',
                     'ability': {'kind': 'stat_boost', 'stat': 'attack', 'stages': 1, 'target': 'self', 'chance': 100}},
-    'Crash Impact': {'target': 'opponent', 'damage': 90, 'accuracy': 95, 'type': 'rock',
+    'Crash Impact': {'target': 'opponent', 'damage': 100, 'accuracy': 95, 'type': 'rock',
                      'ability': {'kind': 'recoil', 'damage_flat': 5, 'chance': 100}},
     'Sand Storm': {'target': 'opponent', 'damage': 20, 'accuracy': 90, 'type': 'rock',
                    'ability': {'kind': 'dot', 'damage_flat': 8, 'turns': 3,
@@ -1508,7 +1514,7 @@ MOVE_DATA = {
     'Bitemark': {'target': 'opponent', 'damage': 30, 'accuracy': 100, 'ability': None, 'type': 'dark'},
 
     'Soul Slash': {'target': 'opponent', 'damage': 65, 'accuracy': 100, 'type': 'dark',
-                'ability': {'kind': 'drain', 'percent': 20, 'chance': 100}},   # lifesteal
+                'ability': {'kind': 'drain', 'percent': 25, 'chance': 100}},   # lifesteal: heals 25% of the user's max HP on a hit
 
     'Distortion':   {'target': 'opponent', 'damage': 5, 'accuracy': 100, 'type': 'dark', 'priority':1,
                      'ability': {'kind': 'field', 'effect': 'speed_swap', 'duration': 5, 'chance': 100}},
@@ -1534,7 +1540,7 @@ MOVE_DATA = {
     'Spectral Overload': {'target': 'opponent', 'damage': 80, 'accuracy': 100, 'ability': None, 'type': 'light'},
 
     'Aura Seize': {'target': 'opponent', 'damage': 65, 'accuracy': 100, 'type': 'light',
-                    'ability': {'kind': 'drain', 'percent': 20, 'chance': 100}},   # lifesteal
+                    'ability': {'kind': 'drain', 'percent': 25, 'chance': 100}},   # lifesteal: heals 25% of the user's max HP on a hit
 
     'Flash':   {'target': 'opponent', 'damage': 0, 'accuracy': 95, 'type': 'light',
                     'ability': {'kind': 'stat_boost', 'stat': 'attack', 'stages': -1, 'target': 'opponent', 'chance': 100}},
@@ -1569,7 +1575,7 @@ MOVE_DATA = {
     #ANCIENT MOVES
     'Fossil Break': {'target': 'opponent', 'damage': 35, 'accuracy': 100, 'ability': None, 'type': 'ancient'},
 
-    'Raging Pursuit': {'target': 'opponent', 'damage': 55, 'accuracy': 90, 'ability': None, 'type': 'ancient', 'pierces_defend': True},
+    'Raging Pursuit': {'target': 'opponent', 'damage': 60, 'accuracy': 95, 'ability': None, 'type': 'ancient', 'pierces_defend': True},
     'Dragon Zenith': {'target': 'opponent', 'damage': 100, 'accuracy': 90, 'ability': None, 'type': 'ancient', 'pierces_defend': True},
     'Archaic Aura': {'target': 'opponent', 'damage': 80, 'accuracy': 100, 'ability': None, 'type': 'ancient'},
 
@@ -1861,7 +1867,7 @@ ENCOUNTER_ZONES = {
 
 
         "corn_water": {
-        "encounter_rate": 0.02,
+        "encounter_rate": 0.03,
         "dinos": [
             {"name": "Gartunis",  "weight": 0.5, "time": "night"},
             {"name": "Gartunis",  "weight": 0.5, "time": "day"},
@@ -2012,6 +2018,21 @@ ENCOUNTER_ZONES = {
         ],
         "level_range": (19, 22)
 
+    },
+    # Route 6 (ROUTE6_1, north of Rouge Town 5): sand and rock types.
+    "route6": {
+        "encounter_rate": 0.03,
+        "dinos": [
+            {"name": "Roxer",      "weight": 0.22},
+            {"name": "Sortle",     "weight": 0.18},
+            {"name": "Bullicorn",  "weight": 0.16},
+            {"name": "Cyflactus",  "weight": 0.14},
+            {"name": "Bouldava",   "weight": 0.12},
+            {"name": "Malmallow",  "weight": 0.10},
+            {"name": "Scarecrux",  "weight": 0.12, "time": "night"},
+            {"name": "Rockull",    "weight": 0.03},
+        ],
+        "level_range": (21, 25)
     },
     # Lava Pools, round the Rouge Volcano (LAVA_POOLS1-4). Every walkable
     # tile has encounters, ash paths included.
@@ -2240,6 +2261,7 @@ ZONE_REGIONS = [
     (-125,-101,-118,-58, 'route5_water'),
     (-125,-178,-66,-164, 'lava_pools'),    # LAVA_POOLS1-3, north of Rouge Town 3/4
     (-125,-163,-106,-149, 'lava_pools'),   # LAVA_POOLS4, west of Rouge Town 4
+    (-65,-163,-46,-149, 'route6'),         # ROUTE6_1, north of Rouge Town 5
 
 
 
@@ -2343,6 +2365,8 @@ ZONE_BANNER_TRANSITIONS = [
     {'tiles': _tile_strip(-88, -163, -79, -163), 'down': 'Rouge Town'},
     {'tiles': _tile_strip(-106, -154, -106, -150), 'left': 'Lava Pools'},
     {'tiles': _tile_strip(-105, -154, -105, -150), 'right': 'Rouge Town'},
+    {'tiles': _tile_strip(-57, -149, -54, -149), 'up': 'Route 6'},
+    {'tiles': _tile_strip(-57, -148, -54, -148), 'down': 'Rouge Town'},
 ]
 
 # (tile) -> transition dict, for O(1) lookup as the player steps tile by tile.

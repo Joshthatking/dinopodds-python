@@ -755,6 +755,27 @@
             "width": 640,
             "x": -4000,
             "y": -5216
+        },
+        {
+            "fileName": "../MAPS/ROUGE_TOWN5.tmx",
+            "height": 480,
+            "width": 640,
+            "x": -2080,
+            "y": -4736
+        },
+        {
+            "fileName": "../MAPS/ROUGE_BLOCK5.tmx",
+            "height": 480,
+            "width": 640,
+            "x": -2080,
+            "y": -4256
+        },
+        {
+            "fileName": "../MAPS/ROUTE6_1.tmx",
+            "height": 480,
+            "width": 640,
+            "x": -2080,
+            "y": -5216
         }
     ],
     "onlyShowAdjacentMaps": false,

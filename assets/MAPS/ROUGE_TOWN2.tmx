@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="20" height="15" tilewidth="32" tileheight="32" infinite="0" nextlayerid="6" nextobjectid="2">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="20" height="15" tilewidth="32" tileheight="32" infinite="0" nextlayerid="7" nextobjectid="3">
  <tileset firstgid="1" source="../TILESET/Volcano1.tsx"/>
  <tileset firstgid="209" source="../TILESET/biomes.tsx"/>
  <tileset firstgid="4109" source="../TILESET/PC_GYM2.tsx"/>
@@ -45,9 +45,9 @@
  </layer>
  <layer id="3" name="Tile Layer 3" width="20" height="15">
   <data encoding="csv">
-4449,4450,4451,2959,2960,0,0,0,0,0,0,0,0,5645,5646,5647,5648,5649,5650,0,
-4457,4458,4459,2909,2910,0,0,0,0,0,0,0,0,5661,5662,5663,5664,5665,5666,0,
-4465,4466,4467,2959,2960,2711,0,0,0,0,0,0,0,5677,5678,5679,5680,5681,5682,0,
+4449,4450,4451,2959,2960,0,0,0,0,0,0,0,4893,4894,4895,4896,4897,4898,4899,4900,
+4457,4458,4459,2909,2910,0,0,0,0,0,0,0,4901,4902,4903,4904,4905,4906,4907,4908,
+4465,4466,4467,2959,2960,2711,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 4473,4474,4475,2909,2910,2711,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 4481,4482,4483,2959,2960,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,2909,2910,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -81,10 +81,10 @@
 2713,2713,2713,0,0,0,0,0,0,0,2713,0,0,0,0,2713,0,0,2713,2713
 </data>
  </layer>
- <objectgroup id="5" name="rouge_house1">
-  <object id="1" x="484" y="68" width="56" height="24">
+ <objectgroup id="6" name="Object Layer 1">
+  <object id="2" x="506.5" y="4" width="46" height="27">
    <properties>
-    <property name="entrance_id" value="rouge_house1"/>
+    <property name="entrance_id" value="gym4"/>
    </properties>
   </object>
  </objectgroup>

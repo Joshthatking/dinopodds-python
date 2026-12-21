@@ -163,6 +163,8 @@ ENCOUNTER_DINOS_PATHS = {
     'VY2':              os.path.join(DINOS_FRONT, 'VY.png'),
     'Stormulus':        os.path.join(DINOS_FRONT, 'Stormulus.png'),
     'Stormulus2':       os.path.join(DINOS_FRONT, 'Stormulus.png'),
+    'Tempestulos':      os.path.join(DINOS_FRONT, 'Tempestulos.png'),
+    'Tempestulos2':     os.path.join(DINOS_FRONT, 'Tempestulos.png'),
     'Lavaleo':          os.path.join(DINOS_FRONT, 'Lavaleo.png'),
     'Lavaleo2':         os.path.join(DINOS_FRONT, 'Lavaleo.png'),
     'Laviathan':        os.path.join(DINOS_FRONT, 'Laviathan.png'),
@@ -269,7 +271,7 @@ DINO_FLOATS = {
     'Voltzbee': 0.06, 'Voltzqueen': 0.06,
     'Luna': 0.11, 'Pectura': 0.10, 'Browler': 0.11, 'Netaslam': 0.10, 'Netyrant': 0.12, 'VY': 0.12,
     'Ghoslink': 0.17, 'Ghoulflame': 0.17, 'Ghoulmage': 0.17, 'Scarecrux': 0.17, 'Gourdecrux': 0.17,
-    'Stormulus': 0.18, 'Cobaltion': 0.18, 'Mayvoid': 0.16,
+    'Stormulus': 0.18, 'Tempestulos': 0.16, 'Cobaltion': 0.18, 'Mayvoid': 0.16,
     'Sharka': 0.12, 'Sharktastrophe': 0.13, 'Seasoo': 0.16, 'Typhoonray': 0.14, 'Typhantom': 0.14,
 }
 
@@ -636,7 +638,7 @@ ITEMS = {
     "Mega Spray": {
         "name": "Mega Spray",
         "icon": os.path.join(ITEMS_PATH, "mega_heal.png"),
-        "description": "Heals a chosen Dino for 20 HP",
+        "description": "Heals a chosen Dino for 50 HP",
     },
     "Twilight Lunar Shard": {
         "name": "Twilight Lunar Shard",

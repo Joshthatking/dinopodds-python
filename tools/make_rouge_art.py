@@ -1,14 +1,18 @@
-"""Draws Rouge Town's Japanese tileset: assets/TILESET/rouge_japan.png + .tsx
-(onsen, house, and the tatami room inside it).
+"""Draws Rouge Town's Japanese tilesets:
+    assets/TILESET/rouge_japan.png + .tsx    onsen, house, and the tatami room inside it
+    assets/TILESET/rouge_japan2.png + .tsx   the big house, cherry trees, stone lanterns
+    assets/MAPS/ROUGE_TOWN5.tmx              east of Rouge Town 2; only if missing (or --town5)
 
-    dino\\Scripts\\python.exe tools/make_rouge_art.py
+    dino\\Scripts\\python.exe tools/make_rouge_art.py [--town5]
 
 Drawn at half size and doubled, so its pixels are as chunky as the other
-tilesets'. Re-running it overwrites the two files; the maps aren't touched.
+tilesets'. Re-running it overwrites the tilesets; maps are only written when
+missing (or with --town5), so edits made in Tiled stay.
 """
 import math
 import os
 import random
+import sys
 
 from PIL import Image, ImageDraw
 
@@ -512,6 +516,310 @@ def properties():
     return out
 
 
+# ── the big house and its garden (rouge_japan2) ──────────────────────────
+COLS2, ROWS2 = 16, 5
+ROOF = ((84, 98, 128), (118, 134, 166), (58, 68, 94), (136, 150, 180), (70, 82, 110), (46, 52, 74), (128, 142, 172))
+PINK = ((255, 226, 234), (250, 186, 206), (232, 140, 174), (190, 92, 132), (132, 58, 92))
+
+
+def roof(im, cx, top, eave, half_top, half_bot, ribs=13):
+    """A hipped roof of blue tiles curving out to turned-up corners."""
+    base, hi, lo, edge_l, edge_r, lip, lip_hi = ROOF
+    for y in range(top, eave + 1):
+        k = (y - top) / max(1, eave - top)
+        half = half_top + (half_bot - half_top) * k ** 1.6
+        for x in range(im.width):
+            u = (x + 0.5 - cx) / half
+            if abs(u) > 1 or y > eave - 4 * abs(u) ** 5:
+                continue
+            rib = (u * ribs + 100) % 1
+            c = hi if rib < 0.3 else lo if rib > 0.72 else base
+            if (y - top) % 5 == 4:
+                c = tuple(v * 3 // 4 for v in c)
+            if abs(u) > 0.95:
+                c = edge_l if u < 0 else edge_r
+            if y > eave - 4 * abs(u) ** 5 - 2:
+                c = lip if y > eave - 4 * abs(u) ** 5 - 1 else lip_hi
+            im.putpixel((x, y), c + (255,))
+
+
+def big_house():
+    """8x5 tiles: two storeys, a wide lower roof wrapping round the upper
+    one, and a double sliding door at the bottom middle (columns 3-4)."""
+    im, d = canvas(8, 5)
+    W = 128
+    # lower storey
+    box(d, 6, 50, 116, 26, PLASTER)
+    box(d, 6, 50, 116, 5, PLASTER_D)
+    box(d, 6, 66, 116, 10, WOOD)
+    for x in range(6, 122, 4):
+        d.line((x, 66, x, 75), fill=WOOD_D)
+    d.line((6, 65, 121, 65), fill=WOOD_D)
+    for x in (12, 30, 84, 102):                          # shoji windows
+        box(d, x, 55, 15, 10, PAPER, WOOD_D)
+        for i in (4, 7, 10):
+            d.line((x + i, 56, x + i, 63), fill=PAPER_D)
+        d.line((x + 1, 59, x + 13, 59), fill=PAPER_D)
+    for x in (6, 27, 46, 79, 98, 119):                   # posts
+        box(d, x, 50, 3, 26, WOOD_D)
+        d.line((x + 1, 54, x + 1, 75), fill=WOOD)
+    box(d, 48, 54, 32, 22, WOOD_D)                       # double sliding door
+    for x in (49, 57, 65, 73):
+        box(d, x, 57, 7, 19, WOOD)
+        box(d, x + 1, 58, 5, 11, PAPER)
+        d.line((x + 3, 58, x + 3, 68), fill=PAPER_D)
+        d.line((x + 1, 63, x + 5, 63), fill=PAPER_D)
+    d.line((63, 57, 63, 75), fill=INK)
+    d.line((64, 57, 64, 75), fill=INK)
+    for x in range(50, 78, 7):                           # noren curtain with a crest
+        box(d, x, 54, 6, 9, (160, 40, 44))
+        d.line((x, 54, x + 5, 54), fill=(210, 80, 72))
+        d.line((x + 5, 55, x + 5, 62), fill=(106, 24, 34))
+    for x, y in ((62, 56), (63, 56), (64, 56), (65, 56), (61, 57), (66, 57), (61, 58), (66, 58),
+                 (62, 59), (63, 59), (64, 59), (65, 59), (63, 57), (64, 58)):
+        im.putpixel((x, y), (250, 236, 210, 255))
+    box(d, 5, 76, 118, 3, (132, 124, 124))               # stone footing and step
+    d.line((5, 79, 122, 79), fill=(88, 80, 86))
+    for x in range(10, 122, 9):
+        d.line((x, 76, x, 78), fill=(100, 92, 98))
+    box(d, 46, 75, 36, 4, (186, 178, 170))
+    d.line((46, 79, 81, 79), fill=(104, 96, 100))
+    # lower roof, then the upper storey standing up out of it
+    roof(im, W / 2, 34, 53, 46, 64, ribs=17)
+    for y in (53, 54):
+        for x in range(7, 121):
+            r, g, b, a = im.getpixel((x, y))
+            if a and (r, g, b) in (PLASTER, PLASTER_D):
+                im.putpixel((x, y), (r * 3 // 5, g * 3 // 5, b * 3 // 5, 255))
+    box(d, 28, 18, 72, 22, PLASTER)
+    box(d, 28, 18, 72, 4, PLASTER_D)
+    box(d, 28, 34, 72, 4, WOOD)
+    d.line((28, 33, 99, 33), fill=WOOD_D)
+    for x in (34, 50, 66, 82):
+        box(d, x, 23, 12, 9, PAPER, WOOD_D)
+        for i in (3, 6, 9):
+            d.line((x + i, 24, x + i, 30), fill=PAPER_D)
+    for x in (28, 47, 63, 80, 97):
+        box(d, x, 18, 3, 20, WOOD_D)
+    box(d, 26, 38, 76, 3, (58, 68, 94))                  # the line where it meets the lower roof
+    # upper roof and ridge, with golden fish at the ends
+    roof(im, W / 2, 1, 21, 22, 46)
+    box(d, 40, 1, 48, 4, (70, 82, 110), (38, 42, 60))
+    d.line((41, 2, 86, 2), fill=(140, 154, 184))
+    for x, s in ((37, 1), (88, -1)):
+        box(d, x, 0, 4, 6, (214, 170, 64), (120, 84, 30))
+        d.line((x + 1, 1, x + 1, 4), fill=(255, 226, 120))
+        im.putpixel((x + (3 if s > 0 else 0), 0), (214, 170, 64, 255))
+    # paper lanterns by the door
+    for x in (42, 81):
+        d.line((x + 2, 52, x + 2, 55), fill=INK)
+        box(d, x, 56, 5, 7, (214, 66, 50))
+        box(d, x + 1, 55, 3, 9, (214, 66, 50))
+        d.line((x + 1, 57, x + 1, 61), fill=(250, 148, 96))
+        d.line((x + 1, 55, x + 3, 55), fill=INK)
+        d.line((x + 1, 63, x + 3, 63), fill=INK)
+    return im
+
+
+def sakura(tw, seed):
+    """A cherry tree in full bloom, tw x tw tiles, trunk in the bottom row."""
+    im, d = canvas(tw, tw)
+    s = tw * T
+    rng = random.Random(seed)
+    cx = s / 2
+    d.ellipse((cx - s * 0.3, s - 7, cx + s * 0.3, s - 1), fill=(40, 28, 36, 110))           # shadow
+    trunk, bark_hi = (78, 48, 52), (122, 80, 72)
+
+    def branch(x, y, a, n, w):
+        x2, y2 = x + math.cos(a) * n, y + math.sin(a) * n
+        d.line((x, y, x2, y2), fill=INK, width=w + 2)
+        d.line((x, y, x2, y2), fill=trunk, width=w)
+        if w > 2:
+            d.line((x - 1, y, x2 - 1, y2), fill=bark_hi, width=1)
+        if n > s * 0.12:
+            branch(x2, y2, a - rng.uniform(0.35, 0.7), n * 0.7, max(1, w - 1))
+            branch(x2, y2, a + rng.uniform(0.35, 0.7), n * 0.7, max(1, w - 1))
+    branch(cx, s - 4, -math.pi / 2, s * 0.3, max(3, tw + 1))
+    # blossom: clumps, darker underneath, lit from the top left
+    ccx, ccy, rx, ry = cx, s * 0.36, s * 0.45, s * 0.31
+    clumps = []
+    for _ in range(14 * tw):
+        a, r = rng.uniform(0, math.tau), rng.uniform(0, 1) ** 0.6
+        clumps.append((ccx + math.cos(a) * rx * r, ccy + math.sin(a) * ry * r, rng.uniform(2.6, 4.2) * tw / 2 + 1.5))
+    clumps.sort(key=lambda c: c[1])
+    for x, y, r in clumps:
+        d.ellipse((x - r, y - r * 0.85 + 1.5, x + r, y + r * 0.85 + 1.5), fill=PINK[4])
+    for x, y, r in clumps:
+        shade = PINK[3] if y > ccy + ry * 0.35 else PINK[2]
+        d.ellipse((x - r, y - r * 0.85, x + r, y + r * 0.85), fill=shade)
+    for x, y, r in clumps:
+        if (x - ccx) + (y - ccy) * 1.4 < rx * 0.2:
+            d.ellipse((x - r * 0.65, y - r * 0.7, x + r * 0.3, y + r * 0.1), fill=PINK[1])
+    for _ in range(10 * tw):                             # flecks of white blossom
+        x, y = rng.uniform(ccx - rx, ccx + rx), rng.uniform(ccy - ry, ccy + ry)
+        if im.getpixel((int(x), int(y)))[3]:
+            im.putpixel((int(x), int(y)), PINK[0] + (255,))
+    for _ in range(5 * tw):                              # petals already fallen
+        x, y = rng.uniform(cx - s * 0.42, cx + s * 0.42), rng.uniform(s - 9, s - 2)
+        if not im.getpixel((int(x), int(y)))[3] or im.getpixel((int(x), int(y)))[:3] == (40, 28, 36):
+            im.putpixel((int(x), int(y)), PINK[rng.choice((1, 2))] + (255,))
+    return im
+
+
+def toro():
+    """Stone lantern, 1x2 tiles."""
+    im, d = canvas(1, 2)
+    st, st_hi, st_lo = (150, 142, 140), (192, 186, 180), (98, 90, 96)
+    box(d, 3, 28, 10, 4, st, INK)
+    box(d, 6, 19, 4, 9, st, INK)
+    d.line((6, 20, 6, 27), fill=st_hi)
+    box(d, 3, 17, 10, 3, st, INK)
+    box(d, 4, 10, 8, 7, st_lo, INK)
+    box(d, 6, 11, 4, 5, (255, 196, 92))
+    d.line((7, 12, 7, 14), fill=(255, 240, 180))
+    d.polygon(((1, 10), (14, 10), (11, 5), (4, 5)), fill=st, outline=INK)
+    d.line((4, 6, 11, 6), fill=st_hi)
+    box(d, 6, 2, 4, 3, st, INK)
+    return im
+
+
+def petals(seed):
+    im, d = canvas(1, 1)
+    rng = random.Random(seed)
+    for _ in range(9):
+        x, y = rng.randrange(1, 14), rng.randrange(1, 15)
+        c = PINK[rng.choice((0, 1, 1, 2))]
+        im.putpixel((x, y), c + (255,))
+        if rng.random() < 0.6:
+            im.putpixel((x + 1, y), PINK[2] + (255,))
+    return im
+
+
+def stepping_stone(seed):
+    im, d = canvas(1, 1)
+    rng = random.Random(seed)
+    w, h = rng.randint(10, 13), rng.randint(7, 9)
+    x0, y0 = (16 - w) // 2, (16 - h) // 2
+    d.ellipse((x0, y0 + 2, x0 + w, y0 + h + 2), fill=(70, 60, 66))
+    d.ellipse((x0, y0, x0 + w, y0 + h), fill=(156, 148, 144), outline=(88, 80, 86))
+    d.ellipse((x0 + 2, y0 + 1, x0 + w - 4, y0 + h // 2), fill=(190, 184, 178))
+    return im
+
+
+def layout2():
+    return [(big_house(), 0, 0), (sakura(3, 31), 8, 0), (sakura(2, 33), 11, 0), (toro(), 13, 0),
+            (petals(41), 14, 0), (petals(42), 15, 0), (petals(43), 14, 1),
+            (stepping_stone(51), 15, 1), (stepping_stone(52), 13, 2)]
+
+
+def properties2():
+    solid = {(x, y) for x in range(8) for y in range(5)} - {(3, 4), (4, 4)}       # house but its door
+    solid |= {(8, 2), (9, 2), (10, 2), (11, 1), (12, 1), (13, 1)}               # tree and lantern feet
+    return {p: [('collision', 'bool', 'true')] for p in solid}
+
+
+def write_tileset(name, cols, rows, layout_fn, props):
+    sheet = Image.new('RGBA', (cols * T, rows * T), (0, 0, 0, 0))
+    for im, cx, cy in layout_fn():
+        sheet.paste(im, (cx * T, cy * T))
+    sheet = sheet.resize((cols * T * 2, rows * T * 2), Image.NEAREST)
+    sheet.save(os.path.join(OUT, name + '.png'))
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+             f'<tileset version="1.10" tiledversion="1.12.2" name="{name}" tilewidth="32" '
+             f'tileheight="32" tilecount="{cols * rows}" columns="{cols}">',
+             f' <image source="{name}.png" width="{cols * 32}" height="{rows * 32}"/>']
+    for (x, y), ps in sorted(props.items(), key=lambda i: (i[0][1], i[0][0])):
+        lines += [f' <tile id="{y * cols + x}">', '  <properties>']
+        lines += ['   <property name="%s"%s value="%s"/>' % (n, f' type="{t}"' if t else '', v)
+                  for n, t, v in ps]
+        lines += ['  </properties>', ' </tile>']
+    with open(os.path.join(OUT, name + '.tsx'), 'w', newline='\n') as f:
+        f.write('\n'.join(lines + ['</tileset>', '']))
+
+
+# ── ROUGE_TOWN5: east of Rouge Town 2 ────────────────────────────────────
+# Same tilesets (and first gids) as ROUGE_TOWN2, then rouge_japan2.
+TOWN5 = os.path.join(OUT, '..', 'MAPS', 'ROUGE_TOWN5.tmx')
+G_BIOMES, G_BASE1, G_J2 = 209, 5821, 6093
+PLAZA, FLOOR = 175, 16
+TREE = ((2700, 2701), (2750, 2751))             # biomes 2x2 red tree: top row, bottom row
+
+
+def town5_map():
+    j2 = lambda x, y: G_J2 + y * COLS2 + x
+    L = [[[0] * 20 for _ in range(15)] for _ in range(4)]
+    for y in range(14):
+        for x in range(20):
+            L[0][y][x] = PLAZA
+    for x in range(20):                         # the ledge along the bottom, as in Rouge Town 2
+        L[0][14][x] = G_BASE1 + 109
+        L[2][14][x] = G_BIOMES + 2511
+        if x in (0, 1, 2, 7, 12, 17, 18, 19):
+            L[3][14][x] = G_BIOMES + 2504
+
+    def tree(x, y):
+        for dy in (0, 1):
+            for dx in (0, 1):
+                L[2][y + dy][x + dx] = G_BIOMES + TREE[dy][dx]
+    for x in range(0, 20, 2):                   # red trees round the north and east
+        tree(x, 0)
+    for y in range(2, 14, 2):
+        tree(18, y)
+    # garden beds of volcanic ground under the cherry trees
+    beds = ((1, 2, 5, 5), (13, 2, 17, 5), (1, 9, 6, 13), (11, 10, 17, 13))
+    for x0, y0, x1, y1 in beds:
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                if L[2][y][x] == 0:
+                    L[0][y][x] = FLOOR
+    # the house, door at (9, 6)-(10, 6)
+    for y in range(5):
+        for x in range(8):
+            L[2][2 + y][6 + x] = j2(x, y)
+
+    def cherry(x, y, big):
+        n, ox = (3, 8) if big else (2, 11)
+        for dy in range(n):
+            for dx in range(n):
+                layer = 2 if dy == n - 1 else 3
+                L[layer][y + dy][x + dx] = j2(ox + dx, dy)
+    cherry(2, 2, True)
+    cherry(14, 2, True)
+    cherry(2, 10, True)
+    cherry(15, 10, False)
+    cherry(12, 11, False)
+    for x in (8, 11):                           # stone lanterns either side of the path
+        L[3][7][x] = j2(13, 0)
+        L[2][8][x] = j2(13, 1)
+    for x, y, k in ((9, 7, 0), (10, 8, 1), (9, 9, 0), (7, 9, 1), (5, 9, 0), (3, 8, 1), (1, 9, 0)):
+        L[1][y][x] = j2(15, 1) if k else j2(13, 2)
+    rng = random.Random(61)
+    for _ in range(26):                         # fallen petals round the trees
+        x, y = rng.randrange(0, 18), rng.randrange(2, 14)
+        if not L[1][y][x] and not L[2][y][x] and not L[3][y][x]:
+            L[1][y][x] = rng.choice((j2(14, 0), j2(15, 0), j2(14, 1)))
+    csv = lambda layer: '\n' + ',\n'.join(','.join(map(str, r)) for r in layer) + '\n'
+    out = ['<?xml version="1.0" encoding="UTF-8"?>',
+           '<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" '
+           'width="20" height="15" tilewidth="32" tileheight="32" infinite="0" nextlayerid="6" nextobjectid="2">',
+           ' <tileset firstgid="1" source="../TILESET/Volcano1.tsx"/>',
+           f' <tileset firstgid="{G_BIOMES}" source="../TILESET/biomes.tsx"/>',
+           ' <tileset firstgid="4109" source="../TILESET/PC_GYM2.tsx"/>',
+           ' <tileset firstgid="5645" source="../TILESET/rouge_japan.tsx"/>',
+           f' <tileset firstgid="{G_BASE1}" source="../TILESET/Base1.tsx"/>',
+           f' <tileset firstgid="{G_J2}" source="../TILESET/rouge_japan2.tsx"/>']
+    for i in range(4):
+        out += [f' <layer id="{i + 1}" name="Tile Layer {i + 1}" width="20" height="15">',
+                '  <data encoding="csv">' + csv(L[i]) + '</data>', ' </layer>']
+    out += [' <objectgroup id="5" name="Object Layer 1">',
+            '  <object id="1" x="288" y="192" width="64" height="32">',
+            '   <properties>', '    <property name="entrance_id" value="rouge_house1"/>', '   </properties>',
+            '  </object>', ' </objectgroup>', '</map>', '']
+    with open(TOWN5, 'w', newline='\n') as f:
+        f.write('\n'.join(out))
+    print('wrote ROUGE_TOWN5.tmx')
+
+
 def main():
     sheet = Image.new('RGBA', (COLS * T, ROWS * T), (0, 0, 0, 0))
     for im, cx, cy in layout():
@@ -530,6 +838,10 @@ def main():
     with open(os.path.join(OUT, 'rouge_japan.tsx'), 'w', newline='\n') as f:
         f.write('\n'.join(lines + ['</tileset>', '']))
     print('wrote rouge_japan.png and rouge_japan.tsx')
+    write_tileset('rouge_japan2', COLS2, ROWS2, layout2, properties2())
+    print('wrote rouge_japan2.png and rouge_japan2.tsx')
+    if '--town5' in sys.argv or not os.path.exists(TOWN5):
+        town5_map()
 
 
 if __name__ == '__main__':
