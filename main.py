@@ -515,7 +515,9 @@ if __name__ == '__main__':
 # 6 dinos in party
 # fixed glitch catch spot in corn maze water 6
 
-
+#12/22
+# MOVESET REWORK
+# SHINIES?
 
 # Need to remove move spam from all dinos
 # Make dinos do more damage early game less late game

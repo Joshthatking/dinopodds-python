@@ -35,9 +35,13 @@ import config
 DIRS = {(1, 0): 'right', (-1, 0): 'left', (0, 1): 'down', (0, -1): 'up'}
 
 
-def load_walk_sheet(name):
-    """{direction: [4 frames]} for a dino, or None if it has no sheet."""
+def load_walk_sheet(name, shiny=False):
+    """{direction: [4 frames]} for a dino, or None if it has no sheet. A
+    shiny without its own sheet walks with the normal one."""
     path = os.path.join(config.DINO_OVERWORLD_DIR, f'{name}_overworld.png')
+    shiny_path = os.path.join(config.DINOS_SHINY, 'OVERWORLD', f'{name}_overworld.png')
+    if shiny and os.path.exists(shiny_path):
+        path = shiny_path
     if not os.path.exists(path):
         return None
     sheet = pygame.image.load(path).convert_alpha()
@@ -78,7 +82,7 @@ class Follower:
         """The dino that should be walking, or None."""
         g = self.game
         lead = g.player_dinos[0] if g.player_dinos else None
-        if not lead or lead.get('hp', 0) <= 0 or not self._sheet(lead['name']):
+        if not lead or lead.get('hp', 0) <= 0 or not self._sheet(lead):
             return None
         if self._indoors():
             return None
@@ -91,10 +95,11 @@ class Follower:
         return (world in config.DINO_NO_FOLLOW_WORLDS
                 or world.endswith('.tmx') and world not in config.DINO_FOLLOW_TMX)
 
-    def _sheet(self, name):
-        if name not in self._frames:
-            self._frames[name] = load_walk_sheet(name)
-        return self._frames[name]
+    def _sheet(self, dino):
+        key = (dino['name'], bool(dino.get('shiny')))
+        if key not in self._frames:
+            self._frames[key] = load_walk_sheet(*key)
+        return self._frames[key]
 
     def _must_wait(self):
         """Stay in the pod: it can't swim, or a scene needs the space."""
@@ -334,7 +339,7 @@ class Follower:
                 self._blit_glow(surface, img, cx, cy, min(1.0, (self.t - self.THROW_T) / self.GROW_T))
 
     def _image(self):
-        return self._sheet(self._dino['name'])[self.facing][self._frame if self.state == 'follow' else 0]
+        return self._sheet(self._dino)[self.facing][self._frame if self.state == 'follow' else 0]
 
     @staticmethod
     def _blit_shadow(surface, x, y):

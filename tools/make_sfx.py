@@ -614,6 +614,16 @@ def make_lava_pop():
     save('lava_pop', crush(lowpass(x, 0.5), 24), peak=0.6)
 
 
+def make_shiny():
+    """A shiny dino appears: two quick sparkles of high bells (0.9s)."""
+    x = np.zeros(int(RATE * 0.9))
+    for at, notes in ((0.0, (1568, 2093, 2637)), (0.22, (1760, 2349, 2960))):
+        for i, f in enumerate(notes):
+            place(x, bell(f, 0.6, 0.6, 7.0) * 0.5, at + i * 0.035)
+    place(x, highpass(noise(0.4), 0.3) * env(int(RATE * 0.4), 0.002, 3.0) * 0.25, 0.0)
+    save('shiny', crush(x, 24), peak=0.55)
+
+
 if __name__ == '__main__':
     make_bump()
     make_click()
@@ -645,3 +655,4 @@ if __name__ == '__main__':
     make_rock_slam()
     make_boulder_break()
     make_lava_pop()
+    make_shiny()

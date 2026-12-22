@@ -42,6 +42,7 @@ assets/
   TILESET/        — Shared .tsx tilesets + their .png sheets, referenced by the .tmx maps
   DINOS/FRONT/    — Dino front sprites (wild battle / dex / party icon)
   DINOS/BACK/     — Dino back sprites (player-side battle view)
+  DINOS/SHINY/    — Shiny recolors, same FRONT/BACK/OVERWORLD layout (made by tools/make_shinies.py)
   NPC/            — NPC spritesheets (4x4: row=direction, col=still/walk)
   Items/          — Item & ball icons
   Badges/         — Gym badge icons
@@ -89,6 +90,9 @@ NPCs are placed per-world-file in `config.WORLD_NPCS` as `(sprite_key, tile_x, t
 
 ### Capture System
 Using a ball item (see **Items**) on a weakened wild dino. Success → captured dino joins party (max 5) or goes to the box. Failure → enemy takes a turn. XP is awarded on capture at a reduced multiplier.
+
+### Shinies
+`config.SHINY_ODDS` (1000) — every wild/legendary encounter (`trigger_encounter`) and the Iridescent Egg roll `Game.roll_shiny()` with an unseeded `random`, so reloading a save in front of a legendary rerolls it. The dino carries `shiny: True` (saved with it, kept through catch and evolution); `Game.dino_sprites(name, shiny)` / `_apply_sprites(dino)` pick its art, falling back to the normal file when a shiny one is missing. Shinies get a gold star by their name, a sparkle + `shiny` sound when they appear, and a shiny follower sheet. Trainer dinos are never shiny. Color swaps live in `RECIPES` in `tools/make_shinies.py` (`--preview` writes a before/after sheet); set `SHINY_ODDS = 1` to test.
 
 ### Party / Box Management
 Active party: max 5 dinos (`PARTY_LIMIT`). Box: unlimited storage (`BoxScreen`). `PartyScreen` allows swapping dinos in/out. During battle, a fainted active dino forces a swap.
@@ -218,6 +222,7 @@ Stack-based (`state_stack`, `push_state()`/`pop_state()`) so menus/battles/dialo
 - [x] Dinodex (seen/caught tracker with type matchups)
 - [x] Day/night cycle with a scripted eclipse story beat
 - [x] Escort/follower NPC mechanic
+- [x] Shiny dinos (1/1000, recolored art for every species)
 - [x] Save/load (JSON)
 - [x] Sandbox quest-debug menu for jumping to any story milestone
 - [x] Route/town entrance banner notification

@@ -55,6 +55,10 @@ ASSETS_PATH  = "assets/MapAssets"
 DINOS_PATH   = "assets/DINOS"
 DINOS_FRONT  = "assets/DINOS/FRONT"
 DINOS_BACK   = "assets/DINOS/BACK"
+# Shiny recolors (tools/make_shinies.py): same layout as DINOS_PATH, e.g.
+# assets/DINOS/SHINY/FRONT/Luna.png. A missing file falls back to the normal art.
+DINOS_SHINY  = "assets/DINOS/SHINY"
+SHINY_ODDS   = 5   # 1 in this many wild / legendary encounters (and eggs) are shiny; 1 = always
 ITEMS_PATH   = "assets/Items"
 
 # Map tiles

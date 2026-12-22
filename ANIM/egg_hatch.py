@@ -34,12 +34,13 @@ class EggHatch:
     SOUNDS = ((TOSS, 'select'), (SINK, 'lava_pop'), (SINK + 0.5, 'boulder_rumble'), (SINK + 1.0, 'zenith_rise'),
               (BURST, 'zenith_boom'), (BURST + 0.25, 'celes_awaken'), (END - 0.15, 'shard_land'))
 
-    def __init__(self, game):
+    def __init__(self, game, shiny=False):
         self.game = game
         self.t = 0.0
         self._sounds = list(self.SOUNDS)
         self.egg = game.item_icons['Iridescent Egg']
-        self.drafy = pygame.image.load(config.ENCOUNTER_DINOS_PATHS['Drafy']).convert_alpha()
+        back, front, frames = game.dino_sprites('Drafy', shiny)
+        self.drafy = frames[0] if frames else front
         rng = random.Random(3)
         self.sparks = [(rng.uniform(0, math.tau), rng.uniform(0.3, 1.0), rng.random()) for _ in range(90)]
         # lands beside the player, on the side with more ledge

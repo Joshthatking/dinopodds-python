@@ -17,6 +17,32 @@ def load_image(path, alpha=False):
     return image.convert_alpha() if alpha else image.convert()
 
 
+SHINY_GOLD = (255, 215, 60)
+
+
+def draw_shiny_star(surface, x, y, size=12):
+    """Small gold sparkle marking a shiny dino; (x, y) is its top left."""
+    cx, cy, r, k = x + size / 2, y + size / 2, size / 2, size / 7
+    pts = [(cx, cy - r), (cx + k, cy - k), (cx + r, cy), (cx + k, cy + k),
+           (cx, cy + r), (cx - k, cy + k), (cx - r, cy), (cx - k, cy - k)]
+    pygame.draw.polygon(surface, (90, 60, 0), [(px + 1, py + 1) for px, py in pts])
+    pygame.draw.polygon(surface, SHINY_GOLD, pts)
+    pygame.draw.circle(surface, (255, 255, 220), (int(cx), int(cy)), max(1, size // 8))
+
+
+def blit_dino_name(surface, font, dino, color, pos, text=None):
+    """Render a dino's name and, if it's shiny, a star right after it.
+    Returns the x just past what was drawn."""
+    surf = font.render(text if text is not None else dino['name'], True, color)
+    surface.blit(surf, pos)
+    x = pos[0] + surf.get_width()
+    if dino.get('shiny'):
+        size = max(9, surf.get_height() * 2 // 3)
+        draw_shiny_star(surface, x + 3, pos[1] + (surf.get_height() - size) // 2, size)
+        x += size + 3
+    return x
+
+
 def load_portrait(sprite_key, size):
     """Crop the down-facing idle frame (the top-left 32x32 cell) out of an
     NPC's 4x4 walk-cycle sheet and scale it to `size`, for use as a small
@@ -489,7 +515,7 @@ class DoubleBattleUI:
                 surface.blit(sf.render("KO", True, (160, 0, 0)), (bx + 8, by + 14))
                 return
             name = self._fit_name(d['name'], sf, bw - 70)
-            surface.blit(sf.render(name,             True, (0, 0, 0)), (bx + 8,      by + 6))
+            blit_dino_name(surface, sf, d, (0, 0, 0), (bx + 8, by + 6), name)
             surface.blit(sf.render(f"Lv{d['level']}", True, (0, 0, 0)), (bx + bw - 55, by + 6))
             self._draw_hp_bar(surface, bx + 8, by + 28, bw - SLANT - 12, 10, pct)
             draw_type_badges(surface, xs, bx + 8, by + 42, d)
@@ -516,7 +542,7 @@ class DoubleBattleUI:
                 return
             # left side is slanted at bottom only; text starts after slant offset at top (safe)
             name = self._fit_name(d['name'], sf, bw - 70)
-            surface.blit(sf.render(name,              True, (0, 0, 0)), (bx + 8,      by + 6))
+            blit_dino_name(surface, sf, d, (0, 0, 0), (bx + 8, by + 6), name)
             surface.blit(sf.render(f"Lv{d['level']}", True, (0, 0, 0)), (bx + bw - 55, by + 6))
             self._draw_hp_bar(surface, bx + SLANT + 4, by + 28, bw - SLANT - 12, 10, pct)
             draw_type_badges(surface, xs, bx + SLANT + 4, by + 42, d)
@@ -818,8 +844,8 @@ class EncounterUI:
         pp = self.player_hp_display if self.player_hp_display is not None else player_dino['hp'] / max(1, player_dino['max_hp'])
 
         # Enemy info
-        surface.blit(self.small_font.render(enemy_dino['name'], True, (0, 0, 0)),
-                     (enemy_info_rect.x + 10, enemy_info_rect.y + 12))
+        blit_dino_name(surface, self.small_font, enemy_dino, (0, 0, 0),
+                       (enemy_info_rect.x + 10, enemy_info_rect.y + 12))
         lv_surf = self.small_font.render(f"Lv{enemy_dino['level']}", True, (0, 0, 0))
         surface.blit(lv_surf, (enemy_info_rect.x + enemy_info_rect.width - lv_surf.get_width() - 8, enemy_info_rect.y + 12))
         self.draw_hp_bar(surface, enemy_info_rect.x + 10, enemy_info_rect.y + 40, 200, 15, ep)
@@ -829,8 +855,8 @@ class EncounterUI:
 
         # Player info
         # row 0 — name + level  (y+8)
-        surface.blit(self.small_font.render(player_dino['name'], True, (0, 0, 0)),
-                     (player_info_rect.x + 8, player_info_rect.y + 8))
+        blit_dino_name(surface, self.small_font, player_dino, (0, 0, 0),
+                       (player_info_rect.x + 8, player_info_rect.y + 8))
         surface.blit(self.small_font.render(f"Lv{player_dino['level']}", True, (0, 0, 0)),
                      (player_info_rect.x + 158, player_info_rect.y + 8))
         # row 1 — HP bar (y+29, h=10)
@@ -1182,6 +1208,15 @@ class BoxScreen:
                 surf.fill((80, 80, 160, 200))
                 self._icons[name] = surf
 
+    def _icon(self, dino):
+        """Box-size picture of a dino: its shiny art if it's shiny."""
+        if dino.get('shiny') and dino.get('front_image'):
+            key = ('shiny', dino['name'])
+            if key not in self._icons:
+                self._icons[key] = pygame.transform.scale(dino['front_image'], (self.ICON_SZ, self.ICON_SZ))
+            return self._icons[key]
+        return self._icons.get(dino['name'])
+
     def reset(self):
         self.panel      = 'box'
         self.box_cursor = 0
@@ -1320,12 +1355,14 @@ class BoxScreen:
             if idx < len(box):
                 dino = box[idx]
                 fainted = dino.get('nuzlocke_fainted')
-                icon = self._icons.get(dino['name'])
+                icon = self._icon(dino)
                 if icon:
                     if fainted:
                         icon = icon.copy()
                         icon.fill((120, 60, 60, 255), special_flags=pygame.BLEND_RGBA_MULT)
                     surface.blit(icon, rect.topleft)
+                if dino.get('shiny'):
+                    draw_shiny_star(surface, rect.right - 12, rect.top + 2, 10)
                 if fainted:   # Nuzlocke: fainted for good
                     pygame.draw.line(surface, (220, 60, 60), rect.topleft, rect.bottomright, 2)
                     pygame.draw.line(surface, (220, 60, 60), rect.topright, rect.bottomleft, 2)
@@ -1356,12 +1393,11 @@ class BoxScreen:
 
             if i < len(party):
                 dino = party[i]
-                icon = self._icons.get(dino['name'])
+                icon = self._icon(dino)
                 if icon:
                     surface.blit(pygame.transform.scale(icon, (40, 40)),
                                  (rect.x + 4, rect.y + 7))
-                surface.blit(self.font.render(dino['name'], True, (255, 255, 255)),
-                             (rect.x + 50, rect.y + 4))
+                blit_dino_name(surface, self.font, dino, (255, 255, 255), (rect.x + 50, rect.y + 4))
                 surface.blit(self.xs_font.render(f"Lv {dino['level']}", True, (200, 200, 200)),
                              (rect.x + 50, rect.y + 22))
                 hp_pct = dino['hp'] / max(1, dino['max_hp'])
@@ -1791,7 +1827,7 @@ class PartyScreen:
         name = dino['name']
         while len(name) > 1 and self.smaller_font.size(name)[0] > 92:
             name = name[:-1]
-        screen.blit(self.smaller_font.render(name, True, name_c), (text_x, rect.y + 5))
+        blit_dino_name(screen, self.smaller_font, dino, name_c, (text_x, rect.y + 5), name)
         lv = self.smaller_font.render(f"Lv{dino['level']}", True, name_c)
         screen.blit(lv, (rect.right - lv.get_width() - 8, rect.y + 5))
 
@@ -1924,6 +1960,8 @@ class PartyScreen:
 
         left, top = preview_rect.left + 12, preview_rect.top + 10
         shadowed(self.font, dino['name'], (255, 255, 255), (left, top))
+        if dino.get('shiny'):
+            draw_shiny_star(screen, left + self.font.size(dino['name'])[0] + 5, top + 2, 16)
         shadowed(self.smaller_font, f"Lv {dino['level']}", (255, 255, 255), (left, top + 24))
         nature = dino.get("nature", "")
         if nature:
@@ -4314,8 +4352,8 @@ class EvolutionScreen:
         self._font_sm = game.fonts['BATTLE2']
 
         old_img = dino.get('front_image') or dino.get('image')
-        new_img = (game.player_dino_front_images.get(target)
-                   or game.player_dino_images.get(target) or old_img)
+        back, front, _ = game.dino_sprites(target, dino.get('shiny'))
+        new_img = front or back or old_img
         size = (self.SPRITE_SIZE, self.SPRITE_SIZE)
         self.old_img = pygame.transform.scale(old_img, size) if old_img else None
         self.new_img = pygame.transform.scale(new_img, size) if new_img else None

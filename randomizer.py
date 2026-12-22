@@ -4,11 +4,15 @@ Anything goes: any species in DINO_DATA (legendaries included) can show up
 anywhere, while levels stay exactly as the game sets them.
 
     Wild grass/water/cave encounters
-        Each area (see AREA_ZONES) keeps a pool of the first AREA_POOL_SIZE
-        different dinos rolled there. Until the pool is full every encounter
-        rolls a fresh random dino; once full, that area only ever spawns
-        dinos from its pool — so grinding one patch of grass can't hand out
-        every species. Pools are saved with the game.
+        Rolls an evolution FAMILY (every family equally likely), and the
+        encounter's level picks the form: Game.trigger_encounter runs it
+        through data.evolved_for_level, so a level 30 roll of the Netaslam
+        family is a Netyrant and a level 10 one a Netaslam. Each area (see
+        AREA_ZONES) keeps a pool of the first AREA_POOL_SIZE different
+        families rolled there. Until the pool is full every encounter rolls
+        a fresh random family; once full, that area only ever spawns
+        families from its pool — so grinding one patch of grass can't hand
+        out every species. Pools are saved with the game.
 
     Everything else (starters, trainer teams, static/legendary battles,
     gifts and trades, battle partners)
@@ -19,9 +23,9 @@ anywhere, while levels stay exactly as the game sets them.
 Game uses this through Game.randomizer (None in Standard mode).
 """
 import random
-from data import DINO_DATA
+from data import DINO_DATA, base_form
 
-AREA_POOL_SIZE = 6
+AREA_POOL_SIZE = 5
 
 # Encounter zone (data.ENCOUNTER_ZONES) -> area. Zones not listed here are
 # their own area. 'palm_water' is split by position — see area_for_zone.
@@ -55,8 +59,12 @@ def area_for_zone(zone, tile_x):
 class Randomizer:
     def __init__(self, seed=None, area_pools=None):
         self.seed = seed if seed is not None else random.randrange(1 << 30)
-        self.area_pools = {area: list(names) for area, names in (area_pools or {}).items()}
+        # Older saves pooled exact species (and up to 6 of them): fold them
+        # into their families and keep the first AREA_POOL_SIZE.
+        self.area_pools = {area: list(dict.fromkeys(base_form(n) for n in names))[:AREA_POOL_SIZE]
+                           for area, names in (area_pools or {}).items()}
         self.species = all_species()
+        self.families = sorted({base_form(n) for n in self.species})
 
     # ── save / load ───────────────────────────────────────────────────────
 
@@ -74,10 +82,11 @@ class Randomizer:
         return random.Random(f"{self.seed}:{tag}").choice(self.species)
 
     def wild(self, zone, tile_x):
+        """The first form of a random family; the caller levels it up."""
         area = area_for_zone(zone, tile_x)
         pool = self.area_pools.setdefault(area, [])
         if len(pool) < AREA_POOL_SIZE:
-            name = random.choice(self.species)
+            name = random.choice(self.families)
             if name not in pool:
                 pool.append(name)
             return name

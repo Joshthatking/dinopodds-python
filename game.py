@@ -220,6 +220,7 @@ class Game:
                 back_img = front_img
             self.player_dino_images[name]       = back_img
             self.player_dino_front_images[name] = front_img
+        self._shiny_sprites = {}   # name -> (back, front, frames), loaded the first time one shows up
         self.player_dinos = []
 
         # Story / progress
@@ -357,6 +358,7 @@ class Game:
         self._linger_msgs = []   # effects passed on by a KO, not announced yet
         self.current_turn = None
         self.encounter_anim = None
+        self.shiny_sparkle_at = None   # ticks when a shiny enemy's sparkle started
         self.is_trainer_battle = False
         self.is_double_battle    = False
         self.forced_walk_npc     = None
@@ -1121,9 +1123,7 @@ class Game:
     def _dict_to_dino(self, data):
         data = dict(data)
         name = data['name']
-        data['image'] = self.player_dino_images.get(name)
-        data['front_image'] = self.player_dino_front_images.get(name)
-        data['frames'] = self.dino_frames.get(name)
+        self._apply_sprites(data)
         # Type always follows the species (dinos that evolved before evolution
         # updated it were saved with their old form's type)
         if name in DINO_DATA:
@@ -1133,6 +1133,69 @@ class Game:
         # Saved moveset entries are snapshots — refresh them to current MOVE_DATA
         data['moveset'] = [self._live_move(m) for m in data.get('moveset', [])]
         return data
+
+    # --- Shinies ---
+
+    @staticmethod
+    def roll_shiny():
+        return random.randrange(max(1, config.SHINY_ODDS)) == 0
+
+    def _load_shiny_sprites(self, name):
+        """(back, front, frames) from config.DINOS_SHINY; any piece that isn't
+        there is None, and dino_sprites uses the normal one instead."""
+        def load(path):
+            shiny = os.path.join(config.DINOS_SHINY, os.path.relpath(path, config.DINOS_PATH))
+            try:
+                return load_image(shiny, alpha=True) if os.path.exists(shiny) else None
+            except Exception:
+                return None
+        back = load(os.path.join(config.DINOS_BACK, f'{name}_back.png'))
+        front = load(os.path.join(config.DINOS_FRONT, f'{name}.png'))
+        frames = None
+        if name in self.dino_frames:
+            frames = [load(config.ENCOUNTER_DINOS_PATHS[k]) for k in (name, name + '2')]
+            frames = None if None in frames else frames
+        return back, front, frames
+
+    def dino_sprites(self, name, shiny=False):
+        """(back, front, battle frames) of a species, its shiny art if shiny."""
+        normal = (self.player_dino_images.get(name), self.player_dino_front_images.get(name),
+                  self.dino_frames.get(name))
+        if not shiny:
+            return normal
+        if name not in self._shiny_sprites:
+            self._shiny_sprites[name] = self._load_shiny_sprites(name)
+        return tuple(sh or n for sh, n in zip(self._shiny_sprites[name], normal))
+
+    SHINY_SPARKLE_MS = 1200
+
+    def _draw_shiny_sparkle(self):
+        """Gold stars bursting out of a shiny enemy as it appears."""
+        if self.shiny_sparkle_at is None:
+            return
+        t = (gameclock.ticks() - self.shiny_sparkle_at) / self.SHINY_SPARKLE_MS
+        if t >= 1 or self.is_double_battle:
+            self.shiny_sparkle_at = None
+            return
+        _, rect = self._battle_sprite('enemy')
+        cx, cy = rect.center
+        for wave in (0, 0.3):          # two bursts, like a Pokemon shiny
+            k = (t - wave) / 0.6
+            if not 0 <= k < 1:
+                continue
+            for i in range(8):
+                ang = i * math.tau / 8 + wave * 3
+                dist = rect.width * (0.15 + 0.45 * k)
+                size = int(18 * (1 - k) * (1.25 if i % 2 == 0 else 0.8)) + 4
+                x = cx + math.cos(ang) * dist - size / 2
+                y = cy + math.sin(ang) * dist - size / 2
+                draw_shiny_star(self.screen, x, y, size)
+
+    def _apply_sprites(self, dino):
+        """Point a dino's image / front_image / frames at its species' art
+        (after creating, loading or evolving it)."""
+        dino['image'], dino['front_image'], dino['frames'] = self.dino_sprites(
+            dino['name'], dino.get('shiny'))
 
     # --- Story Events ---
 
@@ -1201,7 +1264,7 @@ class Game:
                 dino[stat] += bonus
                 dino[f"base_{stat}"] += bonus
 
-    def create_dino(self, name, level):
+    def create_dino(self, name, level, shiny=False):
         base_stats = DINO_DATA[name]['stats']
         max_hp  = HP_Base(base_stats["health"], level)
         attack  = Base_Stats(base_stats["attack"], level)
@@ -1242,13 +1305,12 @@ class Game:
             # anything in "moves" that isn't here (and isn't equipped) gets
             # a NEW MOVE badge there. A new dino starts with nothing to flag.
             "seen_moves": list(learned_moves),
-            "image": self.player_dino_images[name],
-            "front_image": self.player_dino_front_images[name],
-            "frames": self.dino_frames.get(name),
+            "shiny": bool(shiny),
             "xp": 0,
             "xp_to_next": LevelXP(level + 1) - LevelXP(level),
             "displayed_xp": 0,
         }
+        self._apply_sprites(dino)
         self.apply_nature_boost(dino)
         dino["hp"] = dino["max_hp"]
         return dino
@@ -1901,10 +1963,7 @@ class Game:
         dino['name'] = new_name
         dino['type'] = base_stats['type']
         dino['stats'] = base_stats
-        dino['image']       = self.player_dino_images[new_name]
-        dino['front_image'] = self.player_dino_front_images[new_name]
-        if new_name in self.dino_frames:
-            dino['frames'] = self.dino_frames[new_name]
+        self._apply_sprites(dino)
 
         dino['max_hp']  = HP_Base(base_stats['health'], level)
         dino['attack']  = Base_Stats(base_stats['attack'], level)
@@ -2290,6 +2349,8 @@ class Game:
             if self.randomizer:
                 dino_key = self.randomizer.wild(zone, tile_x)
             level = random.randint(*zone_data["level_range"])
+            # A roll at or past the evolution level meets the evolved form.
+            dino_key = evolved_for_level(dino_key, level)
             self._nuzlocke_setup_encounter(zone, tile_x, dino_key)
 
         self.player.freeze_in_place()
@@ -2297,7 +2358,9 @@ class Game:
         self.fading = True
         self.fade_alpha = 0
 
-        self.enemy_dino = self.create_dino(dino_key, level)
+        # Rolled fresh every encounter (random isn't seeded), so reloading a
+        # save in front of a legendary gives it a new shot at being shiny.
+        self.enemy_dino = self.create_dino(dino_key, level, shiny=self.roll_shiny())
         self.field_effects = []
         self.defend_uses_remaining = 3
         self.enemy_defend_uses_remaining = 3
@@ -2308,7 +2371,8 @@ class Game:
         self.encounter = Encounter(self.fonts, dino_key, bg_path=self._battle_bg_override())
 
         now = gameclock.ticks()
-        frames = self.dino_frames.get(self.enemy_dino['name'], [self.enemy_dino['image']])
+        frames = self.enemy_dino['frames'] or [self.enemy_dino['image']]
+        self.encounter.current_dino_surface = frames[0]
         self.encounter_anim = {
             "frames": frames,
             "frame_idx": 0,
@@ -2392,7 +2456,7 @@ class Game:
         self.encounter = Encounter(self.fonts, dino_name, bg_path=self._battle_bg_override())
 
         now = gameclock.ticks()
-        frames = self.dino_frames.get(dino_name, [self.enemy_dino['image']])
+        frames = self.enemy_dino['frames'] or [self.enemy_dino['image']]
         self.encounter_anim = {
             "frames": frames,
             "frame_idx": 0,
@@ -2504,7 +2568,7 @@ class Game:
         self.encounter      = DoubleBattleEncounter(self.fonts, n1, n2, bg_path=self._battle_bg_override())
 
         now    = gameclock.ticks()
-        frames = self.dino_frames.get(n1, [self.enemy_dino['image']])
+        frames = self.enemy_dino['frames'] or [self.enemy_dino['image']]
         self.encounter_anim = {
             "frames": frames, "frame_idx": 0,
             "last_switch": now, "interval": 250,
@@ -3335,7 +3399,7 @@ class Game:
         self.encounter_ui.xp_frozen = True
         self.encounter_text = f"{self._trainer_name} sent out {dino_name}!"
         self.encounter = Encounter(self.fonts, dino_name, bg_path=self._battle_bg_override())
-        frames = self.dino_frames.get(dino_name, [self.enemy_dino['image']])
+        frames = self.enemy_dino['frames'] or [self.enemy_dino['image']]
         self.encounter.current_dino_surface = self.enemy_dino['image'] = frames[0]
         # Afterwards finish the turn the KO cut short (returning hits land on
         # schedule), then prompt.
@@ -4232,7 +4296,7 @@ class Game:
         self.encounter      = DoubleBattleEncounter(self.fonts, n1, n2, bg_path=self._battle_bg_override())
 
         now    = gameclock.ticks()
-        frames = self.dino_frames.get(n1, [self.enemy_dino['image']])
+        frames = self.enemy_dino['frames'] or [self.enemy_dino['image']]
         self.encounter_anim = {
             "frames": frames, "frame_idx": 0,
             "last_switch": now, "interval": 250,
@@ -8016,10 +8080,7 @@ class Game:
         dino['name']  = new_name
         dino['type']  = base_stats['type']
         dino['stats'] = base_stats
-        dino['image']       = self.player_dino_images[new_name]
-        dino['front_image'] = self.player_dino_front_images[new_name]
-        if new_name in self.dino_frames:
-            dino['frames'] = self.dino_frames[new_name]
+        self._apply_sprites(dino)
 
         dino['max_hp']  = HP_Base(base_stats['health'], level)
         dino['attack']  = Base_Stats(base_stats['attack'], level)
@@ -8936,7 +8997,8 @@ class Game:
     def _start_egg_hatch(self):
         self.player.freeze_in_place()
         self.follower.step_aside()         # Drafy lands where it may be standing
-        self.cutscene = {'phase': 'egg_hatch', 'fx': EggHatch(self), 'told': False}
+        shiny = self.roll_shiny()
+        self.cutscene = {'phase': 'egg_hatch', 'fx': EggHatch(self, shiny), 'told': False, 'shiny': shiny}
 
     def _update_egg_hatch(self, dt):
         c = self.cutscene
@@ -8946,7 +9008,7 @@ class Game:
             c['told'] = True
             self.inventory[self.XANDER_EGG] = max(0, self.inventory.get(self.XANDER_EGG, 0) - 1)
             self.story_flags['drafy_hatched'] = True
-            dino = self.create_dino('Drafy', self.DRAFY_HATCH_LEVEL)
+            dino = self.create_dino('Drafy', self.DRAFY_HATCH_LEVEL, shiny=c['shiny'])
             dino['caught_ball'] = 'DinoPod'
             self.dinos_seen.add('Drafy')
             if len(self.player_dinos) < self.PARTY_LIMIT:
@@ -8956,7 +9018,8 @@ class Game:
                 self.box_dinos.append(dino)
                 joined = "Your party is full, so Drafy was sent to your Box!"
             self.message_box.queue_messages(
-                [f"The {self.XANDER_EGG} hatched into Drafy!", joined],
+                [f"The {self.XANDER_EGG} hatched into Drafy!"]
+                + (["Whoa! This Drafy is a shiny!"] if c['shiny'] else []) + [joined],
                 wait_for_input=True, on_complete=self._end_egg_hatch)
 
     def _end_egg_hatch(self):
@@ -10589,6 +10652,10 @@ class Game:
                 # The send-out intro already showed encounter_text and "Go!"
                 # while it played, so only the prompt is left.
                 msgs = ([] if anim.get("intro") == 'send_out' else [self.encounter_text])
+                if self.enemy_dino.get('shiny') and not self.is_double_battle:
+                    self.shiny_sparkle_at = now
+                    self.sfx.play('shiny')
+                    msgs.append(f"Whoa! The wild {self.enemy_dino['name']} is shiny!")
                 self._resume_after_replacement(msgs)
 
         if self.message_box.visible:
@@ -10964,6 +11031,7 @@ class Game:
                 else:
                     catch_hides = bool(self.catch_anim and self.catch_anim.hides_enemy)
                     self.encounter.draw(self.screen, enemy_visible=_enemy_vis and not catch_hides)
+                    self._draw_shiny_sparkle()
 
                 msg_active   = self.message_box.visible
                 throwing     = bool(self.catch_anim and not self.catch_anim.done)
@@ -11428,7 +11496,8 @@ class Game:
                     nz['label'] = f"{caught}/{self.NUZLOCKE_ROUTE_CATCHES}"
                 if self.enemy_dino['name'] not in self.nz_owned_species:
                     self.nz_owned_species.append(self.enemy_dino['name'])
-            base_dino = self.create_dino(self.enemy_dino["name"], self.enemy_dino["level"])
+            base_dino = self.create_dino(self.enemy_dino["name"], self.enemy_dino["level"],
+                                         shiny=self.enemy_dino.get("shiny"))
             base_dino["hp"] = min(self.enemy_dino["hp"], base_dino["max_hp"])
             base_dino["xp"] = 0
             base_dino["caught_ball"] = item_name

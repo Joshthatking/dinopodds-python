@@ -1376,6 +1376,43 @@ def anim_magma_boost(a):
     a.glow(a.tx, a.ty, 80 * a.s, MAGMA[0], 0.8 * hump(t))
 
 
+
+def anim_hydro_enhancer(a):
+    """Magma Boost's aqua twin: water rings spread at the dino's feet,
+    bubbles stream up around it, a ring of droplets spins in, blue glow."""
+    t, s = a.t, a.s
+    al = fade_late(t, 0.6)
+    base = a.ty + 50 * s
+    for k in range(3):                       # ripples on the ground
+        q = seg(t, k * 0.18, 0.55 + k * 0.18)
+        if q is not None:
+            e = ease_out(q)
+            a.ellipse(a.tx, base, 160 * s * e, 42 * s * e, AQUA[0], 220 * (1 - q), 3)
+            a.ellipse(a.tx, base, 120 * s * e, 30 * s * e, AQUA[1], 150 * (1 - q), 2)
+    rng = a.rng('he')
+    for _ in range(20):                      # bubbles rising and wobbling
+        x0 = rng.uniform(-70, 70) * s
+        d = rng.uniform(0, 0.5)
+        r = rng.uniform(4, 10) * s
+        ph = rng.uniform(0, TAU)
+        q = (t - d) / 0.5
+        if 0 <= q <= 1:
+            x = a.tx + x0 + math.sin(ph + q * 9) * 5 * s
+            y = base - q * 120 * s
+            a.circle(x, y, r, AQUA[0], 90 * al)
+            a.ring(x, y, r, AQUA[1], 230 * al, 2)
+            a.circle(x - r * 0.35, y - r * 0.35, max(1, r * 0.3), (240, 250, 255), 255 * al)
+    q = seg(t, 0.15, 0.8)                    # droplets swirling inward
+    if q is not None:
+        for i in range(10):
+            ang = i * TAU / 10 + q * 5
+            d = (95 - 70 * ease_out(q)) * s
+            x, y = a.tx + math.cos(ang) * d, a.ty + math.sin(ang) * d * 0.55
+            a.circle(x, y, 4 * s, AQUA[1], 230 * (1 - q * 0.5))
+            a.circle(x, y - 2 * s, 2 * s, (235, 248, 255), 230 * (1 - q * 0.5))
+    a.glow(a.tx, a.ty, 80 * s, AQUA[0], 0.8 * hump(t))
+
+
 # ── Scorched (see DURATIONS) ────────────────────────────────────────────────
 # Magma hail. The attacker exhales a plume of burning ash that drifts over the
 # target -> it gathers into a smouldering ash cloud lit orange from inside ->
@@ -6078,6 +6115,7 @@ ANIMATIONS = {
     'Whirlpool': anim_whirlpool,
     'Whirlpool+': anim_whirlpool_plus,
     'Hurricane': anim_hurricane,
+    'Hydro Enhancer': anim_hydro_enhancer,
     'Eternal Blue': anim_eternal_blue,
     'Wave Dash': anim_wave_dash,
     'Rip Current': anim_rip_current,
