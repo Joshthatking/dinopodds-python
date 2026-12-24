@@ -209,6 +209,10 @@ ENCOUNTER_DINOS_PATHS = {
     'Draxolotyl2':      os.path.join(DINOS_FRONT, 'Draxolotyl.png'),
     'Typhantom':        os.path.join(DINOS_FRONT, 'Typhantom.png'),
     'Typhantom2':       os.path.join(DINOS_FRONT, 'Typhantom.png'),
+    'Tsunami':          os.path.join(DINOS_FRONT, 'Tsunami.png'),
+    'Tsunami2':         os.path.join(DINOS_FRONT, 'Tsunami.png'),
+    'Tsukito':          os.path.join(DINOS_FRONT, 'Tsukito.png'),
+    'Tsukito2':         os.path.join(DINOS_FRONT, 'Tsukito.png'),
 }
 
 NPC_SHEETS = {

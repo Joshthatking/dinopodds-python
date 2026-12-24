@@ -1,5 +1,6 @@
 import pygame
 import pytmx
+from pytmx.util_pygame import smart_convert, handle_transformation
 import json
 import re
 import math
@@ -151,6 +152,10 @@ class Game:
         self.zoom = 1.25
         # explicit 32-bit, no alpha — not whatever format the display happens to use
         self.render_surface = pygame.Surface((config.WIDTH // self.zoom, config.HEIGHT // self.zoom), 0, 32)
+        # Map loading caches (see _cached_map / _tmx_image_loader)
+        self._map_cache = {}        # world / .tmx file -> parsed result
+        self._tileset_images = {}   # tileset png path -> loaded image
+        self._tile_images = {}      # (png, colorkey, pixelalpha, rect, flags) -> converted tile
         self.current_world_file = 'LOST_REGION.world'
         self.map_ball_images = {}
         self.map_ball_items = {}
@@ -195,7 +200,7 @@ class Game:
         # Dino frames & images
         self.dino_frames = {}
         for base in ("Vusion", "Anemamace", "Corlave", "Creuw", "Luna", "Prowscar", "Floravel", "Bullicorn", "Netaslam", "Netyrant", "Sortle", "Sharktastrophe", "Magnecrab", "Volkit", "Drafyton", "Auraliz", "Voltzbee", "Teamtwood", "Tygraflare", "Bouldava", "Ghoulflame", "Scarecrux", "Palidian", "Rockull", "Prickly", "Cyflactus", "Gourdecrux", "Rhysnow", "Seasoo", "Chomper", "Cobaltion", "Roxer", "Skolt", "Frostle", "Typhoonray", "Rhinecicle", "Celestreeyl", "Sharka", "Deimo", "VY", "Stormulus", "Lavaleo", "Pectura", "Ghoslink", "Browler", "Scarlust", "Relucturen", "Malmallow", "Mallowking", "Frynx", "Crystalynx", "Mayvoid",
-                     "Bullu", "Voltzqueen", "Forestwood", "Tridacian", "Gartunis", "Auralizer", "Draxolotyl", "Typhantom", "Ghoulmage", "Laviathan", "Volem", "Drafy", "Tempestulos"):
+                     "Bullu", "Voltzqueen", "Forestwood", "Tridacian", "Gartunis", "Auralizer", "Draxolotyl", "Typhantom", "Ghoulmage", "Laviathan", "Volem", "Drafy", "Tempestulos", "Tsunami", "Tsukito"):
             img1 = pygame.image.load(config.ENCOUNTER_DINOS_PATHS[base]).convert_alpha()
             img2 = pygame.image.load(config.ENCOUNTER_DINOS_PATHS[base + "2"]).convert_alpha()
             self.dino_frames[base] = [img1, img2]
@@ -1132,7 +1137,20 @@ class Game:
         data.setdefault('seen_moves', list(data.get('moves', [])))
         # Saved moveset entries are snapshots — refresh them to current MOVE_DATA
         data['moveset'] = [self._live_move(m) for m in data.get('moveset', [])]
+        # XP to next level follows the current formula / base stats
+        if name in DINO_DATA and 'level' in data:
+            self._rescale_xp(data)
         return data
+
+    def _rescale_xp(self, dino):
+        """Recompute xp_to_next for the dino's species and level (after it
+        evolves, or for a save made under other numbers), keeping how far
+        along the bar it was."""
+        old = dino.get('xp_to_next') or 0
+        new = xp_to_next(dino['name'], dino['level'])
+        progress = dino.get('xp', 0) / old if old > 0 else 0
+        dino['xp_to_next'] = new
+        dino['xp'] = int(progress * new)
 
     # --- Shinies ---
 
@@ -1307,7 +1325,7 @@ class Game:
             "seen_moves": list(learned_moves),
             "shiny": bool(shiny),
             "xp": 0,
-            "xp_to_next": LevelXP(level + 1) - LevelXP(level),
+            "xp_to_next": xp_to_next(name, level),
             "displayed_xp": 0,
         }
         self._apply_sprites(dino)
@@ -1330,7 +1348,7 @@ class Game:
             prev_max_hp = dino['max_hp']
             dino['xp'] -= dino['xp_to_next']
             dino['level'] += 1
-            dino['xp_to_next'] = LevelXP(dino['level'] + 1) - LevelXP(dino['level'])
+            dino['xp_to_next'] = xp_to_next(dino['name'], dino['level'])
             dino['max_hp']  = HP_Base(base_stats["health"], dino['level'])
             dino['attack']  = Base_Stats(base_stats["attack"], dino['level'])
             dino['defense'] = Base_Stats(base_stats["defense"], dino['level'], p=DEFENSE_EXP)
@@ -1370,7 +1388,7 @@ class Game:
                 prev_max_hp = dino['max_hp']
                 dino['xp'] -= dino['xp_to_next']
                 dino['level'] += 1
-                dino['xp_to_next'] = LevelXP(dino['level'] + 1) - LevelXP(dino['level'])
+                dino['xp_to_next'] = xp_to_next(dino['name'], dino['level'])
                 dino['max_hp']  = HP_Base(base_stats['health'], dino['level'])
                 dino['attack']  = Base_Stats(base_stats['attack'], dino['level'])
                 dino['defense'] = Base_Stats(base_stats['defense'], dino['level'], p=DEFENSE_EXP)
@@ -1975,6 +1993,7 @@ class Game:
         dino['stat_stages']  = {"attack": 0, "defense": 0, "speed": 0}
         self.apply_nature_boost(dino)
         dino['hp'] = max(1, int(dino['max_hp'] * hp_ratio))
+        self._rescale_xp(dino)
 
         old_moves = dino.get('moves', [])[:]
         new_learned = []
@@ -3190,11 +3209,14 @@ class Game:
 
     def _load_single_tmx(self, filename):
         """Load one .tmx file directly — used for small interior maps."""
+        return self._cached_map(filename, self._parse_single_tmx,
+                                ('box_tile_coords', 'type_chart_tile_coords', 'lore_tile_coords'))
+
+    def _parse_single_tmx(self, filename):
         path = os.path.join('assets/WORLD', filename)
         if not os.path.exists(path):  # cave interiors like HORIZON_CAVE1 live in MAPS
             path = os.path.join('assets/MAPS', filename)
-        tmx = pytmx.load_pygame(path, pixelalpha=True)
-        self._match_tile_format(tmx)
+        tmx = self._read_tmx(path)
         ts = config.TILE_SIZE
         solid, encounter, tile_types, entrances, exits, ball_items = set(), set(), {}, {}, set(), {}
         self.box_tile_coords = set()   # reset; populated below if map has a box object
@@ -4134,6 +4156,26 @@ class Game:
                            self._rando_team([(abby_starter, 15), ('Auraliz', 15), ('Browler', 15)],
                                             "ally:abby_route26")]
 
+    def _abby_escort_heals(self):
+        """Abby heals the party when talked to while she follows the player
+        to the solar panels, until the grunt double battle is won."""
+        return (self.story_flags.get('route26_abby_escort_done')
+                and 'grunt1' not in self.defeated_trainers
+                and not self.story_flags.get('vanessa_shadow_event_done'))
+
+    def _start_abby_escort_heal(self):
+        self.cutscene = {'phase': 'abby_escort_heal_wait'}
+        self.message_box.queue_messages(
+            self._tag_dialogue('Abby', ["Let me heal your dinos"]),
+            wait_for_input=True,
+            on_complete=self._start_abby_escort_heal_flash)
+
+    def _start_abby_escort_heal_flash(self):
+        for dino in self.player_dinos + self.abby_dinos:   # her own team too
+            dino['hp'] = dino['max_hp']
+        self.cutscene_flash = {'alpha': 0, 'rising': True, 'count': 0, 'color': (255, 255, 255)}
+        self.cutscene = {'phase': 'abby_escort_heal_flash'}
+
     def _update_abby_follow(self, dt):
         abby = self.abby_follower
         if not abby or self.cutscene:
@@ -4623,6 +4665,12 @@ class Game:
         if c['phase'] == 'shadowhq_heal_flash':
             if not self.cutscene_flash:
                 self._finish_shadowhq_heal()
+            return
+        if c['phase'] == 'abby_escort_heal_wait':
+            return   # waiting on her "Let me heal your dinos" line
+        if c['phase'] == 'abby_escort_heal_flash':
+            if not self.cutscene_flash:
+                self.cutscene = None
             return
         if c['phase'] == 'cobaltion_collapse':
             self._update_cobaltion_collapse(dt)
@@ -5170,8 +5218,9 @@ class Game:
     # A shipping container (biome2.tsx) in PALM_PORT11.tmx blocks the way to
     # Route 5 at world tiles (-95..-94, -56..-54), with its top edge drawn at
     # y -57. It is cleared once Gym 3 is beaten (first pass) AND the Surf
-    # Shack talk is done. The .tmx is reloaded from disk on every world load,
-    # so this runs each frame and clears the cells again whenever needed.
+    # Shack talk is done. This runs each frame and clears the cells whenever
+    # needed (the tiles stay cleared in the map cache, see _cached_map; the
+    # collision is handed out fresh on every world load).
     ROUTE5_CONTAINER_MAP   = 'PALM_PORT11.tmx'
     ROUTE5_CONTAINER_FLAGS = ('gym3_leader_defeated', 'surf_shack_prep_done')
     ROUTE5_CONTAINER_GIDS  = {4849, 4850, 4935, 4936, 5021, 5022, 5107, 5108}
@@ -5207,6 +5256,7 @@ class Game:
         story (route 2 trainers, etc.) is left alone.
         """
         steps = _story.QUEST_STEPS
+        self._map_cache.clear()   # e.g. bring the Route 5 container back when stepping back
         tracked_trainers = {t for step in steps for t in step.get('defeated_trainers', [])}
         tracked_badges   = {b for step in steps for b in step.get('badges', [])}
         should_defeat = set()
@@ -7533,15 +7583,62 @@ class Game:
 
     # --- Map ---
 
-    def _match_tile_format(self, tmx):
-        """pytmx convert()s fully opaque tiles to the *display* format, which on
-        macOS can carry an alpha channel. Re-convert them to render_surface's
-        plain 32-bit format; per-pixel-alpha tiles are left as they are."""
-        for i, img in enumerate(tmx.images):
-            if img is not None and not img.get_flags() & pygame.SRCALPHA:
-                tmx.images[i] = img.convert(self.render_surface)
+    def _cached_map(self, filename, parse, side_sets):
+        """Parse a world / .tmx the first time it's entered, then reuse it.
+        Leaving a building used to re-read every map of LOST_REGION.world from
+        disk (several seconds). The tile maps are shared (nothing edits them
+        except the one-way Route 5 container removal), but the coordinate
+        sets are handed out as copies, since NPCs and blockers add/remove
+        solid tiles while the player is in the world. side_sets: the self.*
+        sets the parser fills in as it goes, restored from the cache too."""
+        hit = self._map_cache.get(filename)
+        if hit is None:
+            result = parse(filename)
+            hit = self._map_cache[filename] = (result, {a: getattr(self, a) for a in side_sets})
+        (world_maps, solid, encounter, tile_types, entrances, exits, ball_items), sides = hit
+        for attr, coords in sides.items():
+            setattr(self, attr, set(coords))
+        # a new list each time: views like LavaPoolsView rebuild when it changes
+        return (list(world_maps), set(solid), set(encounter), dict(tile_types),
+                dict(entrances), set(exits), dict(ball_items))
+
+    def _read_tmx(self, path):
+        return pytmx.TiledMap(path, image_loader=self._tmx_image_loader, pixelalpha=True)
+
+    def _tmx_image_loader(self, filename, colorkey, **kwargs):
+        """pytmx image loader shared by every map. The stock one reads each
+        tileset .png from disk again for every map that uses it and converts
+        every tile again; here each png is read once and each tile is cut
+        and converted once, then reused by all maps.
+
+        Opaque tiles are converted to render_surface's plain 32-bit format:
+        pytmx convert()s them to the *display* format, which on macOS can
+        carry an alpha channel. Per-pixel-alpha tiles are left as they are."""
+        pixelalpha = kwargs.get('pixelalpha', True)
+        path = os.path.normcase(os.path.abspath(filename))
+        image = self._tileset_images.get(path)
+        if image is None:
+            image = self._tileset_images[path] = pygame.image.load(filename)
+        ck = pygame.Color(f'#{colorkey}') if colorkey else None
+
+        def load_image(rect=None, flags=None):
+            key = (path, colorkey, pixelalpha, tuple(rect) if rect else None, flags)
+            tile = self._tile_images.get(key)
+            if tile is None:
+                tile = image.subsurface(rect) if rect else image.copy()
+                if flags:
+                    tile = handle_transformation(tile, flags)
+                tile = smart_convert(tile, ck, pixelalpha)
+                if not tile.get_flags() & pygame.SRCALPHA:
+                    tile = tile.convert(self.render_surface)
+                self._tile_images[key] = tile
+            return tile
+        return load_image
 
     def load_world(self, filename):
+        return self._cached_map(filename, self._parse_world, ('lore_tile_coords',))
+
+    def _parse_world(self, filename):
         path = os.path.join('assets/WORLD', filename)
         with open(path) as f:
             world_json = json.load(f)
@@ -7560,11 +7657,10 @@ class Game:
         for m in world_json['maps']:
             tmx_path = os.path.normpath(os.path.join(world_dir, m['fileName']))
             try:
-                tmx = pytmx.load_pygame(tmx_path, pixelalpha=True)
+                tmx = self._read_tmx(tmx_path)
             except Exception as e:
                 print(f"Skipping {m['fileName']}: {e}")
                 continue
-            self._match_tile_format(tmx)
 
             wx, wy = m['x'], m['y']
             wtx, wty = wx // ts, wy // ts
@@ -9318,6 +9414,8 @@ class Game:
                         "Curfeu must know what they are plotting lets help him",
                     ]),
                     wait_for_input=True)
+        elif npc.trainer_id == 'abby' and self._abby_escort_heals():
+            self._start_abby_escort_heal()
         elif npc.trainer_id == 'mom':
             self._interact_mom(npc)
         elif npc.trainer_id == 'barley':

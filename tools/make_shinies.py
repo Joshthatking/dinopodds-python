@@ -162,6 +162,9 @@ RECIPES = {
     'VY':         [dict(h=(20, 65), s=(0.2, 1), H=350, sm=0.65)],
     # violet -> crimson
     'Mayvoid':    [dict(h=(200, 320), s=(0.1, 1), H=352)],
+    # blue water / ice -> pink
+    'Tsunami':    [dict(h=(180, 260), s=(0.1, 1), H=320, sm=0.8)],
+    'Tsukito':    [dict(h=(180, 260), s=(0.1, 1), H=320, sm=0.8)],
 }
 
 

@@ -97,6 +97,8 @@ DINOS = {
     'Deimo':          ('walk', 41, dict(heavy=True)),
     'VY':             ('fly', 44, dict(flap=6.0)),
     'Mayvoid':        ('hover', 42, dict(wave=1.8, sway=1.0)),
+    'Tsunami':        ('hop', 28, dict(lift=4, front=True)),
+    'Tsukito':        ('walk', 40, dict(front=True, heavy=True)),
     # Drafyton and Malmallow have hand-made sheets
 }
 AIR = {'fly': 5, 'hover': 4, 'swim': 4, 'glide': 5, 'paddle': 3}    # px off the ground

@@ -876,323 +876,333 @@ DINODEX_DATA = {
     'Bullicorn': {'number': 8,  'desc': "A bullish yet gentle creature with a unique horn on its head, loved by many in the farm areas."},
     'Voltzbee':   {'number': 9, 'desc': "This electric bee helps polinate the region lightning fast, locals say the charge it produces synthesizes with the solar panels nearby."},
     'Voltzqueen': {'number': 10, 'desc': "Ruler of the hive. A single buzz of its wings sends a surge through every Voltzbee for miles."},
-    'Teamtwood':  {'number': 11, 'desc': "A worker at heart, Teamtwood provides assitance to locals all year round with its love for the Earth."},
-    'Forestwood': {'number': 12, 'desc': "After years of tending the land, moss and saplings have taken root across its sturdy bark."},
-    'Creuw':     {'number': 13,  'desc': "A lightweight flier with hollow bones built for bursts of speed. Often sited in the plains of the region"},
-    'Luna':      {'number': 14,  'desc': "Fused flying and dark energy grant it near-invisibility at night. Rarely seen twice by the same trainer."},
-    'Pectura':    {'number': 15, 'desc': "A fiery owl that hunts by night, its ember-tipped wings leaving trails of sparks across the sky. Its blazing eyes can spot prey from miles away, and its cry is said to rekindle dying campfires."},
-    'Browler':    {'number': 16, 'desc': "Its feathers burn like a living sunrise. It is rumored to be a long descendant of the solar celestial."},
-    'Netaslam':  {'number': 17,  'desc': "The net dino, Netaslam yields a net while jumping and flying around with its net wings to catch prey in the open grass."},
-    'Netyrant':  {'number': 18, 'desc': "Netyrant's wings have fully developed allowing it to soar the skies while hunting, becoming an apex predator."},
-    'Chomper':    {'number': 19, 'desc': "An ancient platypus who still wanders the Lost Region, one of the original inhabitors to the land"},
-    'Sortle':  {'number': 20, 'desc': "This turtle has a shell made of sand actively swirling like a tornado, similar to its counterpart Frostle."},
-    'Frostle':    {'number': 21, 'desc': "This turtle's shell is crowned with jagged ice crystals, the frozen counterpart to Sortle's swirling sand shell."},
-    'Prickly':    {'number': 22, 'desc': "A cheerful cactus dino covered in spines that are sharper than they look. Prickly thrives in dry, sun-baked soil."},
-    'Cyflactus':  {'number': 23, 'desc': "A result of extensive solar panels surrounding the Region. This mutation turned its prickly spikes into scorching spikes made of flames."},
-    'Ghoslink':   {'number': 24, 'desc': "A restless spirit that drifts through the Corn Maze after dark, dragging a rattling chain behind it and a vacuum. Farmers say the clinking of its links is the first sign a ghost is near."},
-    'Prowscar':  {'number': 25,  'desc': "A scrappy dark-type that roams the regions corn fields. A bloodthirsty beast who is known to get stronger with each battle."},
-    'Scarlust':   {'number': 26, 'desc': "Wreathed in violet flames that burn cold to the touch. It stalks its prey from the shadows, and its scars glow brighter with every battle it survives."},
-    'Ghoulflame': {'number': 27, 'desc': "This Ghoul resides in the Episc Chateau in Elder Town, it's spirit likes to lurk around the area and play pranks. With fire and dark energy to use on foes."},
-    'Ghoulmage':  {'number': 28, 'desc': "Its flames have burned cold and blue, and it pores over a spellbook of curses stolen from the Episc Chateau's library."},
-    'Typhoonray': {'number': 29, 'desc': "A massive stingray that creates powerful winds with its torando like tail."},
-    'Typhantom':  {'number': 30, 'desc': "Drifts through the ocean floor and glides inside a whirling column of sand like a phantom."},
-    'Stormulus':  {'number': 31, 'desc': "A brooding thundercloud that drifts toward anything that hums with power. It feeds on static in the air and lashes out with forked lightning when disturbed."},
-    'Tempestulos': {'number': 32, 'desc': "Its cloud has twisted into a howling funnel laced with lightning, and the sky darkens for miles wherever it touches down."},
-    'Skolt':      {'number': 33, 'desc': "A quick, dual-tailed electric dino with a bold black-and-yellow coat that crackles with static voltages, its speed and power is formidable."},
-    'Roxer':      {'number': 34, 'desc': "A sleek dino carved from stone, said to spar with boulders to keep its fists sharp."},
-    'Rockull':    {'number': 35, 'desc': "A hulking rock golem that packs its boulder-like fists with crushing force. Rockull is slow to move but nearly impossible to knock down."},
-    'Gartunis':   {'number': 36, 'desc': "It hides in murky shallows, its still-growing spines bristling at any shadow that passes overhead."},
-    'Relucturen': {'number': 37, 'desc': "A spined serpent that coils through dark waters and caverns. Its jagged back can shred anything that tries to swallow it."},
-    'Magnecrab':  {'number': 38, 'desc': "An underwater abomination, this crab has magnetic trident like claws which surge with electricity all while being native to the ocean."},
-    'Tridacian':  {'number': 39, 'desc': "Its claws have fused into a crackling trident that it drives into the seabed to call down storms."},
-    'Seasoo':     {'number': 40, 'desc': "A sea turtle dino with a small island of palms, sand, and coral thriving on its shell."},
-    'Sharka':     {'number': 41, 'desc': "A young shark dino that patrols the shallows in small packs. Its teeth regrow constantly, and its fins will one day harden into the spikes of Sharktastrophe."},
-    'Sharktastrophe':  {'number': 42, 'desc': "A vicious oceanic beast, with sharp spikes protruding as its main source of weaponry."},
-    'Draxolotyl': {'number': 43, 'desc': "A dragon-like axolotl from the deepest lakes of the Lost Region. Its frilled gills glow as it regrows whatever it loses."},
-    'Bouldava':   {'number': 44, 'desc': "The Molten Lava Rock dino, known to bathe in the magma at the base of the Megi Volcano."},
-    'Volem':  {'number': 45, 'desc': "Its shell burst into a golem like body of boulders held together by flowing lava, and the smoke from its crown can be seen from across the region."},
-    'Malmallow':  {'number': 46, 'desc': "A little marshmallow dino with a flame forever burning on its head. It carries a roasting stick everywhere it goes."},
-    'Mallowking': {'number': 47, 'desc': "Crowned in fire. It wields a blazing staff and rules over every campfire in the region."},
-    'Lavaleo':    {'number': 48, 'desc': "A magma frog who seeks to be ablazed. It lives in caves where the rock it walks on glows for hours after it passes."},
-    'Laviathan':  {'number': 49, 'desc': "Its hide has cooled into jagged volcanic plates, and the twin vents on its shoulders erupt whenever it is angered."},
-    'Rhysnow':    {'number': 50, 'desc': "A small rhino dino covered in snow, common in the mountainous winter terrain."},
-    'Rhinecicle': {'number': 51, 'desc': "An ice and rock plated rhino dino that charges with a frozen horn. One of the oldest dinos in the region"},
-    'Auraliz':    {'number': 52, 'desc': "A majestic aura surrounds this cold blooded lizard, it is said to freeze the water of any nearby source when it is near. "},
-    'Auralizer':  {'number': 53, 'desc': "Its body has frozen into a mass of jagged ice spikes, and the air around it glitters with frost."},
-    'Frynx':      {'number': 54, 'desc': "A shaggy lynx cub whose fur is tipped with frost. It pounces on prey from snowbanks without a sound."},
-    'Crystalynx': {'number': 55, 'desc': "Ice crystals have grown through its mane like armor, and its breath freezes the air around it."},
-    'Scarecrux':  {'number': 56, 'desc': "At first just folk lore to the residents of Elder Town, this odd scarecrow has been scaring Creuws for years only to be put to rest by the great Luna watching over, it is said to only come alive at night..."},
-    'Gourdecrux': {'number': 57, 'desc': "A fiery transformation of Scarecrux, its head consumed by a burning jack-o'-lantern. Legend says only a trainer who has proven themselves at the Region's gyms can awaken this form once known as the gatekeeper of the Elder Town Mansion."},
-    'Vusion':    {'number': 58,  'desc': "A relentless dark-type predator that hunts in the shadows. Rare to find in the wild, its flickering energy aura can destabilize opponents before they even strike."},
-    'Drafy':      {'number': 59, 'desc': "A little fossil dragon whose bones grew iridescent crystals while it slept underground. It has no wings yet, but it never stops leaping off ledges to try."},
-    'Drafyton':   {'number': 60, 'desc': "A mysterious creature who once roamed and conquered both land and sky in the Lost Region, now a shell remains... This fossilized dragon was the ulitmate protector of the Lost Region when the celesetial conquest began eons ago."},
-    'Cobaltion':  {'number': 61, 'desc': "A dino formed from crystallized cobalt ore, said to be found deep within Cobalt Cave where it rests in the darkness."},
-    'Celestreeyl': {'number': 62, 'desc': "One of the celestials, holder of the Celestial Solar Shard. It is a guardian of light and life and its mission is to preserve both."},
-    'Deimo':      {'number': 63, 'desc': "The lunar celestial, known in legend as the marionette of darkness. Eons ago it conquered the land by pulling every living thing on unseen strings."},
-    'VY':         {'number': 64, 'desc': "The solar celestial, whose wings burn with the light of the sun itself. Legend says its flares grow fiercer whenever the balance of the region is threatened."},
-    'Mayvoid':    {'number': 65, 'desc': "A raven of the void whose feathers swirl with starlight. Its call is said to be heard just before the lights go out."},
+    'Tsunami':    {'number': 11, 'desc': "A squishy little water blob that bounces along the shoreline. It soaks up so much water that it jiggles with every step."},
+    'Tsukito':    {'number': 12, 'desc': "The water in its body has hardened into light crystals. Who would have ever expected it to be so rare."},
+    'Teamtwood':  {'number': 13, 'desc': "A worker at heart, Teamtwood provides assitance to locals all year round with its love for the Earth."},
+    'Forestwood': {'number': 14, 'desc': "After years of tending the land, moss and saplings have taken root across its sturdy bark."},
+    'Creuw':     {'number': 15,  'desc': "A lightweight flier with hollow bones built for bursts of speed. Often sited in the plains of the region"},
+    'Luna':      {'number': 16,  'desc': "Fused flying and dark energy grant it near-invisibility at night. Rarely seen twice by the same trainer."},
+    'Pectura':    {'number': 17, 'desc': "A fiery owl that hunts by night, its ember-tipped wings leaving trails of sparks across the sky. Its blazing eyes can spot prey from miles away, and its cry is said to rekindle dying campfires."},
+    'Browler':    {'number': 18, 'desc': "Its feathers burn like a living sunrise. It is rumored to be a long descendant of the solar celestial."},
+    'Netaslam':  {'number': 19,  'desc': "The net dino, Netaslam yields a net while jumping and flying around with its net wings to catch prey in the open grass."},
+    'Netyrant':  {'number': 20, 'desc': "Netyrant's wings have fully developed allowing it to soar the skies while hunting, becoming an apex predator."},
+    'Chomper':    {'number': 21, 'desc': "An ancient platypus who still wanders the Lost Region, one of the original inhabitors to the land"},
+    'Sortle':  {'number': 22, 'desc': "This turtle has a shell made of sand actively swirling like a tornado, similar to its counterpart Frostle."},
+    'Frostle':    {'number': 23, 'desc': "This turtle's shell is crowned with jagged ice crystals, the frozen counterpart to Sortle's swirling sand shell."},
+    'Prickly':    {'number': 24, 'desc': "A cheerful cactus dino covered in spines that are sharper than they look. Prickly thrives in dry, sun-baked soil."},
+    'Cyflactus':  {'number': 25, 'desc': "A result of extensive solar panels surrounding the Region. This mutation turned its prickly spikes into scorching spikes made of flames."},
+    'Ghoslink':   {'number': 26, 'desc': "A restless spirit that drifts through the Corn Maze after dark, dragging a rattling chain behind it and a vacuum. Farmers say the clinking of its links is the first sign a ghost is near."},
+    'Prowscar':  {'number': 27,  'desc': "A scrappy dark-type that roams the regions corn fields. A bloodthirsty beast who is known to get stronger with each battle."},
+    'Scarlust':   {'number': 28, 'desc': "Wreathed in violet flames that burn cold to the touch. It stalks its prey from the shadows, and its scars glow brighter with every battle it survives."},
+    'Ghoulflame': {'number': 29, 'desc': "This Ghoul resides in the Episc Chateau in Elder Town, it's spirit likes to lurk around the area and play pranks. With fire and dark energy to use on foes."},
+    'Ghoulmage':  {'number': 30, 'desc': "Its flames have burned cold and blue, and it pores over a spellbook of curses stolen from the Episc Chateau's library."},
+    'Typhoonray': {'number': 31, 'desc': "A massive stingray that creates powerful winds with its torando like tail."},
+    'Typhantom':  {'number': 32, 'desc': "Drifts through the ocean floor and glides inside a whirling column of sand like a phantom."},
+    'Stormulus':  {'number': 33, 'desc': "A brooding thundercloud that drifts toward anything that hums with power. It feeds on static in the air and lashes out with forked lightning when disturbed."},
+    'Tempestulos': {'number': 34, 'desc': "Its cloud has twisted into a howling funnel laced with lightning, and the sky darkens for miles wherever it touches down."},
+    'Skolt':      {'number': 35, 'desc': "A quick, dual-tailed electric dino with a bold black-and-yellow coat that crackles with static voltages, its speed and power is formidable."},
+    'Roxer':      {'number': 36, 'desc': "A sleek dino carved from stone, said to spar with boulders to keep its fists sharp."},
+    'Rockull':    {'number': 37, 'desc': "A hulking rock golem that packs its boulder-like fists with crushing force. Rockull is slow to move but nearly impossible to knock down."},
+    'Gartunis':   {'number': 38, 'desc': "It hides in murky shallows, its still-growing spines bristling at any shadow that passes overhead."},
+    'Relucturen': {'number': 39, 'desc': "A spined serpent that coils through dark waters and caverns. Its jagged back can shred anything that tries to swallow it."},
+    'Magnecrab':  {'number': 40, 'desc': "An underwater abomination, this crab has magnetic trident like claws which surge with electricity all while being native to the ocean."},
+    'Tridacian':  {'number': 41, 'desc': "Its claws have fused into a crackling trident that it drives into the seabed to call down storms."},
+    'Seasoo':     {'number': 42, 'desc': "A sea turtle dino with a small island of palms, sand, and coral thriving on its shell."},
+    'Sharka':     {'number': 43, 'desc': "A young shark dino that patrols the shallows in small packs. Its teeth regrow constantly, and its fins will one day harden into the spikes of Sharktastrophe."},
+    'Sharktastrophe':  {'number': 44, 'desc': "A vicious oceanic beast, with sharp spikes protruding as its main source of weaponry."},
+    'Draxolotyl': {'number': 45, 'desc': "A dragon-like axolotl from the deepest lakes of the Lost Region. Its frilled gills glow as it regrows whatever it loses."},
+    'Bouldava':   {'number': 46, 'desc': "The Molten Lava Rock dino, known to bathe in the magma at the base of the Megi Volcano."},
+    'Volem':  {'number': 47, 'desc': "Its shell burst into a golem like body of boulders held together by flowing lava, and the smoke from its crown can be seen from across the region."},
+    'Malmallow':  {'number': 48, 'desc': "A little marshmallow dino with a flame forever burning on its head. It carries a roasting stick everywhere it goes."},
+    'Mallowking': {'number': 49, 'desc': "Crowned in fire. It wields a blazing staff and rules over every campfire in the region."},
+    'Lavaleo':    {'number': 50, 'desc': "A magma frog who seeks to be ablazed. It lives in caves where the rock it walks on glows for hours after it passes."},
+    'Laviathan':  {'number': 51, 'desc': "Its hide has cooled into jagged volcanic plates, and the twin vents on its shoulders erupt whenever it is angered."},
+    'Rhysnow':    {'number': 52, 'desc': "A small rhino dino covered in snow, common in the mountainous winter terrain."},
+    'Rhinecicle': {'number': 53, 'desc': "An ice and rock plated rhino dino that charges with a frozen horn. One of the oldest dinos in the region"},
+    'Auraliz':    {'number': 54, 'desc': "A majestic aura surrounds this cold blooded lizard, it is said to freeze the water of any nearby source when it is near. "},
+    'Auralizer':  {'number': 55, 'desc': "Its body has frozen into a mass of jagged ice spikes, and the air around it glitters with frost."},
+    'Frynx':      {'number': 56, 'desc': "A shaggy lynx cub whose fur is tipped with frost. It pounces on prey from snowbanks without a sound."},
+    'Crystalynx': {'number': 57, 'desc': "Ice crystals have grown through its mane like armor, and its breath freezes the air around it."},
+    'Scarecrux':  {'number': 58, 'desc': "At first just folk lore to the residents of Elder Town, this odd scarecrow has been scaring Creuws for years only to be put to rest by the great Luna watching over, it is said to only come alive at night..."},
+    'Gourdecrux': {'number': 59, 'desc': "A fiery transformation of Scarecrux, its head consumed by a burning jack-o'-lantern. Legend says only a trainer who has proven themselves at the Region's gyms can awaken this form once known as the gatekeeper of the Elder Town Mansion."},
+    'Vusion':    {'number': 60,  'desc': "A relentless dark-type predator that hunts in the shadows. Rare to find in the wild, its flickering energy aura can destabilize opponents before they even strike."},
+    'Drafy':      {'number': 61, 'desc': "A little fossil dragon whose bones grew iridescent crystals while it slept underground. It has no wings yet, but it never stops leaping off ledges to try."},
+    'Drafyton':   {'number': 62, 'desc': "A mysterious creature who once roamed and conquered both land and sky in the Lost Region, now a shell remains... This fossilized dragon was the ulitmate protector of the Lost Region when the celesetial conquest began eons ago."},
+    'Cobaltion':  {'number': 63, 'desc': "A dino formed from crystallized cobalt ore, said to be found deep within Cobalt Cave where it rests in the darkness."},
+    'Celestreeyl': {'number': 64, 'desc': "One of the celestials, holder of the Celestial Solar Shard. It is a guardian of light and life and its mission is to preserve both."},
+    'Deimo':      {'number': 65, 'desc': "The lunar celestial, known in legend as the marionette of darkness. Eons ago it conquered the land by pulling every living thing on unseen strings."},
+    'VY':         {'number': 66, 'desc': "The solar celestial, whose wings burn with the light of the sun itself. Legend says its flares grow fiercer whenever the balance of the region is threatened."},
+    'Mayvoid':    {'number': 67, 'desc': "A raven of the void whose feathers swirl with starlight. Its call is said to be heard just before the lights go out."},
 }
 
 DINO_DATA = {
     'Floravel': {
         'stats': {'type': ['earth'], 'health': 70, 'attack': 90, 'defense': 100, 'speed': 60},
-        'moves': {0: 'Vine Snare+', 1: 'Arise', 8: 'Boulder Smash', 12: 'Primal Rage', 15: 'Synthesis', 18: 'Dread Thorn', 22: 'Crusher', 26: 'Terraform', 30: 'Raging Pursuit', 34: 'Tree Spin', 38:'Crash Impact', 42: 'Leaf Ultima'},
+        'moves': {0: 'Vine Snare+', 1: 'Arise', 8: 'Boulder Smash', 13: 'Primal Rage', 17: 'Synthesis', 22: 'Dread Thorn', 27: 'Crusher', 31: 'Terraform', 35: 'Raging Pursuit', 39: 'Tree Spin', 44:'Crash Impact', 49: 'Leaf Ultima'},
         'evolve': {19: 'Palidian'}},
     'Palidian': {
         'stats': {'type': ['earth', 'rock'], 'health': 90, 'attack': 120, 'defense': 140, 'speed': 105},
-        'moves': {0: 'Vine Snare+', 1: 'Arise', 8: 'Boulder Smash', 12: 'Primal Rage', 15: 'Synthesis', 18: 'Terraform', 22: 'Dread Thorn', 26: 'Crusher', 30: 'Raging Pursuit', 34: 'Tree Spin', 38:'Crash Impact', 42: 'Leaf Ultima'},
+        'moves': {0: 'Vine Snare+', 1: 'Arise', 8: 'Boulder Smash', 13: 'Primal Rage', 17: 'Synthesis', 22: 'Dread Thorn', 27: 'Crusher', 31: 'Terraform', 35: 'Raging Pursuit', 39: 'Tree Spin', 44:'Crash Impact', 49: 'Leaf Ultima'},
         'evolve': None},
     'Volkit': {
         'stats': {'type': ['magma'], 'health': 67, 'attack': 95, 'defense': 78, 'speed': 80},
-        'moves': {0: 'Fireball+', 1: 'Arise', 6: 'Flash', 8: 'Rushdown', 12: 'Bitemark', 15: 'Flame Shatter', 18: 'Fear', 22: 'Flame Shatter', 26: 'Magma Boost', 30: 'Lava Burst', 34: 'Raging Pursuit' , 38: 'Solar Flare', 42: 'Supernova'},
+        'moves': {0: 'Fireball+', 1: 'Arise', 6: 'Flash', 8: 'Rushdown', 13: 'Bitemark', 17: 'Flame Shatter', 22: 'Fear', 27: 'Scorched', 31: 'Magma Boost', 35: 'Lava Burst', 39: 'Raging Pursuit' , 44: 'Solar Flare', 49: 'Supernova'},
         'evolve': {19: 'Tygraflare'}},
     'Tygraflare': {
         'stats': {'type': ['magma'], 'health': 95, 'attack': 137, 'defense': 95, 'speed': 128},
-        'moves': {0: 'Fireball+', 1: 'Arise', 6: 'Flash', 8: 'Rushdown', 12: 'Bitemark', 15: 'Flame Shatter', 18: 'Fear', 22: 'Flame Shatter', 26: 'Magma Boost', 30: 'Lava Burst', 34: 'Raging Pursuit' , 38: 'Solar Flare', 42: 'Supernova'},
+        'moves': {0: 'Fireball+', 1: 'Arise', 6: 'Flash', 8: 'Rushdown', 13: 'Bitemark', 17: 'Flame Shatter', 22: 'Fear', 27: 'Scorched', 31: 'Magma Boost', 35: 'Lava Burst', 39: 'Raging Pursuit' , 44: 'Solar Flare', 49: 'Supernova'},
         'evolve': None},
     'Corlave': {
         'stats': {'type': ['aqua'], 'health': 100, 'attack': 80, 'defense': 90, 'speed':50},
-        'moves': {0: 'Whirlpool+', 1: 'Arise', 8: 'Quick Slash', 12: 'Wave Dash',15: 'Venom Decay',  18: 'Hydro Enhance', 22: 'Hurricane', 26: 'Ripping Impact', 30:'Rip Current', 34: 'Deep Freeze', 38: 'Sword Slash', 42: 'Eternal Blue'},
+        'moves': {0: 'Whirlpool+', 1: 'Arise', 8: 'Quick Slash', 13: 'Wave Dash',17: 'Venom Decay',  22: 'Hydro Enhancer', 27: 'Hurricane', 31: 'Ripping Impact', 35:'Rip Current', 39: 'Sword Slash', 44: 'Eternal Blue', 49: 'Spike Storm'},
         'evolve': {19: 'Anemamace'}},
     'Anemamace': {
         'stats': {'type': ['aqua','spike'], 'health': 140, 'attack': 115, 'defense': 120, 'speed':80},
-        'moves': {0: 'Whirlpool+', 1: 'Arise', 8: 'Quick Slash', 12: 'Wave Dash',15: 'Venom Decay',  18: 'Hydro Enhance', 22: 'Hurricane', 26: 'Ripping Impact', 30:'Rip Current', 34: 'Deep Freeze', 38: 'Sword Slash', 42: 'Eternal Blue'},
+        'moves': {0: 'Whirlpool+', 1: 'Arise', 8: 'Quick Slash', 13: 'Wave Dash',17: 'Venom Decay',  22: 'Hydro Enhancer', 27: 'Hurricane', 31: 'Ripping Impact', 35:'Rip Current', 39: 'Sword Slash', 44: 'Eternal Blue', 49: 'Spike Storm'},
         'evolve': None},
     'Bullu': {   # PLACEHOLDER stats/moves/evolve level
         'stats': {'type': ['spike'], 'health': 115, 'attack': 70, 'defense': 75, 'speed': 55},
-        'moves': {0: 'Arise', 4: 'Horn Tackle', 8: 'Sand Kick', 12: 'Synthesis', 14: 'Boulder Smash', 16: 'Double Jab', 20: 'Iron Core', 24:'Momentum', 28: 'Tree Spin', 31: 'Ripping Impact', 34:'Crusher', 37:'Spike Storm'},
+        'moves': {0: 'Arise', 4: 'Horn Tackle', 8: 'Sand Kick', 11: 'Synthesis', 14: 'Boulder Smash', 18: 'Double Jab', 22: 'Iron Core', 28:'Momentum', 33: 'Tree Spin', 36: 'Ripping Impact', 40:'Crusher', 45:'Spike Storm'},
         'evolve': {14: 'Bullicorn'}},
     'Bullicorn': {
         'stats': {'type': ['spike'], 'health': 145, 'attack': 105, 'defense': 105, 'speed': 85},
-        'moves': {0: 'Arise', 4: 'Horn Tackle', 8: 'Sand Kick', 12: 'Synthesis', 14: 'Boulder Smash', 16: 'Double Jab', 20: 'Iron Core', 24:'Momentum', 28: 'Tree Spin', 31: 'Ripping Impact', 34:'Crusher', 37:'Spike Storm'},
+        'moves': {0: 'Arise', 4: 'Horn Tackle', 8: 'Sand Kick', 11: 'Synthesis', 14: 'Boulder Smash', 18: 'Double Jab', 22: 'Iron Core', 28:'Momentum', 33: 'Tree Spin', 36: 'Ripping Impact', 40:'Crusher', 45:'Spike Storm'},
         'evolve': None},
     'Voltzbee': {
         'stats': {'type': ['lightning'], 'health': 77, 'attack': 84, 'defense': 55, 'speed': 101},
-        'moves': {0: 'Shock', 4: 'Stinger Shock', 8: 'Air Strike', 11: 'Thunder Blitz',16: 'Prism Glare', 20: 'Conduit Surge', 25: 'Honey Z Launcher', 29: 'Lightning Bolt', 32:'Quantum Flux', 37: 'Volt Storm'},
+        'moves': {0: 'Shock', 4: 'Stinger Shock', 8: 'Air Strike', 14: 'Thunder Blitz',20: 'Prism Glare', 25: 'Conduit Surge', 28: 'Honey Z Launcher', 34: 'Lightning Bolt', 39:'Quantum Flux', 45: 'Volt Storm'},
         'evolve': {19: 'Voltzqueen'}},
     'Voltzqueen': {   # PLACEHOLDER stats/moves/evolve level
         'stats': {'type': ['lightning', 'ancient'], 'health': 96, 'attack': 118, 'defense': 94, 'speed': 142},
-        'moves': {0: 'Shock', 4: 'Stinger Shock', 8: 'Air Strike', 11: 'Thunder Blitz',16: 'Prism Glare', 20: 'Conduit Surge', 25: 'Honey Z Launcher', 29: 'Lightning Bolt', 32:'Quantum Flux', 37: 'Volt Storm'},
+        'moves': {0: 'Shock', 4: 'Stinger Shock', 8: 'Air Strike', 14: 'Thunder Blitz',20: 'Prism Glare', 25: 'Conduit Surge', 28: 'Honey Z Launcher', 34: 'Lightning Bolt', 39:'Quantum Flux', 45: 'Volt Storm'},
+        'evolve': None},
+    'Tsunami': {   # PLACEHOLDER stats/moves/evolve level
+        'stats': {'type': ['aqua'], 'health': 80, 'attack': 80, 'defense': 90, 'speed': 80},
+        'moves': {0: 'Whirlpool', 1: 'Arise', 10: 'Wave Dash', 16: 'Hydro Enhancer', 21: 'Prism Glare', 26: 'Rip Current', 30: 'Aura Sieze', 34: 'Hurricane',37:'Refraction', 41: 'Eternal Blue', 45: 'Spectral Overload', 49:'Hyperfrost'},
+        'evolve': {19: 'Tsukito'}},
+    'Tsukito': {   # PLACEHOLDER stats/moves
+        'stats': {'type': ['aqua', 'light'], 'health': 100, 'attack': 109, 'defense': 131, 'speed': 109},
+        'moves': {0: 'Whirlpool', 1: 'Arise', 10: 'Wave Dash', 16: 'Hydro Enhancer', 21: 'Prism Glare', 26: 'Rip Current', 30: 'Aura Sieze', 34: 'Hurricane',37:'Refraction', 41: 'Eternal Blue', 45: 'Spectral Overload',49:'Hyperfrost'},
         'evolve': None},
     'Teamtwood': {
         'stats': {'type': ['earth'], 'health': 65, 'attack': 72, 'defense': 97, 'speed': 78},
-        'moves': {0: 'Sand Kick', 4: 'Log Roll', 9: 'Synthesis', 12: 'Piercing Light', 15: 'Vine Snare', 19: 'Floral Resonance', 24: 'Dread Thorn', 29: 'Terraform', 33: 'Leaf Ultima'},
+        'moves': {0: 'Sand Kick', 4: 'Log Roll', 9: 'Synthesis', 14: 'Piercing Light', 18: 'Dread Thorn', 24: 'Floral Resonance', 29: 'Tree Spin', 35: 'Terraform', 40: 'Leaf Ultima'},
         'evolve': {16: 'Forestwood'}},
     'Forestwood': {   # PLACEHOLDER stats/moves/evolve level
         'stats': {'type': ['earth'], 'health': 94, 'attack': 98, 'defense': 144, 'speed': 107},
-        'moves': {0: 'Sand Kick', 4: 'Log Roll', 9: 'Synthesis', 12: 'Piercing Light', 15: 'Vine Snare', 19: 'Floral Resonance', 24: 'Dread Thorn', 29: 'Terraform', 33: 'Leaf Ultima'},
+        'moves': {0: 'Sand Kick', 4: 'Log Roll', 9: 'Synthesis', 14: 'Piercing Light', 18: 'Dread Thorn', 24: 'Floral Resonance', 29: 'Tree Spin', 35: 'Terraform', 40: 'Leaf Ultima'},
         'evolve': None},
     'Creuw': {
         'stats': {'type': ['flying'], 'health': 80, 'attack': 75, 'defense': 60, 'speed':75},
-        'moves': {0: 'Air Strike', 1: 'Arise', 5: 'Sand Kick', 7: 'Dark Energy', 11: 'Swift Sneak', 15: 'Fear', 19: 'Force Shift', 23: 'Velo Induction', 26: 'Turbo Booster', 29: 'Conduit Surge', 32: 'Wind Fracture', 36: 'Void Collapse', 40: 'Sky Scorch' },
+        'moves': {0: 'Air Strike', 1: 'Arise', 5: 'Sand Kick', 10: 'Dark Energy', 14: 'Swift Sneak', 18: 'Fear', 22: 'Force Shift', 27: 'Velo Induction', 31: 'Turbo Booster', 35: 'Conduit Surge', 39: 'Wind Fracture', 44: 'Void Collapse', 49: 'Sky Scorch' },
         'evolve': {15: 'Luna'}},
     'Luna': {
         'stats': {'type': ['flying', 'dark'], 'health': 100, 'attack': 130, 'defense': 93, 'speed':127},
-        'moves': {0: 'Air Strike', 1: 'Arise', 5: 'Sand Kick', 7: 'Dark Energy', 11: 'Swift Sneak', 15: 'Fear', 19: 'Force Shift', 23: 'Velo Induction', 26: 'Turbo Booster', 29: 'Conduit Surge', 32: 'Wind Fracture', 36: 'Void Collapse', 40: 'Sky Scorch' },
+        'moves': {0: 'Air Strike', 1: 'Arise', 5: 'Sand Kick', 10: 'Dark Energy', 14: 'Swift Sneak', 18: 'Fear', 22: 'Force Shift', 27: 'Velo Induction', 31: 'Turbo Booster', 35: 'Conduit Surge', 39: 'Wind Fracture', 44: 'Void Collapse', 49: 'Sky Scorch' },
         'evolve': None},
     'Pectura': {
         'stats': {'type': ['magma', 'flying'], 'health': 70, 'attack': 80, 'defense': 75, 'speed': 65},
-        'moves': {0: 'Fireball', 1: 'Air Strike', 5: 'Flash', 7: 'Swift Sneak', 11: 'Prism Glare', 15: 'Scorched', 19:'Flame Shatter', 23: 'Mach Speed', 26: 'Magma Boost', 29: 'Lava Burst' , 32: 'Wind Fracture', 36: 'Solar Flare', 40: 'Sky Scorch'},
+        'moves': {0: 'Fireball', 1: 'Air Strike', 5: 'Flash', 10: 'Swift Sneak', 14: 'Prism Glare', 18: 'Scorched', 22:'Flame Shatter', 27: 'Mach Speed', 31: 'Magma Boost', 35: 'Lava Burst' , 39: 'Wind Fracture', 44: 'Solar Flare', 49: 'Sky Scorch'},
         'evolve': {15: 'Browler'}},
     'Browler': {
         'stats': {'type': ['magma', 'flying'], 'health': 98, 'attack': 114, 'defense': 121, 'speed': 117},
-        'moves': {0: 'Fireball', 1: 'Air Strike', 5: 'Flash', 7: 'Swift Sneak', 11: 'Prism Glare', 15: 'Scorched', 19:'Flame Shatter', 23: 'Mach Speed', 26: 'Magma Boost', 29: 'Lava Burst' , 32: 'Wind Fracture', 36: 'Solar Flare', 40: 'Sky Scorch'},
+        'moves': {0: 'Fireball', 1: 'Air Strike', 5: 'Flash', 10: 'Swift Sneak', 14: 'Prism Glare', 18: 'Scorched', 22:'Flame Shatter', 27: 'Mach Speed', 31: 'Magma Boost', 35: 'Lava Burst' , 39: 'Wind Fracture', 44: 'Solar Flare', 49: 'Sky Scorch'},
         'evolve': None},
     'Netaslam': {
         'stats': {'type': ['flying'], 'health': 100, 'attack': 90, 'defense': 70, 'speed': 80},
-        'moves': {0: 'Air Strike', 1: 'Arise', 6: 'Fear', 9: 'Bitemark', 12: 'Swift Sneak', 15: 'Double Jab', 17:'Rushdown', 21: 'Mach Speed', 25: 'Ripping Impact'},
+        'moves': {0: 'Air Strike', 1: 'Arise', 5: 'Fear', 10: 'Bitemark', 15: 'Lock Jaw', 20:'Velo Induction', 25: 'Soul Slash', 30: 'Ripping Impact', 34: 'Wind Fracture', 40:'Spike Storm', 47:'Sky Scorch'},
         'evolve': {22: 'Netyrant'}},
     'Netyrant': {
         'stats': {'type': ['flying', 'spike'], 'health': 112, 'attack': 139, 'defense': 83, 'speed': 122},
-        'moves': {0: 'Air Strike', 1: 'Arise', 6: 'Fear', 9: 'Bitemark', 12: 'Swift Sneak', 15: 'Double Jab', 17:'Rushdown', 20: 'Mach Speed', 22: 'Ripping Impact', 26: 'Wind Fracture', 30: 'Sword Slash', 32:'Soul Slash',  34: 'Turbo Booster', 37: 'Spike Storm', 40: 'Sky Scorch'},
+        'moves': {0: 'Air Strike', 1: 'Arise', 5: 'Fear', 10: 'Bitemark', 15: 'Lock Jaw', 20:'Velo Induction', 25: 'Soul Slash', 30: 'Ripping Impact', 34: 'Wind Fracture', 40:'Spike Storm', 47:'Sky Scorch'},
         'evolve': None},
     'Chomper': {
         'stats': {'type': ['ancient'], 'health': 125, 'attack': 119, 'defense': 112, 'speed': 92},
-        'moves': {0: 'Bitemark', 1: 'Arise', 6: 'Fossil Break', 10: 'Fear', 15: 'Whirlpool', 17: 'Rushdown', 20: 'Power Fang', 21: 'Ancient Mend', 23: 'Dread Thorn', 25: 'Raging Pursuit',27: 'Tree Spin' , 31: 'Archaic Aura', 33:'Aura Seize'},
+        'moves': {0: 'Bitemark', 1: 'Fear', 6: 'Fossil Break', 10: 'Synthesis', 15: 'Whirlpool', 20: 'Rushdown', 25: 'Power Fang', 29: 'Ancient Mend', 35: 'Dread Thorn', 41: 'Raging Pursuit', 46: 'Archaic Aura'},
         'evolve': None},
     'Sortle': {
         'stats': {'type': ['rock'], 'health': 120, 'attack': 110, 'defense': 140, 'speed': 60},
-        'moves': {0: 'Dust Beam', 1: 'Arise', 8: 'Sand Kick', 12: 'Air Strike', 15: 'Venom Decay', 17: 'Boulder Smash', 22:'Sand Storm', 24: 'Iron Core', 26: 'Power Fang', 30: 'Dust Devil', 33: 'Crusher', 36 :'Crash Impact'},
+        'moves': {0: 'Dust Beam', 1: 'Arise', 8: 'Sand Kick', 13: 'Iron Core', 18: 'Venom Decay', 23: 'Boulder Smash', 28:'Sand Storm', 32: 'Hurricane', 36: 'Dust Devil', 42: 'Crusher', 48:'Crash Impact'},
         'evolve': None},
     'Frostle': {
         'stats': {'type': ['ice'], 'health': 121, 'attack': 118, 'defense': 97, 'speed': 94},
-        'moves': {0: 'Snowfall', 1: 'Arise', 8: 'Sand Kick', 12: 'Quick Slash', 15: 'Venom Decay', 17: 'Deep Freeze', 22: 'Hail Storm', 24: 'Iron Core', 26: 'Power Fang', 28: 'Frozen Aura', 30:'Temporal Pincer', 33: 'Freeze Blast', 36: 'Hyperfrost'},
+        'moves': {0: 'Snowfall', 1: 'Arise', 8: 'Sand Kick', 13: 'Frozen Aura', 18: 'Venom Decay', 23: 'Snowfall', 28: 'Hail Storm', 32: 'Piercing Light', 36: 'Freeze Blast', 42: 'Deep Freeze', 48: 'Hyperfrost'},
         'evolve': None},
     'Prickly': {
         'stats': {'type': ['earth','spike'], 'health': 91, 'attack': 99, 'defense': 89, 'speed': 60},
-        'moves': {0: 'Arise', 3: 'Sand Kick', 6: 'Vine Snare', 10: 'Quick Slash', 14: 'Double Jab', 17:'Poison Ivy', 21: 'Dread Thorn', 24: 'Sword Slash'},
+        'moves': {0: 'Arise', 1: 'Vine Snare', 7: 'Quick Slash', 13:'Poison Ivy', 17: 'Dread Thorn', 21:'Flame Shatter', 27: 'Tree Spin', 32: 'Synthesis', 38: 'Spike Storm', 44:'Solar Flare', 50: 'Leaf Ultima' },
         'evolve': {21: 'Cyflactus'}},
     'Cyflactus': {
         'stats': {'type': ['earth', 'magma'], 'health': 120, 'attack': 131, 'defense': 119, 'speed': 85},
-        'moves': {0: 'Arise', 3: 'Sand Kick', 6: 'Vine Snare', 10: 'Quick Slash', 14: 'Double Jab', 17: 'Poison Ivy', 21: 'Dread Thorn', 24: 'Sword Slash', 26: 'Flame Shatter', 28: 'Floral Resonance', 30: 'Tree Spin', 32: 'Spike Storm', 34: 'Leaf Ultima', 37: 'Solar Flare'},
+        'moves': {0: 'Arise', 1: 'Vine Snare', 7: 'Quick Slash', 13:'Poison Ivy', 17: 'Dread Thorn', 21:'Flame Shatter', 27: 'Tree Spin', 32: 'Synthesis', 38: 'Spike Storm', 44:'Solar Flare', 50: 'Leaf Ultima' },
         'evolve': None},
     'Ghoslink': {
         'stats': {'type': ['dark'], 'health': 106, 'attack': 117, 'defense': 142, 'speed': 88},
-        'moves': {0: 'Dark Energy', 1: 'Fear', 5: 'Whirlpool', 9: 'Chain Rip', 15: 'Force Shift', 17: 'Haunt', 19: 'Binding Curse',  22: 'Velo Induction', 24: 'Soul Slash', 26: 'Distortion', 29: 'Leaf Ultima', 33: 'Void Collapse'},
+        'moves': {0: 'Dark Energy', 1: 'Haunt', 9: 'Force Shift', 15: 'Chain Rip', 20: 'Binding Curse', 26: 'Velo Induction', 29: 'Distortion', 35: 'Soul Slash', 41: 'Void Collapse', 46: 'Leaf Ultima'},
         'evolve': None},
     'Prowscar': {
         'stats': {'type': ['dark'], 'health': 77, 'attack': 107, 'defense': 80, 'speed': 95},
-        'moves': {0: 'Bitemark', 1: 'Fear', 7: 'Dark Energy', 11: 'Double Jab', 14: 'Rushdown', 16: 'Fireball', 18: 'Force Shift', 20: 'Power Fang', 23: 'Shadow Veil', 24: 'Lava Burst', 27: 'Sword Slash', 29: 'Binding Curse', 32: 'Haunt', 34: 'Void Collapse', 37: 'Archaic Aura', 39:'Soul Slash', 40: 'Spike Storm',45: 'Supernova'},
+        'moves': {0: 'Bitemark', 1: 'Fear', 7: 'Dark Energy', 13: 'Double Jab', 17: 'Rushdown', 22: 'Power Fang', 28: 'Shadow Veil', 32: 'Flame Shatter', 37: 'Soul Slash', 42: 'Ripping Impact', 46: 'Void Collapse', 50: 'Spike Storm'},
         'evolve': {25: 'Scarlust'}},
     'Scarlust': {
         'stats': {'type': ['dark', 'spike'], 'health': 97, 'attack': 140, 'defense': 108, 'speed': 115},
-        'moves': {0: 'Bitemark', 1: 'Fear', 7: 'Dark Energy', 11: 'Double Jab', 14: 'Rushdown', 16: 'Fireball', 18: 'Force Shift', 20: 'Power Fang', 23: 'Shadow Veil', 24: 'Lava Burst', 27: 'Sword Slash', 29: 'Binding Curse', 32: 'Haunt', 34: 'Void Collapse', 37: 'Archaic Aura', 39:'Soul Slash', 40: 'Spike Storm',45: 'Supernova'},
+        'moves': {0: 'Bitemark', 1: 'Fear', 7: 'Dark Energy', 13: 'Double Jab', 17: 'Rushdown', 22: 'Power Fang', 28: 'Shadow Veil', 32: 'Flame Shatter', 37: 'Soul Slash', 42: 'Ripping Impact', 46: 'Void Collapse', 50: 'Spike Storm'},
         'evolve': None},
     'Ghoulflame': {
         'stats': {'type': ['dark', 'magma'], 'health': 96, 'attack': 83, 'defense': 76, 'speed': 102},
-        'moves': {0: 'Fireball', 1: 'Fear', 9: 'Dark Energy', 13: 'Prism Glare', 16: 'Magma Boost', 18: 'Binding Curse', 20: 'Flame Shatter', 23: 'Distortion', 25: 'Soul Slash',27:'Lava Burst', 29: 'Haunt', 31: 'Scorched', 33: 'Void Collapse', 35: 'Aura Seize', 38: 'Singularity', 40:'Supernova'},
+        'moves': {0: 'Fireball', 1: 'Fear', 9: 'Dark Energy', 13: 'Prism Glare', 18: 'Binding Curse', 22: 'Flame Shatter', 27: 'Shadow Veil', 30: 'Distortion', 35: 'Magma Boost', 38:'Haunt', 43: 'Meteor Fall', 47: 'Void Collapse', 50: 'Singularity', 54:'Supernova'},
         'evolve': {24: 'Ghoulmage'}},
     'Ghoulmage': {   # PLACEHOLDER stats/moves
         'stats': {'type': ['dark', 'magma'], 'health': 121, 'attack': 116, 'defense': 96, 'speed': 118},
-        'moves': {0: 'Fireball', 1: 'Fear', 9: 'Dark Energy', 13: 'Prism Glare', 16: 'Magma Boost', 18: 'Binding Curse', 20: 'Flame Shatter', 23: 'Distortion', 25: 'Soul Slash',27:'Lava Burst', 29: 'Haunt', 31: 'Scorched', 33: 'Void Collapse', 35: 'Aura Seize', 38: 'Singularity', 40:'Supernova'},
+        'moves': {0: 'Fireball', 1: 'Fear', 9: 'Dark Energy', 13: 'Prism Glare', 18: 'Binding Curse', 22: 'Flame Shatter', 27: 'Shadow Veil', 30: 'Distortion', 35: 'Magma Boost', 38:'Haunt', 43: 'Meteor Fall', 47: 'Void Collapse', 50: 'Singularity', 54:'Supernova'},
         'evolve': None},
     'Typhoonray': {
         'stats': {'type': ['aqua', 'flying'], 'health': 82, 'attack': 88, 'defense': 111, 'speed': 117},
-        'moves': {0: 'Whirlpool', 1: 'Air Strike', 8: 'Swift Sneak', 14: 'Wave Dash', 17: 'Quick Slash', 20: 'Mach Speed', 22: 'Turbo Booster', 24: 'Wind Fracture', 26: 'Hurricane', 29:'Rip Current', 33: 'Sky Scorch', 35: 'Eternal Blue'},
+        'moves': {0: 'Whirlpool', 1: 'Air Strike', 8: 'Swift Sneak', 13: 'Wave Dash', 17: 'Mach Speed', 20: 'Turbo Booster',23:'Sand Storm', 27: 'Hydro Enhancer', 30: 'Hurricane', 35:'Dust Devil', 40: 'Sky Scorch', 45: 'Eternal Blue'},
         'evolve': {27: 'Typhantom'}},
     'Typhantom': {   # PLACEHOLDER stats/moves/evolve level
         'stats': {'type': ['aqua', 'flying'], 'health': 93, 'attack': 112, 'defense': 123, 'speed': 129},
-        'moves': {0: 'Whirlpool', 1: 'Air Strike', 8: 'Swift Sneak', 14: 'Wave Dash', 17: 'Quick Slash', 20: 'Mach Speed', 22: 'Turbo Booster', 24: 'Wind Fracture', 26: 'Hurricane', 28:'Shadow Veil', 30:'Dust Devil', 33: 'Sand Storm', 35: 'Sky Scorch', 38: 'Eternal Blue'},
+        'moves': {0: 'Whirlpool', 1: 'Air Strike', 8: 'Swift Sneak', 13: 'Wave Dash', 17: 'Mach Speed', 20: 'Turbo Booster',23:'Sand Storm', 27: 'Hydro Enhancer', 30: 'Hurricane', 35:'Dust Devil', 40: 'Sky Scorch', 45: 'Eternal Blue'},
         'evolve': None},
     'Stormulus': {
         'stats': {'type': ['lightning', 'flying'], 'health': 72, 'attack': 95, 'defense': 107, 'speed': 96},
-        'moves': {0: 'Static Graze', 1: 'Air Strike', 5: 'Shock', 9: 'Thunder Blitz', 13: 'Swift Sneak', 17: 'Lightning Bolt', 21: 'Mach Speed', 25: 'Hurricane', 27: 'Conduit Surge', 29:'Dust Devil',  31: 'Wind Fracture', 34: 'Quantum Flux', 36: 'Volt Storm', 38: 'Sky Scorch'},
+        'moves': {0: 'Static Graze', 1: 'Air Strike', 5: 'Shock', 9: 'Thunder Blitz', 15: 'Swift Sneak', 21: 'Lightning Bolt', 26: 'Velo Induction', 31: 'Hurricane',35:'Hail Storm',  39: 'Wind Fracture', 44: 'Quantum Flux', 48: 'Volt Storm', 54: 'Sky Scorch'},
         'evolve': {32: 'Tempestulos'}},
     'Tempestulos': {   # PLACEHOLDER stats/moves/evolve level
         'stats': {'type': ['lightning', 'flying'], 'health': 95, 'attack': 115, 'defense': 127, 'speed': 115},
-        'moves': {0: 'Static Graze', 1: 'Air Strike', 5: 'Shock', 9: 'Thunder Blitz', 13: 'Swift Sneak', 17: 'Lightning Bolt', 21: 'Mach Speed', 25: 'Hurricane', 27: 'Conduit Surge', 29:'Dust Devil',  31: 'Wind Fracture', 34: 'Quantum Flux', 36: 'Volt Storm', 38: 'Sky Scorch'},
+        'moves': {0: 'Static Graze', 1: 'Air Strike', 5: 'Shock', 9: 'Thunder Blitz', 15: 'Swift Sneak', 21: 'Lightning Bolt', 26: 'Velo Induction', 31: 'Hurricane',35:'Hail Storm',  39: 'Wind Fracture', 44: 'Quantum Flux', 48: 'Volt Storm', 54: 'Sky Scorch'},
         'evolve': None},
     'Skolt': {
         'stats': {'type': ['lightning'], 'health': 97, 'attack': 117, 'defense': 107, 'speed': 137},
-        'moves': {0: 'Shock', 3: 'Bitemark', 7: 'Static Graze', 11: 'Fear', 15: 'Thunder Blitz', 17: 'Quick Slash', 20: 'Flame Shatter', 22: 'Lightning Bolt', 24: 'Piercing Light', 28: 'Conduit Surge', 32:'Quantum Flux', 38: 'Volt Storm'},
+        'moves': {0: 'Shock', 3: 'Bitemark', 7: 'Static Graze', 11: 'Fear', 16: 'Thunder Blitz', 22: 'Quick Slash', 27: 'Lightning Bolt', 32: 'Piercing Light', 36:'Quantum Flux', 40:'Spectral Overload', 46: 'Volt Storm'},
         'evolve': None},
     'Roxer': {
         'stats': {'type': ['rock'], 'health': 100, 'attack': 90, 'defense': 90, 'speed': 90},
-        'moves': {0: 'Dust Beam', 4: 'Sand Kick', 8: 'Double Jab', 12: 'Boulder Smash', 14: 'Force Shift', 17: 'Momentum', 20: 'Sand Storm', 25: 'Crusher',28: 'Iron Core', 32:'Prism Glare',36: 'Crash Impact'},
+        'moves': {0: 'Dust Beam', 4: 'Sand Kick', 8: 'Double Jab', 13: 'Boulder Smash', 19: 'Force Shift', 24: 'Momentum', 30: 'Iron Core', 34: 'Crusher',39: 'Sand Storm', 45:'Meteor Fall',50: 'Crash Impact'},
         'evolve': {25: 'Rockull'}},
     'Rockull': {
         'stats': {'type': ['rock'], 'health': 160, 'attack': 100, 'defense': 150, 'speed': 50},
-        'moves': {0: 'Dust Beam', 4: 'Sand Kick', 8: 'Double Jab', 12: 'Boulder Smash', 14: 'Force Shift', 17: 'Momentum', 20: 'Sand Storm', 25: 'Crusher',28: 'Iron Core', 32:'Prism Glare', 34: 'Dust Devil', 36: 'Crash Impact'},
+        'moves': {0: 'Dust Beam', 4: 'Sand Kick', 8: 'Double Jab', 13: 'Boulder Smash', 19: 'Force Shift', 24: 'Momentum', 30: 'Iron Core', 34: 'Crusher',39: 'Sand Storm', 45:'Meteor Fall',50: 'Crash Impact'},
         'evolve': None},
     'Gartunis': {   # PLACEHOLDER stats/moves/evolve level
         'stats': {'type': ['aqua', 'dark'], 'health': 105, 'attack': 93, 'defense': 110, 'speed': 88},
-        'moves': {0: 'Bitemark', 1: 'Fear', 6: 'Whirlpool', 10: 'Dark Energy', 14: 'Quick Slash', 17: 'Venom Decay', 20: 'Force Shift', 22: 'Rip Current', 24:'Soul Slash', 26: 'Ripping Impact',28:'Hurricane', 30: 'Haunt', 32:'Void Collapse',35:'Eternal Blue', 38: 'Spike Storm'},
+        'moves': {0: 'Bitemark', 1: 'Fear', 6: 'Whirlpool', 12: 'Dark Energy',17: 'Venom Decay', 22: 'Shadow Veil', 28: 'Rip Current', 32:'Soul Slash', 37: 'Ripping Impact',43:'Hurricane',47:'Void Collapse',52:'Eternal Blue'},
         'evolve': {27: 'Relucturen'}},
     'Relucturen': {
         'stats': {'type': ['aqua', 'dark'], 'health': 98, 'attack': 121, 'defense': 128, 'speed': 110},
-        'moves': {0: 'Bitemark', 1: 'Fear', 6: 'Whirlpool', 10: 'Dark Energy', 14: 'Quick Slash', 17: 'Venom Decay', 20: 'Force Shift', 22: 'Rip Current', 24:'Soul Slash', 26: 'Ripping Impact',28:'Hurricane', 30: 'Haunt', 32:'Void Collapse',35:'Eternal Blue', 38: 'Spike Storm'},
+        'moves': {0: 'Bitemark', 1: 'Fear', 6: 'Whirlpool', 12: 'Dark Energy',17: 'Venom Decay', 22: 'Shadow Veil', 28: 'Rip Current', 32:'Soul Slash', 37: 'Ripping Impact',43:'Hurricane',47:'Void Collapse',52:'Eternal Blue'},
         'evolve': None},
     'Magnecrab': {
         'stats': {'type': ['aqua', 'lightning'], 'health': 120, 'attack': 75, 'defense': 102, 'speed': 85},
-        'moves': {0: 'Whirlpool', 1: 'Arise', 8: 'Static Graze', 14: 'Shock', 18: 'Double Jab', 20:'Lightning Bolt', 23: 'Hurricane', 26: 'Ripping Impact', 28: 'Conduit Surge', 31: 'Quantum Flux', 33: 'Eternal Blue'},
+        'moves': {0: 'Whirlpool', 1: 'Arise', 8: 'Static Graze', 14: 'Shock',  20:'Lightning Bolt', 25: 'Hurricane', 31: 'Ripping Impact', 34: 'Conduit Surge', 37: 'Quantum Flux', 43: 'Eternal Blue', 47: 'Volt Storm'},
         'evolve': {28: 'Tridacian'}},
     'Tridacian': {   # PLACEHOLDER stats/moves/evolve level
         'stats': {'type': ['aqua', 'lightning'], 'health': 140, 'attack': 89, 'defense': 110, 'speed': 105},
-        'moves': {0: 'Whirlpool', 1: 'Arise', 8: 'Static Graze', 14: 'Shock', 18: 'Double Jab', 20:'Lightning Bolt', 23: 'Hurricane', 26: 'Ripping Impact', 28: 'Conduit Surge', 31: 'Quantum Flux', 33: 'Eternal Blue', 37: 'Volt Storm'},
+        'moves': {0: 'Whirlpool', 1: 'Arise', 8: 'Static Graze', 14: 'Shock',  20:'Lightning Bolt', 25: 'Hurricane', 31: 'Ripping Impact', 34: 'Conduit Surge', 37: 'Quantum Flux', 43: 'Eternal Blue', 47: 'Volt Storm'},
         'evolve': None},
     'Seasoo': {
         'stats': {'type': ['aqua', 'earth'], 'health': 138, 'attack': 88, 'defense': 114, 'speed': 110},
-        'moves': {0: 'Arise', 3: 'Whirlpool', 7: 'Vine Snare', 12: 'Synthesis', 17: 'Wave Dash', 22: 'Dread Thorn', 25: 'Deep Freeze', 27: 'Hurricane', 29:'Rip Current', 30: 'Terraform', 35: 'Tree Spin', 38: 'Eternal Blue'},
+        'moves': {0: 'Arise', 3: 'Whirlpool', 7: 'Vine Snare', 13: 'Synthesis', 19: 'Wave Dash', 25: 'Dread Thorn', 29: 'Deep Freeze', 34: 'Hurricane', 38:'Rip Current', 41: 'Hydro Enhancer', 46: 'Tree Spin', 51: 'Eternal Blue'},
         'evolve': None},
     'Sharka': {
         'stats': {'type': ['aqua'], 'health': 75, 'attack': 98, 'defense': 75, 'speed': 90},
-        'moves': {0: 'Whirlpool', 1: 'Arise', 5: 'Bitemark', 8: 'Quick Slash', 14: 'Wave Dash', 18: 'Double Jab', 21: 'Haunt'},
+        'moves': {0: 'Whirlpool', 1: 'Arise', 8: 'Bitemark', 15: 'Wave Dash', 18: 'Double Jab', 22:'Haunt', 28: 'Rip Current', 33: 'Ripping Impact', 37: 'Hurricane', 41: 'Soul Slash', 46: 'Eternal Blue', 50: 'Spike Storm'},
         'evolve': {21: 'Sharktastrophe'}},
     'Sharktastrophe': {
         'stats': {'type': ['aqua', 'spike'], 'health': 91, 'attack': 122, 'defense': 117, 'speed': 122},
-        'moves': {0: 'Whirlpool', 1: 'Arise', 8: 'Quick Slash', 14: 'Wave Dash', 18: 'Double Jab', 21:'Haunt', 23: 'Rip Current', 25: 'Primal Rage', 28: 'Ripping Impact', 31: 'Hurricane', 35: 'Sword Slash', 37: 'Eternal Blue', 39: 'Spike Storm', 42:'Archaic Aura'},
+        'moves': {0: 'Whirlpool', 1: 'Arise', 8: 'Bitemark', 15: 'Wave Dash', 18: 'Double Jab', 22:'Haunt', 28: 'Rip Current', 33: 'Ripping Impact', 37: 'Hurricane', 41: 'Soul Slash', 46: 'Eternal Blue', 50: 'Spike Storm'},
         'evolve': None},
     'Draxolotyl': {   # PLACEHOLDER stats/moves/evolve level
         'stats': {'type': ['aqua', 'ancient'], 'health': 107, 'attack': 110, 'defense': 119, 'speed': 124},
-        'moves': {0: 'Whirlpool', 1: 'Arise', 6: 'Fossil Break', 10: 'Wave Dash', 14: 'Rushdown', 18: 'Ancient Mend', 22: 'Rip Current', 26: 'Primal Rage', 30: 'Raging Pursuit', 33:'Soul Slash', 35: 'Eternal Blue', 38: 'Dragon Zenith'},
+        'moves': {0: 'Whirlpool', 1: 'Arise', 6: 'Fossil Break', 12: 'Wave Dash', 18: 'Rushdown', 22: 'Ancient Mend', 27: 'Rip Current', 33: 'Primal Rage', 38: 'Raging Pursuit', 42:'Hydro Enhancer', 47: 'Eternal Blue', 55: 'Dragon Zenith'},
         'evolve': None},
     'Bouldava': {
         'stats': {'type': ['rock', 'magma'], 'health': 94, 'attack': 102, 'defense': 134, 'speed': 52},
-        'moves': {0: "Fireball", 1: 'Sand Kick', 12: 'Boulder Smash', 17: 'Prism Glare',20: 'Scorched', 22: 'Crusher', 25: 'Iron Core' ,28: 'Lava Burst', 30: 'Meteor Fall', 32: 'Magma Boost', 36:'Crash Impact', 38: 'Solar Flare', 40: 'Spectral Overload' },
+        'moves': {0: "Fireball", 1: 'Sand Kick', 12: 'Boulder Smash', 17: 'Prism Glare',22: 'Scorched', 27: 'Crusher', 31: 'Iron Core' ,36: 'Lava Burst', 41: 'Meteor Fall', 44: 'Magma Boost', 49:'Crash Impact', 53: 'Solar Flare', 57: 'Supernova' },
         'evolve': {30: 'Volem'}},
     'Volem': {   # PLACEHOLDER stats/moves/evolve level
         'stats': {'type': ['rock', 'magma'], 'health': 104, 'attack': 125, 'defense': 165, 'speed': 62},
-        'moves': {0: "Fireball", 1: 'Sand Kick', 12: 'Boulder Smash', 17: 'Prism Glare',20: 'Scorched', 22: 'Crusher', 25: 'Iron Core' ,28: 'Lava Burst', 30: 'Meteor Fall', 32: 'Magma Boost', 36:'Crash Impact', 38: 'Solar Flare', 40: 'Spectral Overload' },
+        'moves': {0: "Fireball", 1: 'Sand Kick', 12: 'Boulder Smash', 17: 'Prism Glare',22: 'Scorched', 27: 'Crusher', 31: 'Iron Core' ,36: 'Lava Burst', 41: 'Meteor Fall', 44: 'Magma Boost', 49:'Crash Impact', 53: 'Solar Flare', 57: 'Supernova' },
         'evolve': None},
     'Malmallow': {
         'stats': {'type': ['magma', 'spike'], 'health': 100, 'attack': 105, 'defense': 115, 'speed': 85},
-        'moves': {0: 'Fireball', 1: 'Arise', 5: 'Flash', 9: 'Quick Slash', 13: 'Flame Shatter', 18: 'Double Jab', 22: 'Lava Burst', 25:'Raging Pursuit', 28:'Piercing Light', 30: 'Sword Slash', 32: 'Magma Boost', 35: 'Solar Flare', 37:'Spike Storm'},
+        'moves': {0: 'Fireball', 1: 'Arise', 5: 'Flash', 9: 'Quick Slash', 13: 'Flame Shatter', 18: 'Double Jab', 24: 'Rushdown', 31:'Sword Slash', 35: 'Raging Pursuit', 38: 'Magma Boost', 42: 'Solar Flare', 47:'Spike Storm'},
         'evolve': {31: 'Mallowking'}},
     'Mallowking': {
         'stats': {'type': ['magma', 'spike'], 'health': 110, 'attack': 117, 'defense': 133, 'speed': 100},
-        'moves': {0: 'Fireball', 1: 'Arise', 5: 'Flash', 9: 'Quick Slash', 13: 'Flame Shatter', 18: 'Double Jab', 22: 'Lava Burst', 25:'Raging Pursuit', 28:'Piercing Light', 30: 'Sword Slash', 32: 'Magma Boost', 35: 'Solar Flare', 37:'Spike Storm'},
+        'moves': {0: 'Fireball', 1: 'Arise', 5: 'Flash', 9: 'Quick Slash', 13: 'Flame Shatter', 18: 'Double Jab', 24: 'Rushdown', 31:'Sword Slash', 35: 'Raging Pursuit', 38: 'Magma Boost', 42: 'Solar Flare', 47:'Spike Storm'},
         'evolve': None},
     'Lavaleo': {
         'stats': {'type': ['magma'], 'health': 94, 'attack': 81, 'defense': 110, 'speed': 102},
-        'moves': {0: 'Fireball', 1: 'Dust Beam', 5: 'Sand Kick', 9: 'Prism Glare', 13: 'Venom Decay', 16: 'Flame Shatter', 18:'Scorched', 20: 'Lava Burst', 23: 'Piercing Light', 26: 'Iron Core', 28: 'Crusher', 32: 'Magma Boost', 36: 'Solar Flare', 39: 'Spectral Overload'},
+        'moves': {0: 'Fireball', 1: 'Dust Beam', 5: 'Sand Kick', 13: 'Prism Glare', 17: 'Flame Shatter', 21: 'Venom Decay', 25:'Scorched', 30: 'Lava Burst', 35: 'Iron Core', 38: 'Crusher', 43: 'Solar Flare', 47: 'Magma Boost', 53: 'Spectral Overload'},
         'evolve': {29: 'Laviathan'}},
     'Laviathan': {   # PLACEHOLDER stats/moves
         'stats': {'type': ['magma'], 'health': 112, 'attack': 98, 'defense': 126, 'speed': 118},
-        'moves': {0: 'Fireball', 1: 'Dust Beam', 5: 'Sand Kick', 9: 'Prism Glare', 13: 'Venom Decay', 16: 'Flame Shatter', 18:'Scorched', 20: 'Lava Burst', 23: 'Piercing Light', 26: 'Iron Core', 28: 'Crusher', 32: 'Magma Boost', 36: 'Solar Flare', 39: 'Spectral Overload'},
+        'moves': {0: 'Fireball', 1: 'Dust Beam', 5: 'Sand Kick', 13: 'Prism Glare', 17: 'Flame Shatter', 21: 'Venom Decay', 25:'Scorched', 30: 'Lava Burst', 35: 'Iron Core', 38: 'Crusher', 43: 'Solar Flare', 47: 'Magma Boost', 53: 'Spectral Overload'},
         'evolve': None},
     'Rhysnow': {
         'stats': {'type': ['ice'], 'health': 90, 'attack': 98, 'defense': 112, 'speed': 55},
-        'moves': {0: 'Arise', 4: 'Fossil Break', 9: 'Snowfall', 15: 'Boulder Smash',  18: 'Hail Storm', 20: 'Raging Pursuit', 22: 'Double Jab', 23: 'Hail Storm', 25: 'Deep Freeze', 27: 'Frozen Aura',30: 'Momentum', 34: 'Hyperfrost', 36:'Archaic Aura', 38: 'Crash Impact'},
+        'moves': {0: 'Arise', 4: 'Fossil Break', 10: 'Snowfall', 15: 'Boulder Smash',  19: 'Hail Storm', 24: 'Primal Rage', 28: 'Deep Freeze', 33: 'Frozen Aura',37: 'Momentum', 42: 'Hyperfrost', 46:'Archaic Aura', 51: 'Crash Impact'},
         'evolve': {25: 'Rhinecicle'}},
     'Rhinecicle': {
         'stats': {'type': ['ice', 'rock'], 'health': 110, 'attack': 120, 'defense': 145, 'speed': 80},
-        'moves': {0: 'Arise', 4: 'Fossil Break', 9: 'Snowfall', 15: 'Boulder Smash',  18: 'Hail Storm', 20: 'Raging Pursuit', 22: 'Double Jab', 23: 'Hail Storm', 25: 'Deep Freeze', 27: 'Frozen Aura',30: 'Crusher', 34: 'Hyperfrost', 36:'Archaic Aura', 38: 'Crash Impact'},
+        'moves': {0: 'Arise', 4: 'Fossil Break', 10: 'Snowfall', 15: 'Boulder Smash',  19: 'Hail Storm', 24: 'Primal Rage', 28: 'Deep Freeze', 33: 'Frozen Aura',37: 'Momentum', 42: 'Hyperfrost', 46:'Archaic Aura', 51: 'Crash Impact'},
         'evolve': None},
     'Auraliz': {
-        'stats': {'type': ['ice', 'aqua'], 'health': 83, 'attack': 104, 'defense': 97, 'speed': 108},
-        'moves': {0: 'Whirlpool', 1: 'Arise', 8: 'Snowfall', 12: 'Venom Decay', 17: 'Frozen Aura', 20: 'Power Fang', 23: 'Hurricane',25 : 'Hail Storm',26:'Aura Seize',  27: 'Freeze Blast', 29: 'Deep Freeze', 31: 'Hyperfrost', 36:'Eternal Blue'},
+        'stats': {'type': ['ice', 'aqua'], 'health': 83, 'attack': 109, 'defense': 97, 'speed': 103},
+        'moves': {0: 'Whirlpool', 1: 'Arise', 8: 'Snowfall', 15: 'Venom Decay', 18: 'Frozen Aura', 23: 'Freeze Blast', 27: 'Power Fang',32: 'Hail Storm',37: 'Deep Freeze', 41: 'Hyperfrost', 46:'Eternal Blue'},
         'evolve': {29: 'Auralizer'}},
     'Auralizer': {   # PLACEHOLDER stats/moves/evolve level
-        'stats': {'type': ['ice', 'aqua'], 'health': 92, 'attack': 121, 'defense': 117, 'speed': 123},
-        'moves': {0: 'Whirlpool', 1: 'Arise', 8: 'Snowfall', 12: 'Venom Decay', 17: 'Frozen Aura', 20: 'Power Fang', 23: 'Hurricane',25 : 'Hail Storm',26:'Aura Seize',  27: 'Freeze Blast', 29: 'Deep Freeze', 31: 'Hyperfrost', 33: 'Archaic Aura', 36:'Eternal Blue'},
+        'stats': {'type': ['ice', 'aqua'], 'health': 92, 'attack': 126, 'defense': 117, 'speed': 118},
+        'moves': {0: 'Whirlpool', 1: 'Arise', 8: 'Snowfall', 15: 'Venom Decay', 18: 'Frozen Aura', 23: 'Freeze Blast', 27: 'Power Fang',32: 'Hail Storm',37: 'Deep Freeze', 41: 'Hyperfrost', 46:'Eternal Blue'},
         'evolve': None},
     'Frynx': {
         'stats': {'type': ['ice'], 'health': 88, 'attack': 111, 'defense': 107, 'speed': 101},
-        'moves': {0: 'Bitemark', 1: 'Arise', 5: 'Snowfall', 9: 'Quick Slash', 15: 'Rushdown', 18: 'Power Fang', 20: 'Deep Freeze', 22: 'Hail Storm', 26: 'Frozen Aura', 29: 'Freeze Blast',33:'Raging Pursuit', 36: 'Hyperfrost', 39: 'Spike Storm', 43:'Archaic Aura'},
+        'moves': {0: 'Bitemark', 1: 'Arise', 9: 'Snowfall', 15: 'Quick Slash', 19: 'Hail Storm', 24: 'Power Fang', 28: 'Deep Freeze', 33: 'Ripping Impact', 37: 'Frozen Aura', 42:'Raging Pursuit', 47: 'Hyperfrost', 53: 'Spike Storm'},
         'evolve': {32: 'Crystalynx'}},
     'Crystalynx': {
         'stats': {'type': ['ice', 'spike'], 'health': 95, 'attack': 127, 'defense': 127, 'speed': 110},
-        'moves': {0: 'Bitemark', 1: 'Arise', 5: 'Snowfall', 9: 'Quick Slash', 15: 'Rushdown', 18: 'Power Fang', 20: 'Deep Freeze', 22: 'Hail Storm', 26: 'Frozen Aura', 29: 'Freeze Blast',33:'Raging Pursuit', 36: 'Hyperfrost', 39: 'Spike Storm', 43:'Archaic Aura'},
+        'moves': {0: 'Bitemark', 1: 'Arise', 9: 'Snowfall', 15: 'Quick Slash', 19: 'Hail Storm', 24: 'Power Fang', 28: 'Deep Freeze', 33: 'Ripping Impact', 37: 'Frozen Aura', 42:'Raging Pursuit', 47: 'Hyperfrost', 53: 'Spike Storm'},
         'evolve': None},
     'Scarecrux': {
         'stats': {'type': ['dark', 'earth'], 'health': 115, 'attack': 131, 'defense': 124, 'speed': 88},
-        'moves': {0: 'Dark Energy', 1: 'Fear', 9: 'Vine Snare', 15: 'Thunder Blitz', 19: 'Force Shift', 22: 'Dread Thorn', 25: 'Distortion', 27: 'Soul Slash', 29: 'Tree Spin', 33: 'Void Collapse', 35: 'Leaf Ultima'},
+        'moves': {0: 'Dark Energy', 1: 'Fear', 9: 'Vine Snare', 15: 'Thunder Blitz', 19: 'Force Shift',21:'Haunt', 25: 'Dread Thorn', 28: 'Distortion', 33: 'Soul Slash', 38: 'Void Collapse', 45: 'Leaf Ultima'},
         'evolve': None},
     'Gourdecrux': {
         'stats': {'type': ['dark', 'magma'], 'health': 106, 'attack': 141, 'defense': 98, 'speed': 113},
-        'moves': {0: 'Dark Energy', 1: 'Fear', 9: 'Fireball', 15: 'Thunder Blitz', 19: 'Force Shift', 22: 'Lava Burst', 25: 'Distortion', 28: 'Chain Rip', 32: 'Void Collapse', 35: 'Solar Flare'},
+        'moves': {0: 'Dark Energy', 1: 'Fear', 9: 'Fireball', 15: 'Thunder Blitz', 19: 'Force Shift',21:'Binding Curse', 25: 'Lava Burst', 28: 'Distortion', 33: 'Chain Rip', 38: 'Void Collapse', 45: 'Solar Flare'},
         'evolve': None},
     'Vusion': {
         'stats': {'type': ['dark'], 'health': 100, 'attack': 155, 'defense': 90, 'speed': 125},
-        'moves': {0: 'Dark Energy', 1: 'Flash', 9: 'Fireball', 14: 'Force Shift', 16: 'Shadow Veil', 18: 'Thunder Blitz', 20: 'Distortion', 21:'Soul Slash',  23: 'Lava Burst', 27: 'Binding Curse', 30: 'Haunt', 32: 'Temporal Pincer', 35: 'Void Collapse', 38: 'Spectral Overload', 42: 'Ultra Violet', 45:'Singularity'},
+        'moves': {0: 'Dark Energy', 1: 'Flash', 9: 'Fireball', 14: 'Force Shift', 18: 'Thunder Blitz', 21: 'Binding Curse', 26:'Flame Shatter',  30: 'Shadow Veil', 34: 'Distortion', 38: 'Temporal Pincer', 41: 'Void Collapse', 44: 'Spectral Overload', 48: 'Ultra Violet', 53:'Singularity'},
         'evolve': None},
     'Drafy': {   # PLACEHOLDER stats/moves/evolve level
         'stats': {'type': ['ancient'], 'health': 85, 'attack': 125, 'defense': 100, 'speed': 95},
-        'moves': {0: 'Fossil Break', 1: 'Arise', 8: 'Quick Slash', 12: 'Fireball', 15: 'Rushdown', 20: 'Mach Speed', 23: 'Primal Rage', 25: 'Fear', 27: 'Velo Induction', 29: 'Flame Shatter', 31: 'Raging Pursuit', 34: 'Crusher', 37: 'Archaic Aura', 39: 'Meteor Fall', 41: 'Sky Scorch', 43: 'Dragon Zenith', 45: 'Spike Storm' },
+        'moves': {0: 'Fossil Break', 1: 'Arise', 8: 'Quick Slash', 12: 'Fireball', 15: 'Rushdown', 20: 'Mach Speed', 24: 'Primal Rage', 27: 'Velo Induction', 32: 'Flame Shatter', 37: 'Raging Pursuit', 40: 'Crusher', 44: 'Archaic Aura', 48: 'Meteor Fall', 52: 'Sky Scorch', 55: 'Dragon Zenith'},
         'evolve': {36: 'Drafyton'}},
     'Drafyton': {
         'stats': {'type': ['ancient', 'flying'], 'health': 100, 'attack': 155, 'defense': 125, 'speed': 120},
-        'moves': {0: 'Fossil Break', 1: 'Arise', 8: 'Quick Slash', 12: 'Fireball', 15: 'Rushdown', 20: 'Mach Speed', 23: 'Primal Rage', 25: 'Fear', 27: 'Velo Induction', 29: 'Flame Shatter', 31: 'Raging Pursuit', 34: 'Crusher', 37: 'Archaic Aura', 39: 'Meteor Fall', 41: 'Sky Scorch', 43: 'Dragon Zenith', 45: 'Spike Storm' },
+        'moves': {0: 'Fossil Break', 1: 'Arise', 8: 'Quick Slash', 12: 'Fireball', 15: 'Rushdown', 20: 'Mach Speed', 24: 'Primal Rage', 27: 'Velo Induction', 32: 'Flame Shatter', 37: 'Raging Pursuit', 40: 'Crusher', 44: 'Archaic Aura', 48: 'Meteor Fall', 52: 'Sky Scorch', 55: 'Dragon Zenith'},
         'evolve': None},
     'Cobaltion': {
         'stats': {'type': ['rock', 'spike'], 'health': 140, 'attack': 130, 'defense': 140, 'speed': 80},
-        'moves': {0: 'Arise', 4: 'Dust Beam', 8: 'Static Graze', 13: 'Boulder Smash', 18: 'Double Jab', 20: 'Chain Rip', 23: 'Thunder Blitz', 26: 'Sword Slash', 29: 'Iron Core', 33: 'Crusher',  35: 'Meteor Fall', 36: 'Archaic Aura' , 38: 'Crash Impact', 40: 'Spike Storm'},
+        'moves': {0: 'Arise', 4: 'Dust Beam',13:'Double Jab', 18: 'Boulder Smash', 24: 'Sand Storm', 30: 'Sword Slash', 34: 'Iron Core', 38: 'Crusher',  42: 'Meteor Fall', 46: 'Spike Storm'},
         'evolve': None},
     'Celestreeyl': {
         'stats': {'type': ['earth', 'light'], 'health': 109, 'attack': 139, 'defense': 109, 'speed': 129},
-        'moves': {0: 'Arise', 4: 'Vine Snare', 9: 'Prism Glare', 15: 'Dread Thorn', 16: 'Terraform', 19: 'Hurricane', 22: 'Piercing Light', 24: 'Synthesis', 26:'Aura Seize', 28: 'Refraction', 30: 'Tree Spin', 33: 'Temporal Pincer',35: 'Spectral Overload', 38: 'Gamma Wave', 40: 'Leaf Ultima'},
+        'moves': {0: 'Arise', 4: 'Vine Snare', 9: 'Prism Glare', 15: 'Dread Thorn', 18: 'Terraform', 22: 'Piercing Light', 27: 'Synthesis', 32:'Aura Seize', 35: 'Refraction', 39: 'Tree Spin', 44: 'Temporal Pincer',48: 'Spectral Overload', 51: 'Gamma Wave', 55: 'Leaf Ultima'},
         'evolve': None},
     'Deimo': {
         'stats': {'type': ['dark', 'ancient'], 'health': 115, 'attack': 130, 'defense': 140, 'speed': 135},
-        'moves': {0: 'Dark Energy', 1: 'Fossil Break', 8: 'Fear', 12: 'Shadow Veil', 15: 'Force Shift', 17: 'Haunt', 20: 'Binding Curse', 24: 'Primal Rage', 26: 'Wind Fracture', 28: 'Lava Burst',  30: 'Ancient Mend', 34: 'Void Collapse',38:'Singularity', 40: 'Dragon Zenith', 45: 'Eternal Darkness'},
+        'moves': {0: 'Dark Energy', 1: 'Fossil Break', 8: 'Fear', 17: 'Shadow Veil', 20: 'Haunt', 24: 'Binding Curse', 27: 'Primal Rage', 31: 'Wind Fracture', 35: 'Ancient Mend', 39: 'Void Collapse',45:'Singularity', 50: 'Dragon Zenith', 55: 'Eternal Darkness'},
         'evolve': None},
     'VY': {
         'stats': {'type': ['light', 'magma'], 'health': 110, 'attack': 155, 'defense': 105, 'speed': 150},
-        'moves': {0: 'Prism Glare', 1: 'Air Strike', 8: 'Fireball', 12: 'Piercing Light', 17: 'Refraction', 21: 'Mach Speed', 25: 'Flame Shatter', 29: 'Spectral Overload', 31:'Aura Seize', 34: 'Solar Flare', 37: 'Gamma Wave',39:'Supernova', 40: 'Ultra Violet', 42: 'Sky Scorch', 45: 'Infinite Light'},
+        'moves': {0: 'Prism Glare', 1: 'Air Strike', 8: 'Fireball', 17: 'Piercing Light', 20: 'Refraction', 24: 'Mach Speed', 27: 'Flame Shatter', 31: 'Solar Flare', 35:'Aura Seize', 39: 'Spectral Overload', 41: 'Gamma Wave',45:'Supernova', 50: 'Ultra Violet', 52: 'Sky Scorch', 55: 'Infinite Light'},
         'evolve': None},
     'Mayvoid': {
         'stats': {'type': ['light', 'dark'], 'health': 125, 'attack': 140, 'defense': 132, 'speed': 123},
-        'moves': {0: 'Air Strike', 1: 'Dark Energy', 5: 'Fear', 9: 'Swift Sneak', 13: 'Prism Glare', 18: 'Haunt', 22: 'Wind Fracture',24:'Shadow Veil', 26: 'Piercing Light', 30: 'Void Collapse', 34: 'Spectral Overload', 38: 'Ultra Violet', 40:'Singularity', 47: 'Sky Scorch'},
+        'moves': {0: 'Air Strike', 1: 'Dark Energy', 5: 'Fear', 9: 'Swift Sneak', 17: 'Prism Glare', 22: 'Wind Fracture',26:'Shadow Veil', 30: 'Piercing Light', 35: 'Void Collapse', 38: 'Spectral Overload', 42: 'Ultra Violet', 50:'Singularity', 55: 'Sky Scorch'},
         'evolve': None},
 }
 
@@ -1387,7 +1397,7 @@ MOVE_DATA = {
     'Eternal Blue': {'target': 'opponent', 'damage': 80, 'accuracy': 100, 'ability': None, 'type': 'aqua'},
 
     'Wave Dash':   {'target': 'opponent', 'damage': 45, 'accuracy': 95, 'type': 'aqua', 'priority':1,
-                    'ability': {'kind': 'stat_boost', 'stat': 'speed', 'stages': 1, 'target': 'self', 'chance': 100}},
+                    'ability': {'kind': 'stat_boost', 'stat': 'speed', 'stages': 1, 'target': 'self', 'chance': 80}},
     # Hits now, then the current surges back in at the end of the next turn for a second hit
     'Rip Current': {'target': 'opponent', 'damage': 50, 'accuracy': 95, 'type': 'aqua',
                     'ability': {'kind': 'return_hit', 'move': 'Rip Current', 'power': 50, 'chance': 100,
@@ -1438,7 +1448,7 @@ MOVE_DATA = {
     #FLYING MOVES
     'Swift Sneak': {'target': 'opponent', 'damage': 40, 'accuracy': 95, 'ability': None, 'type': 'flying', 'priority': 1},
     'Air Strike': {'target': 'opponent', 'damage': 30, 'accuracy': 100, 'ability': None, 'type': 'flying'},
-    'Mach Speed': {'target': 'opponent', 'damage': 60, 'accuracy': 100, 'ability': None, 'type': 'flying'},
+    'Mach Speed': {'target': 'opponent', 'damage': 65, 'accuracy': 100, 'ability': None, 'type': 'flying'},
 
 
     'Velo Induction':   {'target': 'opponent', 'damage': 65, 'accuracy': 95, 'type': 'flying',
@@ -1451,11 +1461,11 @@ MOVE_DATA = {
     'Sky Scorch':   {'target': 'opponent', 'damage': 105, 'accuracy': 90, 'type': 'flying',
                     'ability': {'kind': 'stat_boost', 'stat': 'defense', 'stages': -2, 'target': 'self', 'chance': 100}},
     #SPIKE MOVES
-    'Lock Jaw': {'target': 'opponent', 'damage': 40, 'accuracy': 90, 'type': 'spike', 'priority':1,
+    'Lock Jaw': {'target': 'opponent', 'damage': 45, 'accuracy': 90, 'type': 'spike', 'priority':1,
                  'ability': {'kind': 'stat_boost', 'stat': 'speed', 'stages': -2, 'target': 'opponent', 'chance': 100}},
     'Horn Tackle': {'target': 'opponent', 'damage': 20, 'accuracy': 100, 'ability': None, 'type': 'spike'},
     'Double Jab': {'target': 'opponent', 'damage': 45, 'accuracy': 100, 'ability': None, 'type': 'spike'},
-    'Ripping Impact': {'target': 'opponent', 'damage': 55, 'accuracy': 95, 'ability': None, 'type': 'spike', 'pierces_defend': True},
+    'Ripping Impact': {'target': 'opponent', 'damage': 60, 'accuracy': 95, 'ability': None, 'type': 'spike', 'pierces_defend': True},
     'Power Fang': {'target': 'opponent', 'damage': 50, 'accuracy': 100, 'ability': None, 'type': 'spike'},
     'Sword Slash': {'target': 'opponent', 'damage': 70, 'accuracy': 100, 'ability': None, 'type': 'spike'},
     'Quick Slash': {'target': 'opponent', 'damage': 40, 'accuracy': 95, 'ability': None, 'type': 'spike', 'priority': 1},
@@ -1769,15 +1779,13 @@ ENCOUNTER_ZONES = {
     # },
 
     "route1_grass": {
-        "dinos": ["Bullu", "Voltzbee", "Teamtwood", "Creuw"],
+        "dinos": ["Bullu", "Voltzbee", "Teamtwood", "Tsunami"],
         "level_range": (2,4)
     },
 
             "route1+_grass": {
         "encounter_rate": 0.07,
         "dinos": [
-            {"name": "Creuw",  "weight": 0.5, "time": "night"},
-            {"name": "Creuw",  "weight": 0.2, "time": "day"},
 
             {"name": "Bullu",  "weight": 0.25, "time": "day"},
             {"name": "Bullu",  "weight": 0.15, "time": "night"},
@@ -1785,13 +1793,10 @@ ENCOUNTER_ZONES = {
             {"name": "Teamtwood",  "weight": 0.25, "time": "day"},
             {"name": "Teamtwood",  "weight": 0.20, "time": "night"},
 
+            {"name": "Tsunami",  "weight": 0.25, "time": "day"},
+            {"name": "Tsunami",  "weight": 0.20, "time": "night"},
+
             {"name": "Voltzbee",  "weight": 0.25, "time": "day"},
-
-            {"name": "Roxer",  "weight": 0.05, "time": "day"},
-            {"name": "Roxer",  "weight": 0.05, "time": "night"},
-
-            {"name": "Pectura",  "weight": 0.15, "time": "day"},
-            {"name": "Pectura",  "weight": 0.2, "time": "night"},
 
             {"name": "Chomper",  "weight": 0.05, "time": "day"},
             {"name": "Chomper",  "weight": 0.05, "time": "night"},
@@ -1816,7 +1821,7 @@ ENCOUNTER_ZONES = {
     },
 
     "town1_grass": {
-        "dinos": [ {"name": "Sortle", "weight": 0.3}, "Teamtwood", "Bullu", "Voltzbee", "Creuw", "Pectura"],
+        "dinos": [ {"name": "Sortle", "weight": 0.1},"Voltzbee", "Creuw", "Pectura"],
         "level_range": (6, 8)
     },
 
@@ -1924,9 +1929,6 @@ ENCOUNTER_ZONES = {
             {"name": "Forestwood",  "weight": 0.025, "time": "day"},
             {"name": "Teamtwood",  "weight": 0.25, "time": "night"},
             {"name": "Forestwood",  "weight": 0.025, "time": "night"},
-
-            {"name": "Netaslam",  "weight": 0.25, "time": "day"},
-            {"name": "Netaslam",  "weight": 0.25, "time": "night"},
 
             {"name": "Creuw",  "weight": 0.1, "time": "day"},
             {"name": "Creuw",  "weight": 0.25, "time": "night"},
@@ -2051,7 +2053,7 @@ ENCOUNTER_ZONES = {
     "route6": {
         "encounter_rate": 0.04,
         "dinos": [
-            {"name": "Roxer",      "weight": 0.22},
+            {"name": "Netyrant",      "weight": 0.22},
             {"name": "Sortle",     "weight": 0.18},
             {"name": "Cyflactus",  "weight": 0.14},
             {"name": "Rockull",    "weight": 0.03},
@@ -2088,8 +2090,8 @@ ENCOUNTER_ZONES = {
             {"name": "Sharka",  "weight": 0.25, "time": "day"},
             {"name": "Sharka",  "weight": 0.25, "time": "night"},
 
-            {"name": "Seasoo",  "weight": 0.25, "time": "day"},
-            {"name": "Seasoo",  "weight": 0.25, "time": "night"},
+            {"name": "Tsunami",  "weight": 0.25, "time": "day"},
+            {"name": "Tsunami",  "weight": 0.25, "time": "night"},
             {"name": "Typhoonray",  "weight": 0.20, "time": "day"},
             {"name": "Typhoonray",  "weight": 0.20, "time": "night"},
 
@@ -2113,8 +2115,8 @@ ENCOUNTER_ZONES = {
             {"name": "Sharka",  "weight": 0.25, "time": "night"},
             
 
-            {"name": "Seasoo",  "weight": 0.25, "time": "day"},
-            {"name": "Seasoo",  "weight": 0.25, "time": "night"},
+            {"name": "Tsunami",  "weight": 0.25, "time": "day"},
+            {"name": "Tsunami",  "weight": 0.25, "time": "night"},
 
             {"name": "Typhoonray",  "weight": 0.20, "time": "day"},
             {"name": "Typhoonray",  "weight": 0.20, "time": "night"},
@@ -2491,6 +2493,23 @@ def LevelXP(level):
 
 def XPtoLevel(XP):
     return int((XP ** (1/2.4)) / 1.7)
+
+
+# XP to level up scales with the species' base stat total (HP+Atk+Def+Spd):
+# a dino at XP_BST_REF levels at the plain LevelXP rate, stronger ones need
+# more, weaker ones less. XP_BST_EXP sets how strong the effect is
+# (0 = off, 1 = proportional to the total).
+XP_BST_REF = 450   # about the median total
+XP_BST_EXP = 1.0
+
+def base_stat_total(name):
+    s = DINO_DATA[name]['stats']
+    return s['health'] + s['attack'] + s['defense'] + s['speed']
+
+def xp_to_next(name, level):
+    """XP a `name` at `level` needs to reach level + 1."""
+    mult = (base_stat_total(name) / XP_BST_REF) ** XP_BST_EXP if name in DINO_DATA else 1.0
+    return (LevelXP(level + 1) - LevelXP(level)) * mult
 
 
 def calculate_xp_gain(player_level, opponent_level, enemy_name=None, base_xp=7, state_multiplier=1.0):

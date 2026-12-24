@@ -519,7 +519,12 @@ if __name__ == '__main__':
 # MOVESET REWORK
 # SHINIES?
 
-# Need to remove move spam from all dinos
+#12/23
+#Tsunami + Tsukito - early game spawn
+#Adjusted spawns
+# ALL MOVESETS REWORKED
+
+
 # Make dinos do more damage early game less late game
 
 
