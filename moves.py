@@ -55,6 +55,10 @@ DURATIONS = {                       # signature moves that run longer than DURAT
     'Archaic Aura': 1.9,
     'Honey Z Launcher': 1.4,
     'Meteor Fall': 2.0,
+    'Momentum': 1.2,
+    'Primal Rage': 1.3,
+    'Wave Dash': 1.1,
+    'Ancient Zen': 1.3,
 }
 STRONG_POWER = 70
 TAU = math.pi * 2
@@ -777,18 +781,81 @@ def anim_eternal_blue(a):
 
 
 def anim_wave_dash(a):
-    t = a.t
+    t, s = a.t, a.s
     d = 1 if a.tx >= a.sx else -1
-    x = a.tx + d * lerp(-120, 120, ease_in(t)) * a.s
-    al = 240 * hump(t)
-    for i in range(12):  # curling crest
-        u = i / 11
-        a.circle(x - d * u * 50 * a.s, a.ty + 45 * a.s - math.sin(u * math.pi) * 60 * a.s * (1 - u * 0.4),
-                 (10 - u * 6) * a.s, AQUA[1] if i < 3 else AQUA[0], al)
-    for i in range(6):  # speed lines
-        yy = a.ty - 50 * a.s + i * 20 * a.s
-        a.line(x - d * 40 * a.s, yy, x - d * 120 * a.s, yy, AQUA[1], al * 0.6, 2)
-    _impact(a, seg(t, 0.45, 0.95), AQUA, 0.8)
+    # 1. Water spirals up around the attacker
+    p = seg(t, 0.0, 0.22)
+    if p is not None:
+        for i in range(10):
+            ang = i / 10 * TAU + p * 8
+            r = 50 * s * (1 - p * 0.4)
+            a.circle(a.sx + math.cos(ang) * r, a.sy + 30 * s - p * 40 * s + math.sin(ang) * r * 0.35,
+                     5 * s, AQUA[1], 220 * hump(p))
+        a.ellipse(a.sx, a.sy + 40 * s, 120 * s * ease_out(p), 30 * s * ease_out(p), AQUA[0], 160, 0)
+        a.glow(a.sx, a.sy, 60 * s, AQUA[0], 0.8 * p)
+    # 2. A surging wave carries the attack across, fast
+    p = seg(t, 0.15, 0.6)
+    if p is not None:
+        q = ease_in(p)
+        fx, fy = a.travel(q)
+        fy += 40 * s
+        L, H = 170 * s, 115 * s * (0.7 + 0.3 * hump(p))
+        top, bot = [], []
+        for i in range(13):
+            u = i / 12                      # 0 = crest front, 1 = tail
+            bx = fx - d * L * u
+            by = fy + (a.sy - a.ty) * 0.25 * u * q   # tilt to follow the path
+            h = H * (1 - u) ** 0.8 * (0.9 + 0.1 * math.sin(u * 9 + t * 30))
+            curl = d * h * 0.45 * (1 - u) ** 4      # the crest leans forward
+            top.append((bx + curl, by - h))
+            bot.append((bx, by + 8 * s))
+        a.poly(top + bot[::-1], AQUA[2], 230)
+        a.poly([(x - d * 8 * s, y + 14 * s) for x, y in top[:-1]] + bot[::-1], AQUA[0], 235)
+        a.lines([(x - d * 16 * s, y + 34 * s) for x, y in top[1:-2]], AQUA[1], 160, 3)   # inner band
+        a.lines(top, WHITE, 255, 4)
+        cx, cy = top[0]
+        for i in range(7):   # foam curling over the crest
+            ang = -math.pi / 2 + d * i * 0.35
+            a.circle(cx + d * math.cos(ang) * 14 * s + d * 6 * s, cy + 14 * s + math.sin(ang) * 14 * s,
+                     (7 - i * 0.6) * s, WHITE, 230)
+        rng = a.rng('wd_spray')
+        for i in range(14):   # spray flung off the top
+            u = rng.uniform(0, 0.7)
+            x, y = top[min(12, int(u * 12))]
+            lift = ((p * 3 + rng.random()) % 1.0)
+            a.circle(x - d * lift * 30 * s, y - lift * 40 * s + lift * lift * 30 * s,
+                     rng.uniform(2, 4) * s, AQUA[1], 220 * (1 - lift))
+        for i in range(7):   # speed lines
+            yy = fy - H + i * H / 6
+            a.line(fx - d * (L + 20 * s), yy, fx - d * (L + 20 * s + 120 * s * p), yy, AQUA[1], 150 * p, 2)
+        a.glow(fx, fy - H * 0.5, 70 * s, AQUA[0], 0.6)
+    # 3. It crashes over the target in a towering splash
+    p = seg(t, 0.55, 0.95)
+    if p is not None:
+        _strong_finish(a, p, AQUA, 90, 7)
+        a.glow(a.tx, a.ty, 80 * s, AQUA[1], 1.1 * (1 - p))
+        a.ellipse(a.tx, a.ty + 45 * s, 80 * s + 160 * s * ease_out(p), 24 * s + 30 * s * ease_out(p),
+                  AQUA[1], 210 * (1 - p), 4)
+        rng = a.rng('wd_splash')
+        for i in range(26):
+            ang = -math.pi / 2 + rng.uniform(-1.1, 1.1)
+            sp = rng.uniform(90, 190) * s
+            x = a.tx + math.cos(ang) * sp * p
+            y = a.ty + 30 * s + math.sin(ang) * sp * p + 300 * s * p * p
+            a.circle(x, y, rng.uniform(3, 7) * s * (1 - p * 0.5), AQUA[1] if i % 3 else WHITE, 240 * (1 - p))
+        for k in range(3):
+            a.ring(a.tx, a.ty, 20 * s + (60 + k * 30) * s * ease_out(p), AQUA[0], 200 * (1 - p), 3)
+    # 4. Riding the current: Speed goes up
+    p = seg(t, 0.68, 1.0)
+    if p is not None:
+        for i in range(5):
+            q = seg(p, i * 0.1, 0.6 + i * 0.1)
+            if q is None:
+                continue
+            yy = a.sy - 40 * s + i * 20 * s
+            x0 = a.sx - d * 90 * s + d * 180 * s * ease_out(q)
+            a.line(x0, yy, x0 - d * 60 * s, yy, AQUA[1], 230 * hump(q), 3)
+        _stat_up_arrows(a, a.sx, a.sy, p, (110, 200, 255), n=3, key='wd')
 
 
 def _rip_streaks(a, cx, cy, d, p, n, span, length, alpha, key=0):
@@ -2738,23 +2805,93 @@ def anim_iron_core(a):
     a.glow(a.tx, a.ty, 60 * a.s, steel, 0.5 * hump(t))
 
 
+def _stat_up_arrows(a, x, y, p, col, n=4, key='up'):
+    """Chevrons rising off a dino as one of its stats goes up."""
+    if p is None:
+        return
+    rng = a.rng(('stat_up', key))
+    for i in range(n):
+        q = seg(p, i * 0.12, 0.55 + i * 0.12)
+        if q is None:
+            continue
+        cx = x + rng.uniform(-45, 45) * a.s
+        cy = y + 40 * a.s - 110 * a.s * ease_out(q)
+        w = 14 * a.s
+        al = 240 * hump(q)
+        for k in range(2):
+            yy = cy + k * 9 * a.s
+            a.lines([(cx - w, yy + w * 0.6), (cx, yy), (cx + w, yy + w * 0.6)], col, al, 4)
+        a.glow(cx, cy, 22 * a.s, col, 0.5 * hump(q))
+    a.glow(x, y, 70 * a.s, col, 0.5 * hump(p))
+
+
 def anim_momentum(a):
-    t = a.t
-    p = seg(t, 0.0, 0.55)
+    t, s = a.t, a.s
+    d = 1 if a.tx >= a.sx else -1
+    # 1. Wind-up: pebbles and grit get pulled in, a boulder packs together
+    p = seg(t, 0.0, 0.28)
     if p is not None:
-        q = ease_in(p) ** 1.5
-        x, y = a.travel(q)
-        r = 20 * a.s
-        for i in range(1, 5):  # speed lines grow with momentum
-            a.line(x - (a.tx - a.sx) * 0.05 * i * q * 3, y - 14 * a.s + i * 7 * a.s,
-                   x - (a.tx - a.sx) * 0.05 * i * q * 3 - 40 * q * a.s, y - 14 * a.s + i * 7 * a.s,
-                   ROCK[1], 200, 2)
-        a.poly(_rock_poly(x, y, r, p * 18), ROCK[0], 255)
-        a.poly(_rock_poly(x, y, r * 0.5, p * 18 + 1), ROCK[2], 255)
-    p = seg(t, 0.52, 1.0)
+        a.implode(a.sx, a.sy + 10 * s, p, 16, 90 * s, ROCK[1], 3 * s, key='mo_pull')
+        r = 30 * s * ease_out(p)
+        a.poly(_rock_poly(a.sx, a.sy, r, p * 4), ROCK[0], 255 * min(1.0, p * 3))
+        a.poly(_rock_poly(a.sx, a.sy, r * 0.55, p * 4 + 1), ROCK[2], 255 * min(1.0, p * 3))
+        a.burst(a.sx - d * 30 * s, a.sy + 40 * s, p, 8, 50 * s, ROCK[1], 4 * s,
+                spread=(math.pi * (1 if d > 0 else 0) - 0.9, math.pi * (1 if d > 0 else 0) + 0.2),
+                gravity=60 * s, key='mo_kick')
+    # 2. It rolls, faster and faster, leaving afterimages, dust and bouncing grit
+    p = seg(t, 0.22, 0.62)
     if p is not None:
-        a.ring(a.tx, a.ty, 70 * a.s * ease_out(p), ROCK[1], 220 * (1 - p), 4)
-        a.burst(a.tx, a.ty, p, 12, 80 * a.s, ROCK[0], 5 * a.s, gravity=100, shape='square')
+        q = ease_in(p) ** 1.3
+        rot = p * 26 * d
+        r = (30 + 8 * p) * s
+        for g in range(4, 0, -1):   # motion-blur ghosts, more of them the faster it goes
+            gq = max(0.0, q - g * 0.045 * p)
+            gx, gy = a.travel(gq, arc=20 * s)
+            a.poly(_rock_poly(gx, gy, r, rot - g * 0.4), ROCK[2], 90 * p * (1 - g / 5))
+        x, y = a.travel(q, arc=20 * s)
+        ang = a.angle_to_target()
+        for i in range(6):   # speed lines grow with the momentum
+            off = (i - 2.5) * 9 * s
+            nx, ny = -math.sin(ang) * off, math.cos(ang) * off
+            ln = (20 + 90 * p) * s
+            a.line(x + nx - math.cos(ang) * r * 1.2, y + ny - math.sin(ang) * r * 1.2,
+                   x + nx - math.cos(ang) * (r * 1.2 + ln), y + ny - math.sin(ang) * (r * 1.2 + ln),
+                   ROCK[1], 170 * p, 2)
+        rng = a.rng('mo_dust')
+        for i in range(8):   # dust puffs left behind on the ground
+            u = (i + 1) / 9
+            if u > q:
+                continue
+            px, py = a.travel(u, arc=20 * s)
+            age = (q - u) / max(0.01, q)
+            a.circle(px + rng.uniform(-6, 6) * s, py + 26 * s - age * 10 * s,
+                     (8 + 14 * age) * s, ROCK[1], 120 * (1 - age))
+        a.poly(_rock_poly(x, y, r, rot), ROCK[0], 255)
+        a.poly(_rock_poly(x, y, r * 0.55, rot + 1), ROCK[2], 255)
+        a.line(x - r * 0.5, y - r * 0.2, x + r * 0.2, y - r * 0.6, ROCK[1], 220, 3)   # glint
+        a.glow(x, y, r * 2.2, ROCK[1], 0.4 * p)
+    # 3. Slam: the boulder bursts into chunks, the ground ripples and dust billows
+    p = seg(t, 0.6, 1.0)
+    if p is not None:
+        _strong_finish(a, p, ROCK, 110, 10)
+        a.glow(a.tx, a.ty, 80 * s, ROCK[1], 1.2 * (1 - p))
+        a.star(a.tx, a.ty, 60 * s * ease_out(min(1.0, p * 3)), WHITE, 230 * (1 - p), points=6, rot=0.3, inner=0.4)
+        a.ellipse(a.tx, a.ty + 45 * s, 60 * s + 180 * s * ease_out(p), 20 * s + 40 * s * ease_out(p),
+                  ROCK[1], 200 * (1 - p), 4)
+        rng = a.rng('mo_chunks')
+        for k in range(10):
+            ang = -math.pi / 2 + rng.uniform(-1.4, 1.4)
+            sp = rng.uniform(70, 150) * s
+            cx = a.tx + math.cos(ang) * sp * p
+            cy = a.ty + math.sin(ang) * sp * p + 260 * s * p * p
+            rr = rng.uniform(6, 12) * s
+            a.poly(_rock_poly(cx, cy, rr, p * 10 + k), ROCK[0] if k % 2 else ROCK[2], 255 * (1 - p ** 3))
+        for k in range(5):   # dust cloud
+            dx = (k - 2) * 26 * s
+            a.circle(a.tx + dx * (0.5 + p), a.ty + 35 * s - 20 * s * p, (16 + 20 * p) * s, ROCK[1], 150 * (1 - p))
+        a.burst(a.tx, a.ty, p, 14, 110 * s, ROCK[1], 3 * s, shape='streak', key='mo_spark')
+    # 4. The momentum carries over: Attack goes up
+    _stat_up_arrows(a, a.sx, a.sy, seg(t, 0.72, 1.0), (255, 140, 60), key='mo')
 
 
 def anim_crash_impact(a):
@@ -5570,26 +5707,75 @@ def anim_archaic_aura(a):
         _strong_finish(a, p, (AA_GOLD, AA_HOT), 230, 14)
 
 
+_PRIMAL_RED = (230, 60, 30)
+
+
 def anim_primal_rage(a):
-    t = a.t
-    red = (230, 60, 30)
-    p = seg(t, 0.0, 0.35)
-    if p is not None:  # roar shockwaves from the attacker
-        for k in range(3):
-            q = seg(p, k * 0.2, 0.6 + k * 0.2)
+    t, s = a.t, a.s
+    red, gold, bone = _PRIMAL_RED, ANCIENT[0], (235, 220, 185)
+    # The sky darkens to an ancient red for the whole move
+    a.tint((50, 10, 0), 120 * hump(min(1.0, t / 0.9)))
+    # 1. Roar: a primal aura of fire erupts around the attacker, glyphs circle it
+    p = seg(t, 0.0, 0.45)
+    if p is not None:
+        k = hump(p)
+        rng = a.rng('pr_flames')
+        for i in range(14):
+            ang = i / 14 * TAU
+            fx = a.sx + math.cos(ang) * 46 * s
+            fy = a.sy + 30 * s + math.sin(ang) * 16 * s
+            flick = 0.75 + 0.25 * math.sin(t * 40 + i * 1.7)
+            a.flame(fx, fy, (16 + rng.uniform(0, 10)) * s * k * flick, red if i % 2 else gold,
+                    200 * k, lean=math.sin(t * 20 + i) * 0.2)
+        a.glow(a.sx, a.sy, 90 * s, red, 1.1 * k)
+        R = 70 * s
+        for i in range(8):   # rotating rune ring
+            ang = i / 8 * TAU + t * 5
+            gx, gy = a.sx + math.cos(ang) * R, a.sy + math.sin(ang) * R * 0.45
+            a.lines([(gx - 6 * s, gy - 6 * s), (gx, gy + 6 * s), (gx + 6 * s, gy - 6 * s)], gold, 230 * k, 3)
+        a.ellipse(a.sx, a.sy, R * 2, R * 0.9, gold, 180 * k, 2)
+        for w in range(3):   # roar shockwaves
+            q = seg(p, 0.15 + w * 0.18, 0.6 + w * 0.18)
             if q is not None:
-                a.ring(a.sx, a.sy, 20 * a.s + 60 * a.s * q, red, 230 * (1 - q), 3)
-    p = seg(t, 0.25, 0.65)
+                a.ring(a.sx, a.sy, 30 * s + 140 * s * ease_out(q), red, 220 * (1 - q), 4)
+                if q < 0.2:
+                    a.shake(5)
+    # 2. The rage takes shape: three spectral claws streak to the target
+    p = seg(t, 0.35, 0.62)
     if p is not None:
-        for k in range(3):
-            x, y = a.travel(ease_in(max(0, p - k * 0.1)))
-            a.ellipse(x, y, 30 * a.s, 60 * a.s, red, 200 - k * 50, 4)
-    p = seg(t, 0.6, 1.0)
-    if p is not None:
-        a.star(a.tx, a.ty, 55 * a.s * ease_out(p), red, 240 * (1 - p), points=7, rot=0.4, inner=0.45)
-        a.glow(a.tx, a.ty, 60 * a.s, red, 1.2 * (1 - p))
+        ang = a.angle_to_target()
+        nx, ny = -math.sin(ang), math.cos(ang)
+        for c in range(3):
+            q = ease_in(max(0.0, min(1.0, p * 1.15 - c * 0.07)))
+            off = (c - 1) * 22 * s
+            for tr in range(5):
+                qq = max(0.0, q - tr * 0.05)
+                x, y = a.travel(qq, arc=30 * s)
+                a.shard(x + nx * off, y + ny * off, (26 - tr * 4) * s, ang, red if tr else gold, 230 * (1 - tr / 5))
+            x, y = a.travel(q, arc=30 * s)
+            a.glow(x + nx * off, y + ny * off, 30 * s, red, 0.9)
+    # 3. Giant claw marks rake across the target, bone shards fly
+    for c in range(3):
+        p = seg(t, 0.58 + c * 0.05, 0.86 + c * 0.05)
+        if p is None:
+            continue
+        off = (c - 1) * 30 * s
+        ang = math.pi * 0.62
+        a.slash(a.tx + off, a.ty, ang, 170 * s, p, red, 14, curve=0.12, glow=0.8)
+        a.slash(a.tx + off, a.ty, ang, 170 * s, p, (255, 225, 190), 4, curve=0.12, glow=0)
         if p < 0.3:
-            a.shake(4)
+            a.shake(6)
+    # 4. Impact: a burst of primal light, shockwave, fossil fragments
+    p = seg(t, 0.68, 1.0)
+    if p is not None:
+        _strong_finish(a, p, ((160, 30, 10), (255, 150, 90)), 140, 10)
+        a.glow(a.tx, a.ty, 110 * s, red, 1.3 * (1 - p))
+        a.star(a.tx, a.ty, 70 * s * ease_out(p), gold, 240 * (1 - p), points=7, rot=0.4, inner=0.45)
+        a.ring(a.tx, a.ty, 20 * s + 130 * s * ease_out(p), gold, 220 * (1 - p), 5)
+        a.burst(a.tx, a.ty, p, 12, 120 * s, bone, 5 * s, shape='shard', gravity=120 * s, key='pr_bone')
+        a.burst(a.tx, a.ty, p, 16, 130 * s, red, 3 * s, shape='streak', glow=0.3, key='pr_spark')
+    # 5. Fury builds: Attack goes up
+    _stat_up_arrows(a, a.sx, a.sy, seg(t, 0.75, 1.0), (255, 110, 50), key='pr')
 
 
 def anim_arise(a):
@@ -5603,6 +5789,61 @@ def anim_arise(a):
     a.burst(a.tx, a.ty + 50 * a.s, t, 20, 140 * a.s, ANCIENT[1], 3 * a.s,
             spread=(-math.pi * 0.65, -math.pi * 0.35), glow=0.3)
     a.glow(a.tx, a.ty, 80 * a.s, ANCIENT[0], 0.8 * hump(t))
+
+
+def anim_ancient_zen(a):
+    """Self-boost: the user centres itself. A golden mandala unfolds beneath
+    it, ancient motes drift in, a halo of runes turns overhead, then a
+    burst of calm light and the Attack (ember) and Defense (steel) boosts."""
+    t, s = a.t, a.s
+    x, y = a.tx, a.ty
+    gold, light = ANCIENT[0], ANCIENT[1]
+    k = hump(min(1.0, t / 0.95))
+    a.tint((40, 25, 0), 70 * k)
+    # 1. Mandala unfolding on the ground
+    p = seg(t, 0.0, 0.6)
+    gy = y + 48 * s
+    if p is not None or t < 0.95:
+        q = ease_out(p) if p is not None else 1.0
+        al = 220 * (1.0 if t < 0.75 else max(0.0, (0.95 - t) / 0.2))
+        R = 85 * s * q
+        a.ellipse(x, gy, R * 2, R * 0.7, gold, al, 3)
+        a.ellipse(x, gy, R * 1.4, R * 0.49, light, al * 0.8, 2)
+        for i in range(8):   # lotus petals
+            ang = i / 8 * TAU + t * 1.5
+            px, py = x + math.cos(ang) * R * 0.85, gy + math.sin(ang) * R * 0.3
+            a.ellipse(px, py, 22 * s * q, 10 * s * q, gold, al * 0.7)
+            a.ellipse(px, py, 22 * s * q, 10 * s * q, light, al, 2)
+        a.glow(x, gy, R * 1.1, gold, 0.6 * q * (al / 220))
+    # 2. Ancient motes drift in and spiral up
+    a.implode(x, y, seg(t, 0.1, 0.65), 22, 130 * s, light, 3 * s, glow=0.4, key='zen', swirl=1.5)
+    # 3. A halo of runes slowly turns overhead
+    p = seg(t, 0.2, 0.9)
+    if p is not None:
+        al = 230 * hump(p)
+        hy = y - 70 * s
+        a.ellipse(x, hy, 110 * s, 30 * s, gold, al, 3)
+        for i in range(6):
+            ang = i / 6 * TAU + t * 3
+            rx, ry = x + math.cos(ang) * 55 * s, hy + math.sin(ang) * 15 * s
+            a.lines([(rx - 5 * s, ry - 5 * s), (rx, ry + 5 * s), (rx + 5 * s, ry - 5 * s)], light, al, 3)
+        for i in range(5):   # soft rays from the halo
+            rx = x + (i - 2) * 18 * s
+            a.line(rx, hy, rx, hy + 90 * s * hump(p), light, 90 * hump(p), 3)
+        a.glow(x, hy, 50 * s, light, 0.7 * hump(p))
+    # 4. Release: a calm pulse of light, a steel shield shimmer
+    p = seg(t, 0.55, 0.9)
+    if p is not None:
+        a.ring(x, y, 20 * s + 90 * s * ease_out(p), light, 220 * (1 - p), 4)
+        a.glow(x, y, 90 * s, gold, 1.0 * (1 - p))
+        R = 62 * s
+        pts = [(x + math.cos(i * math.pi / 3 + math.pi / 6) * R,
+                y + math.sin(i * math.pi / 3 + math.pi / 6) * R) for i in range(6)]
+        a.poly(pts, (150, 185, 225), 60 * hump(p))
+        a.lines(pts, (200, 225, 255), 220 * hump(p), 3, closed=True)
+    # 5. Attack and Defense both go up
+    _stat_up_arrows(a, x - 30 * s, y, seg(t, 0.62, 1.0), (255, 140, 60), n=3, key='zen_atk')
+    _stat_up_arrows(a, x + 30 * s, y, seg(t, 0.68, 1.0), (150, 200, 255), n=3, key='zen_def')
 
 
 def _venom_drop(a, x, y, r, col, alpha):
@@ -6218,6 +6459,7 @@ ANIMATIONS = {
     'Archaic Aura': anim_archaic_aura,
     'Primal Rage': anim_primal_rage,
     'Arise': anim_arise,
+    'Ancient Zen': anim_ancient_zen,
     'Venom Decay': anim_venom_decay,
     'Rushdown': anim_rushdown,
     'Honey Z Launcher': anim_honey_z_launcher,

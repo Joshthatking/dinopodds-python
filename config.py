@@ -58,7 +58,7 @@ DINOS_BACK   = "assets/DINOS/BACK"
 # Shiny recolors (tools/make_shinies.py): same layout as DINOS_PATH, e.g.
 # assets/DINOS/SHINY/FRONT/Luna.png. A missing file falls back to the normal art.
 DINOS_SHINY  = "assets/DINOS/SHINY"
-SHINY_ODDS   = 5   # 1 in this many wild / legendary encounters (and eggs) are shiny; 1 = always
+SHINY_ODDS   = 500   # 1 in this many wild / legendary encounters (and eggs) are shiny; 1 = always
 ITEMS_PATH   = "assets/Items"
 
 # Map tiles
@@ -213,6 +213,8 @@ ENCOUNTER_DINOS_PATHS = {
     'Tsunami2':         os.path.join(DINOS_FRONT, 'Tsunami.png'),
     'Tsukito':          os.path.join(DINOS_FRONT, 'Tsukito.png'),
     'Tsukito2':         os.path.join(DINOS_FRONT, 'Tsukito.png'),
+    'Yetiwoo':          os.path.join(DINOS_FRONT, 'Yetiwoo.png'),
+    'Yetiwoo2':         os.path.join(DINOS_FRONT, 'Yetiwoo.png'),
 }
 
 NPC_SHEETS = {
@@ -342,6 +344,7 @@ NPC_SPRITE_KEY = {
     'tommy':         'basic_trainer',
     'gracie':        'carrie',   # lady2.png
     'becca':         'debby',    # Blue_G.png
+    'nora':          'debby',    # Blue_G.png
     'kate':          'basic_trainer_girl',
     'grayson':       'basic_trainer2',
     'lilly':         'basic_trainer_girl',
@@ -403,6 +406,7 @@ WORLD_NPCS = {
         #Route 1.0 single battles
         ('basic_trainer_girl', 8, 29, 'left', 5, 'trainer'),
         ('ethan', -4, 20, 'up', 4, 'trainer'),
+        ('nora', 11, 0, 'up', 5, 'trainer'),          # ROUTE_1.3
 
         # ROUTE_1.3 double battle pair — face south (down) watching for the player
         ('basic_trainer',  -2, -4, 'down', 6, 'trainer'),

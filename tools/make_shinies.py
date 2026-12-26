@@ -165,6 +165,8 @@ RECIPES = {
     # blue water / ice -> pink
     'Tsunami':    [dict(h=(180, 260), s=(0.1, 1), H=320, sm=0.8)],
     'Tsukito':    [dict(h=(180, 260), s=(0.1, 1), H=320, sm=0.8)],
+    # ice blue -> violet, white fur stays
+    'Yetiwoo':    [dict(h=(180, 260), s=(0.1, 1), H=275)],
 }
 
 

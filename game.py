@@ -200,7 +200,7 @@ class Game:
         # Dino frames & images
         self.dino_frames = {}
         for base in ("Vusion", "Anemamace", "Corlave", "Creuw", "Luna", "Prowscar", "Floravel", "Bullicorn", "Netaslam", "Netyrant", "Sortle", "Sharktastrophe", "Magnecrab", "Volkit", "Drafyton", "Auraliz", "Voltzbee", "Teamtwood", "Tygraflare", "Bouldava", "Ghoulflame", "Scarecrux", "Palidian", "Rockull", "Prickly", "Cyflactus", "Gourdecrux", "Rhysnow", "Seasoo", "Chomper", "Cobaltion", "Roxer", "Skolt", "Frostle", "Typhoonray", "Rhinecicle", "Celestreeyl", "Sharka", "Deimo", "VY", "Stormulus", "Lavaleo", "Pectura", "Ghoslink", "Browler", "Scarlust", "Relucturen", "Malmallow", "Mallowking", "Frynx", "Crystalynx", "Mayvoid",
-                     "Bullu", "Voltzqueen", "Forestwood", "Tridacian", "Gartunis", "Auralizer", "Draxolotyl", "Typhantom", "Ghoulmage", "Laviathan", "Volem", "Drafy", "Tempestulos", "Tsunami", "Tsukito"):
+                     "Bullu", "Voltzqueen", "Forestwood", "Tridacian", "Gartunis", "Auralizer", "Draxolotyl", "Typhantom", "Ghoulmage", "Laviathan", "Volem", "Drafy", "Tempestulos", "Tsunami", "Tsukito", "Yetiwoo"):
             img1 = pygame.image.load(config.ENCOUNTER_DINOS_PATHS[base]).convert_alpha()
             img2 = pygame.image.load(config.ENCOUNTER_DINOS_PATHS[base + "2"]).convert_alpha()
             self.dino_frames[base] = [img1, img2]
@@ -1525,23 +1525,24 @@ class Game:
             return msgs
         if ability['kind'] == 'stat_boost':
             subject = user if ability['target'] == 'self' else target
-            stat    = ability['stat']
             stages  = ability['stages']
-            old     = subject.get('stat_stages', {}).get(stat, 0)
-            new     = max(-6, min(6, old + stages))
-            subject.setdefault('stat_stages', {})[stat] = new
-            if new == old:
-                msgs.append(f"{subject['name']}'s {stat.capitalize()} can't go {'higher' if stages > 0 else 'lower'}!")
-            else:
-                if stages >= 2:
-                    msg = f"{subject['name']}'s {stat.capitalize()} has surged!"
-                elif stages == 1:
-                    msg = f"{subject['name']}'s {stat.capitalize()} has been powered up!"
-                elif stages == -1:
-                    msg = f"{subject['name']}'s {stat.capitalize()} has been weakened!"
+            stats   = ability['stat'] if isinstance(ability['stat'], list) else [ability['stat']]
+            for stat in stats:
+                old = subject.get('stat_stages', {}).get(stat, 0)
+                new = max(-6, min(6, old + stages))
+                subject.setdefault('stat_stages', {})[stat] = new
+                if new == old:
+                    msgs.append(f"{subject['name']}'s {stat.capitalize()} can't go {'higher' if stages > 0 else 'lower'}!")
                 else:
-                    msg = f"{subject['name']}'s {stat.capitalize()} has sharply fallen!"
-                msgs.append(msg)
+                    if stages >= 2:
+                        msg = f"{subject['name']}'s {stat.capitalize()} has surged!"
+                    elif stages == 1:
+                        msg = f"{subject['name']}'s {stat.capitalize()} has been powered up!"
+                    elif stages == -1:
+                        msg = f"{subject['name']}'s {stat.capitalize()} has been weakened!"
+                    else:
+                        msg = f"{subject['name']}'s {stat.capitalize()} has sharply fallen!"
+                    msgs.append(msg)
         elif ability['kind'] == 'field':
             effect = ability['effect']
             if not any(fx['effect'] == effect for fx in self.field_effects):
@@ -2350,6 +2351,11 @@ class Game:
         pygame.draw.rect(self.screen, colour, box, border_radius=6)
         pygame.draw.rect(self.screen, (0, 0, 0), box, 2, border_radius=6)
         self.screen.blit(text, text.get_rect(center=box.center))
+        return box.bottom + 4
+
+    def _field_effects_hud(self, top=6):
+        """Active field effects, top centre of the battle (screens.draw_field_effects)."""
+        draw_field_effects(self.screen, self.fonts['XS'], self.field_effects, top)
 
     def trigger_encounter(self, forced_dino=None, forced_level=None):
         self.nz_encounter = None
@@ -4666,6 +4672,15 @@ class Game:
             if not self.cutscene_flash:
                 self._finish_shadowhq_heal()
             return
+        if c['phase'] == 'cobalt_skyy_approach':
+            self._update_cobalt_skyy_approach(dt)
+            return
+        if c['phase'] == 'cobalt_skyy_heal_wait':
+            return   # waiting on Skyy's heal line
+        if c['phase'] == 'cobalt_skyy_heal_flash':
+            if not self.cutscene_flash:
+                self.cutscene = None
+            return
         if c['phase'] == 'abby_escort_heal_wait':
             return   # waiting on her "Let me heal your dinos" line
         if c['phase'] == 'abby_escort_heal_flash':
@@ -6508,7 +6523,50 @@ class Game:
         abby.state = 'idle'
 
         self.story_flags['shadow_confrontation_done'] = True
-        self.cutscene = None
+        self._start_cobalt_skyy_heal()
+
+    # With Abby and Gray off guarding the entrances, Skyy walks up to the
+    # player and heals their dinos before they go after Curfeu.
+    def _start_cobalt_skyy_heal(self):
+        skyy = next((n for n in self.npcs if getattr(n, 'trainer_id', '') == 'skyy'), None)
+        if not skyy:
+            self.cutscene = None
+            return
+        self.cutscene = {'phase': 'cobalt_skyy_approach', 'npc': skyy}
+
+    def _update_cobalt_skyy_approach(self, dt):
+        skyy = self.cutscene['npc']
+        if skyy.is_moving:
+            skyy.anim_timer += dt
+            if skyy.anim_timer >= skyy.anim_speed:
+                skyy.anim_timer = 0.0
+                skyy.anim_frame = (skyy.anim_frame + 1) % 4
+            skyy._slide(dt)
+            return
+        if not skyy._pixel_close(self.player):
+            # force-stepped (ignores solids) so scenery can't soft-lock the walk
+            self._force_step_npc_toward_tile(
+                skyy, self.player.rect.x // config.TILE_SIZE, self.player.rect.y // config.TILE_SIZE)
+            return
+        skyy.anim_frame = 0
+        skyy.face_toward_player(self.player)
+        dx = skyy.tile_x - self.player.rect.x // config.TILE_SIZE
+        dy = skyy.tile_y - self.player.rect.y // config.TILE_SIZE
+        if abs(dx) >= abs(dy):
+            self._face_player('right' if dx > 0 else 'left')
+        else:
+            self._face_player('down' if dy > 0 else 'up')
+        self.cutscene = {'phase': 'cobalt_skyy_heal_wait'}
+        self.message_box.queue_messages(
+            self._tag_dialogue('Skyy', ["Before we go after Curfeu, let me heal your dinos"]),
+            wait_for_input=True,
+            on_complete=self._start_cobalt_skyy_heal_flash)
+
+    def _start_cobalt_skyy_heal_flash(self):
+        for dino in self.player_dinos:
+            dino['hp'] = dino['max_hp']
+        self.cutscene_flash = {'alpha': 0, 'rising': True, 'count': 0, 'color': (255, 255, 255)}
+        self.cutscene = {'phase': 'cobalt_skyy_heal_flash'}
 
     # ── Shadow HQ intro — plays the moment the player first walks into
     # SHADOWHQ1 after Abby/Gray split off to guard the cave. Skyy follows the
@@ -11098,6 +11156,7 @@ class Game:
                     e2_visible=e2_show,
                     field_effects=self.field_effects,
                 )
+                self._field_effects_hud()
             else:
                 # Single battle draw path
                 send_out_fx, intro_t = None, 0.0
@@ -11158,7 +11217,7 @@ class Game:
                                        field_effects=self.field_effects)
                 if send_out_fx is not None:
                     send_out_fx.draw(self.screen, intro_t)
-                self._nuzlocke_battle_hud(self.screen)
+                self._field_effects_hud(self._nuzlocke_battle_hud(self.screen) or 6)
 
             if self.move_anim and not self.encounter_anim:
                 self.move_anim.draw(self.screen)

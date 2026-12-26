@@ -524,6 +524,13 @@ if __name__ == '__main__':
 #Adjusted spawns
 # ALL MOVESETS REWORKED
 
+#12/24
+# MOVE ANIMATION UPDATES - Primal Rage, Momentum, Wave Dash
+# Field affects in center top of screen
+# New trainer on route 1
+# Yetiwoo
+# Stat changes to draxolotyl, laviathan, crystalynx
+
 
 # Make dinos do more damage early game less late game
 

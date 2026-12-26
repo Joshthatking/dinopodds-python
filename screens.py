@@ -150,7 +150,7 @@ def _describe_move_effect(md):
         kind = ab.get('kind')
         target_word = "User" if ab.get('target') == 'self' else "Foe"
         if kind == 'stat_boost':
-            stat = ab['stat'].upper()
+            stat = '/'.join(s.upper() for s in (ab['stat'] if isinstance(ab['stat'], list) else [ab['stat']]))
             stages = ab['stages']
             sign = "+" if stages > 0 else ""
             lines.append(f"{target_word}: {stat} {sign}{stages} stage{'s' if abs(stages) != 1 else ''}")
@@ -280,6 +280,40 @@ def status_badges(dino, field_effects=None):
         elif fx['effect'] == 'type_power':
             badges.append((f"{fx.get('boost_type', '')[:3].upper()}+ {turns}", (215, 185, 130)))
     return badges
+
+
+def draw_field_effects(surface, font, field_effects, top=6):
+    """Field effects (Magma Boost, Hydro Enhancer, time distortion...) as
+    pills across the top centre of the battle screen: they affect both
+    sides, so they sit above the field instead of on a dino's card.
+    Returns the y just below them (top if there are none)."""
+    pills = []
+    for fx in field_effects or ():
+        turns = fx.get('turns_left', 0)
+        tail = f"  {turns} turn{'s' if turns != 1 else ''}"
+        if fx['effect'] == 'type_power':
+            t = fx.get('boost_type', '')
+            mult = fx.get('multiplier', 1.5)
+            pills.append((f"{t.upper()} POWER x{mult:g}{tail}",
+                          TYPE_DATA.get(t, {}).get('color', (215, 185, 130))))
+        elif fx['effect'] == 'speed_swap':
+            pills.append((f"TIME DISTORTED{tail}", (190, 150, 225)))
+    if not pills:
+        return top
+    pad, h = 10, font.get_height() + 8
+    y = top
+    for text, col in pills:   # one per row, so they never reach the info cards
+        c = pygame.Color(col)
+        text_c = (25, 25, 25) if (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) > 150 else (255, 255, 255)
+        rect = pygame.Rect(0, y, font.size(text)[0] + pad * 2, h)
+        rect.centerx = surface.get_width() // 2
+        pygame.draw.rect(surface, (0, 0, 0), rect.move(2, 2), border_radius=h // 2)   # drop shadow
+        pygame.draw.rect(surface, c, rect, border_radius=h // 2)
+        pygame.draw.rect(surface, (0, 0, 0), rect, 2, border_radius=h // 2)
+        label = font.render(text, True, text_c)
+        surface.blit(label, label.get_rect(center=rect.center))
+        y += h + 4
+    return y
 
 
 def badge_rows(badges, font, max_w):
@@ -500,7 +534,7 @@ class DoubleBattleUI:
         # en1: base box; en2: slightly wider. Each grows a row per badge row.
         en1_x, en1_y, en1_w = 4, 26, 215
         en2_x, en2_w = 4, 235
-        en1_rows = rows_for(e1, ep1, en1_w, field_effects)
+        en1_rows = rows_for(e1, ep1, en1_w)
         en2_rows = rows_for(e2, ep2, en2_w)
         en1_h = BASE_H + (TYPE_H if ep1 > 0.01 else 0) + BADGE_ROW_STEP * len(en1_rows)
         en2_h = BASE_H + (TYPE_H if ep2 > 0.01 else 0) + BADGE_ROW_STEP * len(en2_rows)
@@ -807,7 +841,7 @@ class EncounterUI:
 
         # Status badges wrap onto extra rows rather than being cut off; the
         # enemy box grows down and the player box grows up to fit them.
-        enemy_rows  = badge_rows(status_badges(enemy_dino, field_effects), self.smaller_font, 200)
+        enemy_rows  = badge_rows(status_badges(enemy_dino), self.smaller_font, 200)
         player_rows = badge_rows(status_badges(player_dino), self.smaller_font, 202)
         enemy_extra  = BADGE_ROW_STEP * len(enemy_rows)   # below the type badges
         player_extra = BADGE_ROW_STEP * len(player_rows)
@@ -2325,7 +2359,7 @@ def generate_move_desc(move_name):
     if ability:
         kind = ability.get('kind')
         if kind == 'stat_boost':
-            stat = ability['stat'].capitalize()
+            stat = ' and '.join(s.capitalize() for s in (ability['stat'] if isinstance(ability['stat'], list) else [ability['stat']]))
             stages = ability['stages']
             ab_t = "the user" if ability.get('target') == 'self' else "the opponent"
             direction = "Raises" if stages > 0 else "Lowers"
